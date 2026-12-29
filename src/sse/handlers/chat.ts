@@ -164,7 +164,11 @@ import {
   settleAgentGuardCombo,
 } from "./chat/agentGuardGate.ts";
 import * as resolvedPolicy from "./chat/resolvedModelPolicy.ts";
-import { recordGateRejection, recordNoCredentialsRejection } from "./quotaParkedSkipUsage";
+import {
+  recordComboRejection,
+  recordGateRejection,
+  recordNoCredentialsRejection,
+} from "./quotaParkedSkipUsage";
 import { getCombos } from "@/lib/db/combos";
 import { resolveModelLockoutSettings } from "@/lib/resilience/modelLockoutSettings";
 import {
@@ -243,7 +247,6 @@ import {
 import { describeCallLimits, readImageRouting } from "./chat/autoRouteImages.ts";
 import { dispatchWithProviderFailover } from "./chat/providerFailover.ts";
 import { resolveTaskAwareRoute } from "./chat/taskAwareRoute.ts";
-import { getComboFailureLogError } from "./comboFailureLogging";
 import {
   logAdmissionRejection,
   logHandlerRejection,
@@ -535,7 +538,7 @@ async function handleAdmittedChat(
   } catch {
     log.warn("CHAT", "Invalid JSON body");
     return logHandlerRejection(errorResponse(HTTP_STATUS.BAD_REQUEST, "Invalid JSON body"), {
-      path: new URL(request.url).pathname,
+      request,
       model: "-",
       requestBody: null,
       apiKeyId: null,
@@ -567,7 +570,7 @@ async function handleAdmittedChat(
     const normalized = normalizeChatPrompt(body);
     if (normalized instanceof Response) {
       return logHandlerRejection(normalized, {
-        path: new URL(request.url).pathname,
+        request,
         model: typeof body?.model === "string" && body.model ? body.model : "-",
         requestBody: body,
         apiKeyId: null,
@@ -594,7 +597,7 @@ async function handleAdmittedChat(
   if ("messages" in msgBody && !Array.isArray(msgBody.messages)) {
     log.warn("CHAT", "Rejecting request with non-array messages");
     return logHandlerRejection(errorResponse(HTTP_STATUS.BAD_REQUEST, "messages: Expected array"), {
-      path: new URL(request.url).pathname,
+      request,
       model: typeof body?.model === "string" && body.model ? body.model : "-",
       requestBody: body ?? null,
       apiKeyId: null,
@@ -607,7 +610,7 @@ async function handleAdmittedChat(
     return logHandlerRejection(
       errorResponse(HTTP_STATUS.BAD_REQUEST, "messages: at least one message is required"),
       {
-        path: new URL(request.url).pathname,
+        request,
         model: typeof body?.model === "string" && body.model ? body.model : "-",
         requestBody: body ?? null,
         apiKeyId: null,
@@ -627,7 +630,7 @@ async function handleAdmittedChat(
     return logHandlerRejection(
       errorResponse(HTTP_STATUS.BAD_REQUEST, "messages: Expected array of objects"),
       {
-        path: new URL(request.url).pathname,
+        request,
         model: typeof body?.model === "string" && body.model ? body.model : "-",
         requestBody: body ?? null,
         apiKeyId: null,
@@ -641,7 +644,7 @@ async function handleAdmittedChat(
     return logHandlerRejection(
       errorResponse(HTTP_STATUS.BAD_REQUEST, "messages: Expected array, received undefined"),
       {
-        path: new URL(request.url).pathname,
+        request,
         model: typeof body?.model === "string" && body.model ? body.model : "-",
         requestBody: body ?? null,
         apiKeyId: null,
@@ -670,7 +673,7 @@ async function handleAdmittedChat(
         `model: Expected string, received ${Array.isArray(rawModel) ? "array" : typeof rawModel}`
       ),
       {
-        path: new URL(request.url).pathname,
+        request,
         model: "-",
         requestBody: body ?? null,
         apiKeyId: null,
@@ -830,7 +833,7 @@ async function handleAdmittedChat(
   if (!modelStr) {
     log.warn("CHAT", "Missing model");
     return logHandlerRejection(errorResponse(HTTP_STATUS.BAD_REQUEST, "Missing model"), {
-      path: new URL(request.url).pathname,
+      request,
       model: "-",
       requestBody: body ?? null,
       apiKeyId: null,
@@ -846,7 +849,7 @@ async function handleAdmittedChat(
     return logHandlerRejection(
       errorResponse(HTTP_STATUS.BAD_REQUEST, specialtyRejection.errorMessage),
       {
-        path: specialtyPathname,
+        request,
         model: modelStr,
         requestBody: body ?? null,
         apiKeyId: null,
@@ -861,7 +864,7 @@ async function handleAdmittedChat(
   const endpointMismatch = await getChatEndpointMismatch(modelStr);
   if (endpointMismatch) {
     return logHandlerRejection(errorResponse(HTTP_STATUS.BAD_REQUEST, endpointMismatch), {
-      path: new URL(request.url).pathname,
+      request,
       model: modelStr,
       requestBody: body ?? null,
       apiKeyId: null,
@@ -900,7 +903,7 @@ async function handleAdmittedChat(
       `API key policy rejected: ${modelStr} (key=${policy.apiKeyInfo?.id || "unknown"})`
     );
     return logHandlerRejection(policy.rejection, {
-      path: new URL(request.url).pathname,
+      request,
       model: modelStr,
       requestBody: body ?? null,
       apiKeyId: policy.apiKeyInfo?.id ?? null,
@@ -977,7 +980,7 @@ async function handleAdmittedChat(
     // resume flag for the attempt store in handleChatCore (best-effort).
     if (!stored) {
       return previousResponseNotFoundRejection({
-        path: new URL(request.url).pathname,
+        request,
         model: modelStr,
         requestBody: body ?? null,
         apiKeyId: apiKeyInfo?.id ?? null,
@@ -1004,7 +1007,7 @@ async function handleAdmittedChat(
   );
   if (admissionRejection) {
     void logAdmissionRejection(admissionRejection, {
-      path: new URL(request.url).pathname,
+      request,
       model: typeof body?.model === "string" && body.model ? body.model : "-",
       requestBody: body ?? null,
       apiKeyId: apiKeyInfo?.id ?? null,
@@ -1057,7 +1060,7 @@ async function handleAdmittedChat(
         preCallGuardrails.message || "Request rejected: suspicious content detected"
       ),
       {
-        path: new URL(request.url).pathname,
+        request,
         model: modelStr,
         requestBody: body ?? null,
         apiKeyId: apiKeyInfo?.id ?? null,
@@ -1180,7 +1183,7 @@ async function handleAdmittedChat(
   // Short-circuit if a hook returned a direct response
   if (hookResponse) {
     return logHandlerRejection(errorResponse(hookResponse.status, hookResponse.body as any), {
-      path: new URL(request.url).pathname,
+      request,
       model: modelStr,
       requestBody: body ?? null,
       apiKeyId: apiKeyInfo?.id ?? null,
@@ -1639,20 +1642,14 @@ async function handleAdmittedChat(
     // Records BOTH a call_logs row (dashboard/logs) AND a usage_history row attributed to the api key
     // (success:false) so gate/breaker-rejected traffic is counted per key — support-mesh 2026-07-08.
     if (!response.ok) {
-      try {
-        const { recordRejectedRequestUsage, resolveRejectedComboProvider, comboRejectionFields } =
-          await import("./rejectedRequestUsage");
-        await recordRejectedRequestUsage({
-          status: response.status,
-          model: body?.model || resolvedModelStr,
-          provider: resolveRejectedComboProvider(body?.model || resolvedModelStr, combo.name),
-          error: await getComboFailureLogError(response, combo.name),
-          ...comboRejectionFields(combo, apiKeyInfo, clientRawRequest),
-          correlationId: reqId,
-          sessionTag: conversationId,
-          startTime: telemetry?.startTime,
-        });
-      } catch {}
+      await recordComboRejection(response, combo, {
+        body,
+        modelStr: resolvedModelStr,
+        clientRawRequest,
+        apiKeyInfo,
+        runtimeOptions: { correlationId: reqId, conversationId },
+        telemetry,
+      });
     }
     return withModalityBridgeHeader(
       withConversationId(
