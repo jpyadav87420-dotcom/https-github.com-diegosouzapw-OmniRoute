@@ -108,6 +108,13 @@ import {
   needsFreshSessionAdmission,
 } from "./freshSessionAdmission";
 import { getConnectionErrorPenalty, getConnectionRecencyPenalty } from "./p2cScoreTerms.ts";
+import {
+  getFailureWindowSteps,
+  isFailureWindowPenaltyEnabled,
+  recordWindowedFailure,
+  sortByFailureWindow,
+} from "./failureWindowPenalty.ts";
+import { isTierSpilloverEnabled, pickTierSpillover } from "./tierSpillover.ts";
 import { getP2CLatencyPenalties } from "@omniroute/open-sse/services/connectionLatencyTracker.ts";
 import {
   getCachedClaudeQuotaScopeDecision as readClaudeScope,
@@ -270,6 +277,9 @@ import {
 } from "./connectionModelInventory";
 import { isCatalogFreeModel } from "@/shared/utils/freeModels";
 import { getSessionAffinityStore } from "@/lib/db/sessionAccountAffinity";
+import { applyStickyOnly } from "./quotaStickyOnly";
+import { applyMaxActiveAccounts } from "./maxActiveAccounts";
+import { applyOAuthSessionCap } from "./oauthSessionCap";
 import {
   applySessionAffinityPin,
   formatSessionKeyForLog,
@@ -2417,7 +2427,23 @@ export async function getProviderCredentials(
       );
     }
 
-    const subscriptionFirst = holdBackCodexCreditOnlyAccounts(provider, withQuota, requestedModel);
+    // Credit-only Codex accounts are held back before the active-account cap, so the cap never
+    // keeps a paid-credit account while an account with subscription quota is a reserve.
+    const subscriptionFirst = applyMaxActiveAccounts(
+      holdBackCodexCreditOnlyAccounts(
+        provider,
+        applyStickyOnly(
+          withQuota,
+          provider,
+          options.sessionKey,
+          sessionAffinityTtlMs,
+          affinityRecord,
+          requestedModel
+        ),
+        requestedModel
+      ),
+      provider
+    );
     const admissionPool = needsFreshSessionAdmission(subscriptionFirst, options)
       ? await filterFreshSessionAdmission(
           subscriptionFirst,
@@ -2461,11 +2487,15 @@ export async function getProviderCredentials(
         : null;
     }
 
-    const allOrderedConnections = orderConnectionsForSelection(
+    const sessionOrderedConnections = orderConnectionsForSelection(
       leasePolicy.connections,
       providersToSearch,
       options.sessionKey
     );
+    // Opt-in: accounts with recent attributable failures sort behind healthy ones (no cooldown).
+    const allOrderedConnections = isFailureWindowPenaltyEnabled()
+      ? sortByFailureWindow(sessionOrderedConnections, requestedModel)
+      : sessionOrderedConnections;
 
     const providerStrategyOverrides = (settings.providerStrategies || {}) as Record<
       string,
@@ -2487,6 +2517,8 @@ export async function getProviderCredentials(
       : undefined;
     let selectedByApiKeyPreference = false;
     let preferredFallbackAvailable = false;
+    // Set when the opt-in tier spillover moved fill-first off a saturated top tier.
+    let spilledToPriority: number | null = null;
     // A conversation's own account outranks the API key's preference list: the combo's session
     // stickiness already served this session on it. Eligibility gates have run above, so an
     // unavailable pin simply falls through to the preference list and the normal strategy.
@@ -2741,6 +2773,20 @@ export async function getProviderCredentials(
     } else {
       // Default: fill-first (already sorted by priority in getProviderConnections)
       connection = orderedConnections[0];
+      if (isTierSpilloverEnabled()) {
+        const spill = pickTierSpillover(
+          orderedConnections,
+          (c) => getConnectionQuotaHeadroomPercent(provider, c, requestedModel),
+          undefined,
+          isFailureWindowPenaltyEnabled()
+            ? (c) => getFailureWindowSteps(c.id, requestedModel)
+            : undefined
+        );
+        if (spill) {
+          connection = spill;
+          spilledToPriority = spill.priority || 999;
+        }
+      }
     }
 
     // Spread concurrent OAuth sessions over peer accounts — except when expiry-first runs in
@@ -2758,10 +2804,14 @@ export async function getProviderCredentials(
       const isPriorityStrategy =
         strategy === "fill-first" || strategy === "priority" || strategy === "cost-optimized";
       const maxAllowedPriority = isPriorityStrategy ? selectedPriority : selectedPriority + 1;
+      // A tier spillover left the saturated tier on purpose: a peer must not pull it back.
+      const minAllowedPriority = spilledToPriority ?? Number.NEGATIVE_INFINITY;
       const moreAvailablePeer = [...orderedConnections]
         .filter(
           (candidate) =>
-            candidate.authType === "oauth" && (candidate.priority || 999) <= maxAllowedPriority
+            candidate.authType === "oauth" &&
+            (candidate.priority || 999) <= maxAllowedPriority &&
+            (candidate.priority || 999) >= minAllowedPriority
         )
         .sort(
           (a, b) =>
@@ -2773,6 +2823,7 @@ export async function getProviderCredentials(
             getOAuthSessionAvailability(candidate.id, options.sessionKey) > selectedAvailability
         );
       if (moreAvailablePeer) connection = moreAvailablePeer;
+      connection = applyOAuthSessionCap(connection, orderedConnections, options.sessionKey);
     }
 
     let exclusiveLease: ExclusiveConnectionLease | undefined;
@@ -3739,6 +3790,17 @@ export async function markAccountUnavailable(
       return { shouldFallback: true, cooldownMs: 0 };
     }
 
+    // Opt-in windowed failure penalty: count attributable server failures only. Quota, rate
+    // limit, credential and capacity (503/529) outcomes have their own cooldown paths, and a
+    // failure classified as ours or as request-scoped (shouldFallback: false) is not the account's.
+    if (
+      status >= 500 &&
+      status !== 503 &&
+      status !== 529 &&
+      fallbackResult.shouldFallback !== false
+    ) {
+      recordWindowedFailure(connectionId, model);
+    }
     // Opt-in cross-key model cooldown (off by default): count this connection's
     // qualifying transient server failure per (provider, model). Distinct
     // connection ids within the window cool the model across every key until
