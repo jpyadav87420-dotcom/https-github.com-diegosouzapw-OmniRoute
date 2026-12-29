@@ -20,6 +20,7 @@ import { noteUpstreamDispatch } from "../../utils/proxyFetch.ts";
 
 import type { BaseExecutor } from "../../executors/base.ts";
 import type { AgentGoalPolicy } from "../../utils/agentGoalPolicy.ts";
+import { checkRetrievalWire, type GatewayRetrieval } from "./gatewayRetrieval.ts";
 import { prepareUpstreamBody } from "./upstreamBody.ts";
 import { getExecutionConnectionId } from "./executionCredentials.ts";
 import {
@@ -157,6 +158,7 @@ type ChatLog =
   | undefined;
 
 export type ExecuteProviderRequestDeps = {
+  gatewayRetrieval?: GatewayRetrieval;
   isOpenAIResponsesStoreEnabled: (providerSpecificData: unknown) => boolean;
   trustedComboLiveTest?: boolean;
   cachePrincipalId?: string | null;
@@ -462,6 +464,7 @@ export async function executeProviderRequest(
       toolDisclosure,
     });
 
+    if (deps.gatewayRetrieval) checkRetrievalWire(bodyToSend, deps.gatewayRetrieval);
     // Global System Prompt — SINGLE injection point (post-translation) for
     // carrier-ful targets. The old unconditional pre-translation pass
     // (former chatCore injectSystemPrompt call) was removed: it chained
