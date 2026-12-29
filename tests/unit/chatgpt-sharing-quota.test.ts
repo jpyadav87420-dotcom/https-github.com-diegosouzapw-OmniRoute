@@ -41,6 +41,11 @@ const { handleComboChat } = await import("../../open-sse/services/combo.ts");
 const { setOperatorProviderErrorRules } =
   await import("../../open-sse/config/providerErrorRules.ts");
 const { FORMATS } = await import("../../open-sse/translator/formats.ts");
+const { CHATGPT_SUBSCRIPTION_SHARING_STREAM_FAILURE } =
+  await import("../../open-sse/services/accountFallback/chatgptSubscriptionQuota.ts");
+const { buildErrorBody } = await import("../../open-sse/utils/error.ts");
+const { shouldSkipIntraRetryFor429 } =
+  await import("../../open-sse/executors/rateLimitIntraRetry.ts");
 
 const MESSAGE =
   "The ChatGPT user has reached their Subscription Sharing usage limit. Ask the user to try again after their usage limit resets or use an API key instead.";
@@ -463,8 +468,17 @@ test("#23854 combo treats the ChatGPT subscription sharing failure as connection
   );
 });
 
-for (const strategy of ["priority", "round-robin"] as const) {
-  test(`#23854 ${strategy} combo quality rejection does not retry the exhaustive ChatGPT connection`, async () => {
+for (const [strategy, fallbackOnlyOnQuotaExhaustion, refusal] of [
+  ["priority", false, "in the stream"],
+  ["priority", false, "as HTTP 429"],
+  ["priority", true, "in the stream"],
+  ["priority", true, "as HTTP 429"],
+  ["round-robin", false, "in the stream"],
+  ["round-robin", false, "as HTTP 429"],
+] as const) {
+  const step = fallbackOnlyOnQuotaExhaustion ? "a step that yields only on quota" : "a step";
+  test(`#23854 ${strategy} combo: ${step} moves on from the ChatGPT connection refused ${refusal}`, async () => {
+    const error = { type: "invalid_request_error", code: CODE, message: MESSAGE };
     const calls: string[] = [];
     const healthy = `event: response.output_text.delta\ndata: ${JSON.stringify({
       type: "response.output_text.delta",
@@ -473,25 +487,25 @@ for (const strategy of ["priority", "round-robin"] as const) {
     const response = await handleComboChat({
       body: { stream: true, messages: [{ role: "user", content: "hello" }] },
       combo: {
-        name: `chatgpt-sharing-quota-${strategy}`,
+        name: `chatgpt-sharing-quota-${strategy}-${refusal}`,
         strategy,
         models: [
-          { model: "chatgpt/gpt-5", connectionId: "conn-chatgpt-quota", weight: 0 },
+          {
+            model: "chatgpt/gpt-5",
+            connectionId: "conn-chatgpt-quota",
+            weight: 0,
+            fallbackOnlyOnQuotaExhaustion,
+          },
           { model: "codex/gpt-5.6-sol", connectionId: "conn-other", weight: 0 },
         ],
         config: { maxRetries: 1, retryDelayMs: 0, fallbackDelayMs: 0 },
       },
       handleSingleModel: async (_body: unknown, model: string) => {
         calls.push(model);
-        return model.startsWith("chatgpt/")
-          ? sseResponse(
-              responsesFailedFrame({
-                type: "invalid_request_error",
-                code: CODE,
-                message: MESSAGE,
-              })
-            )
-          : sseResponse(healthy);
+        if (!model.startsWith("chatgpt/")) return sseResponse(healthy);
+        return refusal === "as HTTP 429"
+          ? Response.json({ error }, { status: 429 })
+          : sseResponse(responsesFailedFrame(error));
       },
       isModelAvailable: async () => true,
       log: { info() {}, warn() {}, error() {}, debug() {} },
@@ -512,6 +526,8 @@ for (const strategy of ["priority", "round-robin"] as const) {
     assert.deepEqual(calls, ["chatgpt/gpt-5", "codex/gpt-5.6-sol"]);
     assert.equal(response.status, 200);
     await response.text();
+    // Only the pause of the account keeps it out, so "Clear cooldown" brings it back at once.
+    assert.equal(isModelLocked("chatgpt", "conn-chatgpt-quota", "gpt-5"), false);
   });
 }
 
@@ -524,6 +540,7 @@ type RetryRun = {
   accounts?: string[];
   routing?: { leased: boolean; forcedConnectionId: string | null; apiKey: object | null };
   answer?: (account: unknown) => Response;
+  pause?: () => void;
 };
 
 /** Runs the buffered-turn retry from account conn-a and records where each re-send went. */
@@ -552,13 +569,23 @@ async function runRetry(frame: string, provider: string, run: RetryRun = {}) {
     traceId: null,
     log: { info() {}, warn() {}, debug() {} },
     // Ignores the pauses on purpose: the loop alone has to stay away from a spent account.
-    getProviderCredentials: (async (_provider: string, exclude: string | null) => {
-      const connectionId = accounts.find((account) => account !== exclude);
+    getProviderCredentials: (async (
+      _provider: string,
+      exclude: string | null,
+      _allowed: unknown,
+      _model: unknown,
+      options?: { excludeConnectionIds?: string[] | null }
+    ) => {
+      const excluded = [exclude, ...(options?.excludeConnectionIds ?? [])];
+      const connectionId = accounts.find((account) => !excluded.includes(account));
       return connectionId ? { connectionId } : null;
     }) as never,
     routing: run.routing,
     noteOutcome: () => {},
-    onAccountSpent: () => paused.push(credentials.connectionId),
+    onAccountSpent: () => {
+      paused.push(credentials.connectionId);
+      run.pause?.();
+    },
     executeProviderRequest: async () => {
       resends.push(credentials.connectionId);
       const response = run.answer?.(credentials.connectionId) ?? sseResponse(HEALTHY_FRAME);
@@ -619,6 +646,63 @@ test("#23854 two spent accounts are asked once each", async () => {
   assert.deepEqual(run.resends, ["conn-b"]);
   assert.deepEqual(run.paused, ["conn-a", "conn-b"]);
   assert.equal(run.text, refusalFrame());
+});
+
+test("#23854 a third account is asked when the pause of the spent ones does not hold", async () => {
+  for (const pause of [
+    undefined,
+    () => {
+      throw new Error("database is locked");
+    },
+  ]) {
+    const run = await runRetry(refusalFrame(), "chatgpt", {
+      accounts: ["conn-a", "conn-b", "conn-c"],
+      answer: (account) => sseResponse(account === "conn-c" ? HEALTHY_FRAME : refusalFrame()),
+      pause,
+    });
+    assert.deepEqual(run.resends, ["conn-b", "conn-c"]);
+    assert.deepEqual(run.paused, ["conn-a", "conn-b"]);
+    assert.equal(run.text, HEALTHY_FRAME);
+    assert.equal(run.servedBy, "conn-c");
+  }
+});
+
+test("#23854 a client that leaves during the second account ends the retry", async () => {
+  const run = await runRetry(refusalFrame(), "chatgpt", {
+    accounts: ["conn-a", "conn-b", "conn-c"],
+    answer: () => {
+      throw new DOMException("The client left", "AbortError");
+    },
+  });
+  assert.deepEqual(run.resends, ["conn-b"]);
+  assert.equal(run.servedBy, "conn-a");
+});
+
+test("#23854 the refusal that pauses the account is the one the stream normalizer reports", () => {
+  const { status, code, type } = CHATGPT_SUBSCRIPTION_SHARING_STREAM_FAILURE;
+  const normalized = normalizeStreamFailurePayload({ error: { code, message: MESSAGE } });
+  assert.deepEqual(
+    { status: normalized?.status, code: normalized?.code, type: normalized?.type },
+    { status, code, type }
+  );
+  assert.ok(MESSAGE.startsWith(CHATGPT_SUBSCRIPTION_SHARING_STREAM_FAILURE.message));
+});
+
+test("#23854 only the plan limit of a ChatGPT account skips the repeat on the same account", async () => {
+  const refused = (code: string, message: string) =>
+    Response.json({ error: { type: "invalid_request_error", code, message } }, { status: 429 });
+  const spent = refused(CODE, MESSAGE);
+
+  assert.equal(await shouldSkipIntraRetryFor429(spent, "chatgpt"), true);
+  assert.equal((await spent.json()).error.code, CODE, "the caller can still read the body");
+  assert.equal(await shouldSkipIntraRetryFor429(refused(CODE, MESSAGE), "openai"), false);
+  const common = refused("rate_limit_exceeded", "Rate limit reached for requests");
+  assert.equal(await shouldSkipIntraRetryFor429(common, "chatgpt"), false);
+});
+
+test("#23854 the client receives the code of the refusal", () => {
+  const { error } = buildErrorBody(429, MESSAGE, undefined, { code: CODE });
+  assert.equal(error.code, CODE);
 });
 
 test("#23854 the refusal is still delivered when the other account answers 429", async () => {

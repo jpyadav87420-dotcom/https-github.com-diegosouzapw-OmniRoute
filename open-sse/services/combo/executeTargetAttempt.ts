@@ -86,6 +86,7 @@ import {
   applyComboTargetExhaustion,
   markChatGPTSubscriptionSharingQuotaExhaustion,
 } from "./targetExhaustion.ts";
+import { isChatGPTSubscriptionSharingQuota } from "../accountFallback/chatgptSubscriptionQuota.ts";
 import { recordTargetModelLockout } from "./timeoutModelLockout.ts";
 import { buildBudgetExhaustedResponse } from "./budgetExhaustion.ts";
 import { noteQuotaShareRefusal } from "./quotaShareRefusal.ts";
@@ -567,7 +568,7 @@ export async function executeTargetAttempt(
           latencyMs: Date.now() - deps.startTime,
           ...(effectiveConnectionId ? { connectionId: effectiveConnectionId } : {}),
         });
-        state.observeFailure(false, target.executionKey);
+        state.observeFailure(chatGptQuotaFailure, target.executionKey);
         // #17049: an in-stream provider safety stop is terminal — no same-target retry,
         // family sibling, or next target may replace it.
         if (isProviderSafetyStreamFailure(quality)) return qualityValidationFailure(quality);
@@ -611,7 +612,11 @@ export async function executeTargetAttempt(
           retry--;
           continue;
         }
-        return protectedPriorityTarget ? qualityValidationFailure(quality) : null;
+        // A step that yields only on quota moves on when quota is all it met.
+        const metOnlyQuota = state.targetFailureTrust.get(
+          target.executionKey
+        )?.allObservedFailuresQuota;
+        return protectedPriorityTarget && !metOnlyQuota ? qualityValidationFailure(quality) : null;
       }
 
       // #13954 (opt-in): a quality-valid 200 that narrates instead of calling the next tool.
@@ -1542,6 +1547,8 @@ export async function executeTargetAttempt(
       rawModel &&
       shouldRecordModelLockoutForComboFailure(scopedFailure, structuredError) &&
       !isConnectionScopedClaudeQuota &&
+      // #23854: the spent account is paused. A model lock would outlive "Clear cooldown".
+      !isChatGPTSubscriptionSharingQuota(provider, result.status, errorText, errorBody) &&
       !vertexSharedCapacity
     ) {
       const mlSettings = resolveModelLockoutSettings(deps.settings);
