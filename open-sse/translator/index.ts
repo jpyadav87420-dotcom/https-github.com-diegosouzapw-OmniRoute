@@ -9,6 +9,7 @@ import {
 } from "./helpers/toolCallHelper.ts";
 import {
   NON_ANTHROPIC_THINKING_PLACEHOLDER,
+  clientAsksDefaultCacheTtl,
   enforceCacheControlBlockLimit,
   prepareClaudeRequest,
 } from "./helpers/claudeHelper.ts";
@@ -886,6 +887,7 @@ export function translateRequest(
     result = prepareClaudeRequest(result, provider, preserveCache, model, {
       fallbackToHeuristicWhenNoMarkers: true,
       reasoningCacheScope: options?.reasoningCacheScope,
+      honorClientTtl: clientAsksDefaultCacheTtl(body),
       preserveThinkingSignatures,
     });
   }
