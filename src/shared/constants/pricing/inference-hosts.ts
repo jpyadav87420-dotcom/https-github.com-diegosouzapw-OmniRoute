@@ -352,6 +352,35 @@ export const DEFAULT_PRICING_INFERENCE = {
     "qwen/qwen4-35b-a3b": { input: 0.075, output: 0.45, cached: 0.004 },
   },
 
+  popnow: {
+    // PopNow USD/1M token rates, verified 2026-12-29 at https://popnow.ai/docs/chat.
+    "anthropic/claude-sonnet-5.5/chat": {
+      input: 1.7,
+      output: 8.5,
+      cached: 0.17,
+      cache_creation: 2.125,
+    },
+    "anthropic/claude-opus-5.5/chat": {
+      input: 3.4,
+      output: 17,
+      cached: 0.17,
+      cache_creation: 4.25,
+    },
+    "openai/gpt-6.1-sol/chat": {
+      input: 2,
+      output: 10,
+      cached: 0.1,
+      cache_creation: 2.5,
+      long_context: { threshold: 272_000, input: 4, output: 15, cached: 0.2 },
+    },
+    "google/gemini-4-argon/chat": { input: 4, output: 20, cached: 0.2 },
+    "deepseek/v4-pro/chat": { input: 1.584, output: 4.752, cached: 0.0528 },
+    "deepseek/v4.1-flash/chat": { input: 0.14, output: 0.56, cached: 0.004 },
+    "deepseek/v4-flash/chat": { input: 0.14, output: 0.56, cached: 0.015 },
+    "moonshot/kimi-k3.1-pro/chat": { input: 2, output: 10, cached: 0.2, cache_creation: 2 },
+    "moonshot/kimi-k3/chat": { input: 3, output: 15, cached: 0.3 },
+  },
+
   synthetic: {
     "hf:openai/gpt-oss-120b": {
       input: 0.1,
