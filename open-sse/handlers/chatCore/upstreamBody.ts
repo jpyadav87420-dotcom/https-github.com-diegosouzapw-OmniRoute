@@ -30,6 +30,7 @@ import {
   type ConnectionCacheOverride,
 } from "../../utils/cacheControlPolicy.ts";
 import { FORMATS } from "../../translator/formats.ts";
+import { isRegisteredFeatureFlagEnabled } from "../../utils/registeredFeatureFlag.ts";
 import { defaultImageDetail } from "./opencodeImageDetail.ts";
 import { raiseResponsesOutputFloor } from "../../utils/responsesOutputFloor.ts";
 import {
@@ -345,8 +346,12 @@ async function injectPromptCacheKey(
   const isChat = targetFormat === FORMATS.OPENAI && Array.isArray(bodyToSend.messages);
   // Mistral and xAI accept `prompt_cache_key` on their Responses endpoints too. xAI's default
   // connections still get none: `providerSupportsCaching` needs the connection's own opt-in.
+  // Opt-in (RESPONSES_PROMPT_CACHE_KEY): the public OpenAI Responses API gets the derived key too.
   const isResponses =
-    targetFormat === FORMATS.OPENAI_RESPONSES && (provider === "mistral" || provider === "xai");
+    targetFormat === FORMATS.OPENAI_RESPONSES &&
+    (provider === "mistral" ||
+      provider === "xai" ||
+      (provider === "openai" && isRegisteredFeatureFlagEnabled("RESPONSES_PROMPT_CACHE_KEY")));
   if (
     (isChat || isResponses) &&
     providerSupportsCaching(
