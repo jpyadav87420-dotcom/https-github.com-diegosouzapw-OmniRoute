@@ -3,6 +3,7 @@ import {
   CREDENTIAL_LABEL_WORDS,
   LABELLED_SECRET_TAIL,
 } from "@omniroute/open-sse/utils/credentialPatterns.ts";
+import { exactValuePattern } from "@/shared/utils/credentialExactValues";
 
 export const TOKEN_BOUNDARY = /[\s"'\\{}\[\],]/;
 export const IMAGE_DATA = /data:image\/[a-zA-Z0-9.+-]+;base64,[a-zA-Z0-9+/=]*/g;
@@ -67,6 +68,8 @@ export function credentialSafeCut(text: string, desired: number): number {
 export function credentialMatchSafeCut(text: string, desired: number): number {
   let cut = beforeCrossingMatch(text, IMAGE_DATA, desired);
   for (const { regex } of CREDENTIAL_PATTERNS) cut = beforeCrossingMatch(text, regex, cut);
+  const exact = exactValuePattern();
+  if (exact) cut = beforeCrossingMatch(text, exact, cut);
   return cut;
 }
 
@@ -106,5 +109,7 @@ export function openCredentialStart(text: string): number {
 export function credentialCompleteCut(text: string, desired: number): number {
   let cut = beforeCrossingMatch(text, IMAGE_DATA, desired, true);
   for (const { regex } of CREDENTIAL_PATTERNS) cut = beforeCrossingMatch(text, regex, cut, true);
+  const exact = exactValuePattern();
+  if (exact) cut = beforeCrossingMatch(text, exact, cut, true);
   return cut;
 }
