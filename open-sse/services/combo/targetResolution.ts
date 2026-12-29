@@ -114,6 +114,7 @@ import type {
 } from "./types.ts";
 import type { ComboFamilyBudget } from "./familyRecoveryBudget.ts";
 import type { NativeTurnPin } from "./nativeCodexTurnPin.ts";
+import { deferToolRejectingTargets } from "./toolRejectionTracker.ts";
 
 export interface ResolveComboTargetPipelineDeps {
   candidateToken?: number;
@@ -1145,6 +1146,10 @@ export async function resolveComboTargetPipeline(
       lookupConnectionId,
     });
   }
+
+  // Opt-in (OMNIROUTE_TOOL_REJECTION_DEFER): targets that keep rejecting tool requests go last.
+  // Before the reservation transfer, so the in-flight slot follows the target dispatched first.
+  orderedTargets = deferToolRejectingTargets(orderedTargets, body as Record<string, unknown>);
 
   quotaShareRelease = transferInflightReservation(
     traits.inflightReservation,
