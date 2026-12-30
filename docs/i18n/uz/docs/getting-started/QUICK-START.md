@@ -10,23 +10,49 @@
 
 ## 1-qadam: OmniRoute o'rnating
 
-O'zingiz yoqtirgan usulni tanlang:
+Qurilmangizga mos keladigan variantni tanlang. Telefon uchun [Telefonda](#on-a-phone) ga qarang.
 
 ### Variant A: npm (Tavsiya etiladi)
 
+Avval Node.js versiyangizni tekshiring:
+
 ```bash
-npm install -g omniroute
+node --version
 ```
+
+OmniRoute 22.x qatorida Node.js 22.22.2 yoki undan keyingi versiyalar yoki 24.x, 25.x yoki 26.x kerak. Agar buyruq yo'q bo'lsa yoki boshqa versiyani ko'rsatsa, [Node.js o'rnating](https://nodejs.org/en/download) va yangi terminalni oching. Keyin ishga tushiring:
+
+```bash
+npm install -g --ignore-scripts --include=optional omniroute
+```
+
+Birinchi o'rnatish ko'plab paketlarni yuklab oladi va bir necha daqiqa vaqt olishi mumkin. Bu npm `added <N> packages` ni chop etganda amalga oshiriladi.
+
+Bayroqlar paketni o'rnatish skriptlarini o'tkazib yuboradi va oldindan yaratilgan mahalliy fayllarni saqlaydi. npm `ERESOLVE` va `deprecated` ogohlantirishlarini chop etishi mumkin, ular [zararsizdir](../guides/TROUBLESHOOTING.md#npm-install-warnings-eresolve--peer--deprecated).
+
+Agar o'rnatish to'xtasa yoki buyruq bajarilmasa:
+
+- **Windows, "ishlaydigan skriptlar ushbu tizimda o'chirilgan":** PowerShell npm ni bloklaydi. Buning o'rniga [buyruq satridan foydalaning](../guides/TROUBLESHOOTING.md#powershell-says-running-scripts-is-disabled-on-this-system) (`cmd`).
+- **Windows, "omniroute tan olinmaydi":** [ushbu bosqichlarni](../guides/TROUBLESHOOTING.md#windows-omniroute-is-not-recognized) bajaring.
+- **macOS yoki Linux, `EACCES`:** sizning foydalanuvchi npm global jildiga yoza olmaydi. npm [uni qanday tuzatish kerakligini](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally) tushuntiradi.
 
 ### Variant B: Docker
 
 ```bash
-docker run -d --name omniroute -p 20128:20128 cheaperinference/omniroute:latest
+docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
 ```
 
-`:latest` eng yuqori hisoblanadi** nashr etilgan** barqaror SemVer. Bu qiladi** emas** git `main` ni kuzatib boring. GitOps uchun `cheaperinference/omniroute:X.Y.Z` belgilang. [Rasm teglari / Chiqarish kanallariga](../guides/DOCKER_GUIDE.md#release-channels) qarang.
+`-v` opsiyasi ma'lumotlaringizni Docker hajmida saqlaydi. Usiz, konteynerni qayta yaratganingizda ma'lumotlarni yo'qotasiz. `127.0.0.1` bilan faqat ushbu kompyuter uni to'g'ridan-to'g'ri ochishi mumkin. Boshqa qurilmadan foydalanish uchun [Telefonda ga](#on-a-phone) qarang.
 
-### Variant C: Manbadan
+`:latest` eng yuqori hisoblanadi** nashr etilgan** barqaror SemVer. Bu qiladi** emas** git `main` ni kuzatib boring. GitOps uchun `cheaperinference/omniroute:X.Y.Z` belgisini qo'ying. [Rasm teglari / Chiqarish kanallariga](../guides/DOCKER_GUIDE.md#release-channels) qarang.
+
+### Variant C: Ish stoli ilovasi
+
+O'rnatuvchini [so'nggi versiyadan](https://github.com/cheaper-inference/OmniRoute/releases/latest) yuklab oling: Windows uchun `.exe`, macOS uchun `.dmg` yoki Linux uchun `.AppImage` yoki `.deb`. Ilova o'z serverini boshqaradi, shuning uchun unga Node.js kerak emas.
+
+Windows o'rnatuvchisi kod bilan imzolanmagan, shuning uchun Windows yoki antivirusingiz bu haqda ogohlantirishi mumkin. [Antivirus noto'g'ri pozitivlariga](../guides/TROUBLESHOOTING.md#antivirus-false-positives) qarang.
+
+### Variant D: Manbadan
 
 ```bash
 git clone https://github.com/cheaper-inference/OmniRoute.git
@@ -35,15 +61,36 @@ npm install
 npm run dev
 ```
 
+### Telefonda
+
+OmniRoute alohida telefon ilovasi yo'q. Siz nima qilishingiz mumkinligi telefonga bog'liq:
+
+- **Android:** serverni telefonning o'zida Termux bilan boshqaring. [Termux qo'llanmasiga](../guides/TERMUX_GUIDE.md) rioya qiling.
+- **iPhone yoki iPad:** serverni kompyuter yoki VPS kabi boshqa mashinada ishga tushiring. Safari-da uning HTTPS manzilini oching va tanlang** Ulashish** →** Asosiy ekranga qo'shish** . [PWA qo'llanmasida](../guides/PWA_GUIDE.md) iOS va Android uchun qadamlar mavjud.
+
+Agar server kompyuteringizda bo'lsa, [tunnel](../ops/TUNNELS_GUIDE.md) unga telefon ochishi mumkin bo'lgan HTTPS manzilini beradi. Birini ochishdan oldin, asboblar panelidagi parolni o'rnating va [API tugmachalarini talab qiling](./SELF_HOST_GUIDE.md#exposing-beyond-localhost). Har bir qayta ishga tushirilganda Cloudflare Quick Tunnel manzili o'zgaradi, shuning uchun unga asosiy ekran yorlig'i ishlashni to'xtatadi.
+
 ---
 
-## 2-qadam: OmniRoute’ni ishga tushirish
+## 2-qadam: OmniRoute boshlang
+
+Agar siz npm bilan o'rnatgan bo'lsangiz, quyidagilarni bajaring:
 
 ```bash
 omniroute
 ```
 
-OmniRoute `http://localhost:20128` manzilida ishga tushadi. Boshqaruv paneli avtomatik ravishda ochiladi.
+OmniRoute `http://localhost:20128` dan boshlanadi. Boshqaruv paneli avtomatik ravishda ochiladi.
+
+Ish stoli ilovasi serverni ochganingizda uni ishga tushiradi. Docker yoki manbadan server allaqachon ishlayapti, shuning uchun brauzeringizda `http://localhost:20128` oching.
+
+Docker bilan o'rnatish ustasi bir martalik so'raydi** Bootstrap tokeni** parolni tanlaganingizdan so'ng. Konteyner jurnalini ko'rsating va tokenni oxirgi `[BOOTSTRAP]` qatorining oxiridan nusxa oling. Token konteyner qayta ishga tushirilganda o'zgaradi, shuning uchun eski chiziqlar endi ishlamaydi:
+
+```bash
+docker logs omniroute
+```
+
+macOS va Linux da `docker logs omniroute | grep BOOTSTRAP` faqat shu qatorlarni ko'rsatadi.
 
 ---
 
@@ -136,27 +183,31 @@ Chap yon paneldagi [Monitoring/Logs](http://localhost:20128/dashboard/logs) tugm
 
 ---
 
-## Koʻp soʻraladigan savollar
+## Umumiy savollar
 
 ### "Menga API kaliti kerakmi?"
 
-OmniRoute API kaliti vositalaringizni autentifikatsiya qiladi. Yuqori darajadagi hisob maʼlumotlari provayderga bogʻliq: ayrimlari API kaliti yoki hisobga kirishni talab qiladi. Bepul foydalanish kafolatlanmaydi.
+OmniRoute API kaliti asboblaringizni autentifikatsiya qiladi. Yuqoridagi hisobga olish ma'lumotlari provayderga bog'liq: ba'zilari API kaliti yoki hisob qaydnomasiga kirishni talab qiladi. Bepul kirish kafolatlanmaydi.
 
-### "`auto` nima?"
+### " `auto` nima?"
 
-`auto` OmniRouteʼga har bir soʻrov uchun eng yaxshi provayderni avtomatik tanlashni buyuradi. Bunda tezlik, narx, sifat va mavjudlik hisobga olinadi. Batafsil maʼlumot uchun [Avtomatik kombinatsiya qoʻllanmasi](./AUTO-COMBO-GUIDE.md)ga qarang.
+`auto` OmniRoute har bir so'rov uchun avtomatik ravishda eng yaxshi provayderni tanlashni aytadi. U tezlik, narx, sifat va mavjudlikni hisobga oladi. Tafsilotlar uchun [Auto-Combo Guide-ga](./AUTO-COMBO-GUIDE.md) qarang.
 
-### "Bu qancha turadi?"
+### "Buning narxi qancha?"
 
-OmniRouteʼning oʻzi **bepul va ochiq manbali**. Siz faqat foydalanadigan provayderlaringiz uchun toʻlaysiz. Koʻplab provayderlarda bepul tariflar mavjud — [Bepul tariflar qoʻllanmasi](./FREE-TIERS-GUIDE.md)ga qarang.
+OmniRoute o'zi** bepul va ochiq manba** . Siz faqat foydalanadigan provayderlar uchun to'laysiz. Ko'pgina provayderlar bepul darajalarga ega — [Free Tiers qo'llanmasiga](./FREE-TIERS-GUIDE.md) qarang.
 
-### "Uni Claude Code / Cursor / Copilot bilan ishlata olamanmi?"
+### "Men uni Claude Code / Cursor / Copilot bilan ishlata olamanmi?"
 
-**Ha!** OmniRoute OpenAI formatini qoʻllab-quvvatlaydigan har qanday vosita bilan ishlaydi. Asosiy URL manzilini `http://localhost:20128/v1` qilib belgilang. Muayyan sozlash koʻrsatmalari uchun [CLI vositalari qoʻllanmasi](../reference/CLI-TOOLS.md)ga qarang.
+**Ha!** OmniRoute OpenAI formatini qo'llab-quvvatlaydigan har qanday vosita bilan ishlaydi. Faqat URL bazasini `http://localhost:20128/v1` ga o'rnating. Maxsus sozlash ko'rsatmalari uchun [CLI Tools Guide-ga](../reference/CLI-TOOLS.md) qarang.
+
+### "Men asboblar panelidagi parolni unutibman. Endi nima bo'ladi?"
+
+Terminaldan yangisini o'rnating. npm, Docker va ish stoli ilovasi uchun qadamlar [Boshqaruv paneli parolini unutdingizmi](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
 
 ### "Agar provayder ishlamay qolsa-chi?"
 
-OmniRoute ishlamay qolgan provayderlarni avtomatik ravishda oʻtkazib yuboradi va keyingisini sinab koʻradi. Hech narsa qilishingiz shart emas. Batafsil maʼlumot uchun [Avtomatik kombinatsiya qoʻllanmasi](./AUTO-COMBO-GUIDE.md)ga qarang.
+OmniRoute avtomatik ravishda muvaffaqiyatsiz provayderlarni o'tkazib yuboradi va keyingisini sinab ko'radi. Hech narsa qilishingiz shart emas. Tafsilotlar uchun [Auto-Combo Guide-ga](./AUTO-COMBO-GUIDE.md) qarang.
 
 ---
 

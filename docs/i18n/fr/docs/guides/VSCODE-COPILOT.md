@@ -24,7 +24,7 @@ La disponibilité d'Open VSX n'établit pas en elle-même la compatibilité avec
 
 ## Installation
 
-1. **Exécuter OmniRoute** — `npm install -g omniroute && omniroute` (tableau de bord sur `http://localhost:20128`).
+1. **Exécuter OmniRoute** : installez-le avec `npm install -g --ignore-scripts --include=optional omniroute`, puis exécutez `omniroute` (tableau de bord sur `http://localhost:20128`).
 2. **Installer l'extension** — recherchez "OmniRoute" dans la vue Extensions.
 3. **Connecter** — conservez le `http://localhost:20128` par défaut ou définissez les clés URL et API de votre serveur via**OmniRoute: Gérer la connexion** .
 4. **Choisissez un modèle** — Copilot Chat → sélecteur de modèle →** Gérer les modèles…** →**OmniRoute** , puis cochez ce que vous voulez.
@@ -87,7 +87,7 @@ npm start
 | Comment avez-vous installé | Pouvez-vous activer l'intégration ?                                                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | De la source               | Définissez la variable sur la commande build, comme ci-dessus                                                                                            |
-| `npm install -g omniroute` | Le package publié fournit à la place un bundle — prédéfini à partir des sources.                                                                         |
+| installation globale npm   | Le package publié fournit à la place un bundle — prédéfini à partir des sources.                                                                         |
 | image Docker               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — l'image prédéfinie sur Docker Hub n'est pas compatible avec l'intégration |
 
 Sans une construction compatible avec l'intégration, la page refuse de s'encadrer, l'extension détecte cela à partir des en-têtes de réponse et revient au navigateur externe — rien ne se casse, et elle le dit une fois. Voir [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) et émettre [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).

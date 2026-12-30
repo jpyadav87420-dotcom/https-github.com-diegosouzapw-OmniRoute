@@ -24,7 +24,7 @@
 
 ## დაყენება
 
-1. **გაუშვით OmniRoute** — `npm install -g omniroute && omniroute` (დაფა `http://localhost:20128` ზე).
+1. **გაუშვით OmniRoute** : დააინსტალირეთ `npm install -g --ignore-scripts --include=optional omniroute` ით, შემდეგ გაუშვით `omniroute` (დაფა `http://localhost:20128` ზე).
 2. **დააინსტალირეთ გაფართოება** — მოძებნეთ "OmniRoute" გაფართოებების ხედში.
 3. **დაკავშირება** — შეინახეთ ნაგულისხმევი `http://localhost:20128` ან დააყენეთ თქვენი სერვერის URL და API გასაღები**OmniRoute: კავშირის მართვა** .
 4. **აირჩიე მოდელი** — Copilot ჩატი → მოდელის ამომრჩევი →** მოდელების მართვა…** →**OmniRoute** , შემდეგ მონიშნეთ ის, რაც გსურთ.
@@ -76,7 +76,7 @@ HTTP 400 — Model '<id>' is an image-generation model and cannot be used on
 
 `omnicopilot.dashboardOpen: "editor"` ასახავს OmniRoute დაფის რედაქტორის ჩანართში მარტივი ბრაუზერის მეშვეობით გარე ბრაუზერის ნაცვლად. ჩანერგვა არის** ჩართეთ სერვერზე** `DASHBOARD_ALLOW_EMBED=vscode` მეშვეობით, რომელიც ემსახურება HTML გვერდებს `frame-ancestors 'self' vscode-webview:` ით ნაგულისხმევი `frame-ancestors 'none'` + `X-Frame-Options: DENY` ის ნაცვლად. API ზედაპირი (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) ინარჩუნებს მკაცრ სათაურებს ნებისმიერ შემთხვევაში.
 
-> **ჩაშენება მოითხოვს აწყობის დროშის დროშას.** Next.js აგროვებს `headers()` მარშრუტის მანიფესტში, ამიტომ `next.config.mjs` კითხულობს ცვლადს, სანამ ნაკრები აგებულია (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). მისი ექსპორტი უკვე ჩაშენებული სერვერის წინ არაფერს ცვლის — სათაურები გამომცხვარია.
+> **ჩაშენება მოითხოვს აწყობის დროშის დროშას.** Next.js აგროვებს `headers()` მარშრუტის მანიფესტში, ასე რომ, `next.config.mjs` კითხულობს ცვლადს, სანამ ნაკრები აგებულია (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). მისი ექსპორტი უკვე ჩაშენებული სერვერის წინ არაფერს ცვლის — სათაურები გამომცხვარია.
 
 ```bash
 # the variable has to be present on the BUILD command
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| როგორ დააინსტალირეთ        | შეგიძლიათ ჩართოთ ჩაშენება?                                                                                                              |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| წყაროდან                   | დააყენეთ ცვლადი build ბრძანებაზე, როგორც ზემოთ                                                                                          |
-| `npm install -g omniroute` | გამოქვეყნებული პაკეტი სანაცვლოდ აგზავნის წინასწარ ჩაშენებულ — build-ს წყაროდან                                                          |
-| Docker სურათი              | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — წინასწარ ჩაშენებული სურათი Docker Hub-ზე არ არის ჩართული |
+| როგორ დააინსტალირეთ      | შეგიძლიათ ჩართოთ ჩაშენება?                                                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| წყაროდან                 | დააყენეთ ცვლადი build ბრძანებაზე, როგორც ზემოთ                                                                                          |
+| npm გლობალური ინსტალაცია | გამოქვეყნებული პაკეტი სანაცვლოდ აგზავნის წინასწარ ჩაშენებულ — build-ს წყაროდან                                                          |
+| Docker სურათი            | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — წინასწარ ჩაშენებული სურათი Docker Hub-ზე არ არის ჩართული |
 
 ჩაშენებული კონსტრუქციის გარეშე, გვერდი უარს ამბობს ჩარჩოზე, გაფართოება აღმოაჩენს, რომ პასუხის სათაურებიდან და ბრუნდება გარე ბრაუზერში — არაფერი იშლება და ასე ამბობს ერთხელ. იხილეთ [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) და გამოუშვით [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

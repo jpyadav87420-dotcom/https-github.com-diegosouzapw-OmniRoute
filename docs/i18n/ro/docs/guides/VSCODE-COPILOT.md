@@ -24,14 +24,14 @@ Disponibilitatea Open VSX nu stabilește în sine compatibilitatea cu fiecare ed
 
 ## Înființat
 
-1. **Rulați OmniRoute** — `npm install -g omniroute && omniroute` (tabloul de bord pe `http://localhost:20128`).
+1. **Rulați OmniRoute** : instalați-l cu `npm install -g --ignore-scripts --include=optional omniroute`, apoi rulați `omniroute` (tabloul de bord pe `http://localhost:20128`).
 2. **Instalați extensia** — caută „OmniRoute” în vizualizarea Extensii.
 3. **Conectați-vă** — păstrează `http://localhost:20128` implicit sau setează serverul URL și cheia API**OmniRoute: Gestionați conexiunea** .
 4. **Alege un model** — Copilot Chat → model selector →** Gestionați modelele...** →**OmniRoute** , apoi bifați ce doriți.
 
 Pentru setările de conexiune, deschideți** pictograma OmniRoute din bara de activități** (sau rulați `OmniRoute: Manage Connection`) și setați:
 
-- **Server URL** — rădăcina serverului, de exemplu `http://omniroute.example.com:20128`. Sufixul `/v1` este adăugat de extensie; nu-l includeți.
+- **Serverul URL** — rădăcina serverului, de exemplu `http://omniroute.example.com:20128`. Sufixul `/v1` este adăugat de extensie; nu-l includeți.
 - **API** — este necesar atunci când politica de autentificare prin inferență a serverului necesită unul. Stocat prin VS Cod SecretStorage, niciodată în `settings.json`; sunt disponibile cheile specifice spațiului de lucru. Utilizați o cheie autorizată pentru modelele pe care doriți să le expuneți.
 
 Extensia oferă, de asemenea, un indicator de conexiune, reîmprospătarea modelului, contextul modelului și metadate de preț (combo incluse), raționament transmis în flux cu un** Efort de gândire** meniu pe codul VS 1.120 +, un indicator de limită zilnică din bara de stare și un panou de utilizare (OmniRoute 3.8.50 +), configurația CLI și o filă opțională a tabloului de bord. Modelul selectat și politica de server determină capabilitățile pe care le puteți utiliza.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Cum ai instalat            | Puteți activa încorporarea?                                                                                                             |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| De la sursa                | Setați variabila pe comanda build, ca mai sus                                                                                           |
-| `npm install -g omniroute` | Pachetul publicat include un pachet preconstruit — build de la sursă                                                                    |
-| Docker                     | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — imaginea preconstruită pe Docker Hub nu este încorporată |
+| Cum ai instalat       | Puteți activa încorporarea?                                                                                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| De la sursa           | Setați variabila pe comanda build, ca mai sus                                                                                           |
+| instalare globală npm | Pachetul publicat include un pachet preconstruit — build de la sursă                                                                    |
+| Docker                | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — imaginea preconstruită pe Docker Hub nu este încorporată |
 
 Fără o construcție activată pentru încorporare, pagina refuză să încadreze, extensia detectează că din anteturile de răspuns și revine la browserul extern — nu se întrerupe nimic și spune asta o dată. Vezi [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) și emite [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

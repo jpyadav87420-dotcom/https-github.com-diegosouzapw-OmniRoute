@@ -15,6 +15,7 @@
 - [Konteynerning qattiqlashishi](#container-hardening)
 - [OmniRoute Docker da ishlayotganida xost CLI vositalarini sozlash](#configuring-host-cli-tools-when-omniroute-runs-in-docker)
 - [Redis Sidecar](#redis-sidecar)
+- [Qdrant Sidecar](#qdrant-sidecar)
 - [Ishlab chiqarish kompozitsiyasi](#production-compose)
 - [Dockerfayl bosqichlari](#dockerfile-stages)
 - [Muhitning muhim o'zgaruvchilari](#critical-environment-variables)
@@ -115,39 +116,29 @@ docker compose --profile base up -d
 
 Mavjud `/app/data` to'plami yozilishi mumkin bo'lib qoladi. Ushbu bekor qilishni ishlab chiqarishda ishlatishdan oldin ish yukingizni sinab ko'ring, chunki u boshqa yo'llarga yozish kerak bo'lishi mumkin.
 
-## OmniRoute Docker’da ishlaganda host CLI vositalarini sozlash
+## OmniRoute Docker da ishlayotganida xost CLI vositalarini sozlash
 
-`omniroute setup-codex`, `setup-claude`, `config set <tool>` va boshqaruv panelidagi
-**Konfiguratsiyani saqlash** tugmasi `~/.codex/*.config.toml` kabi fayllarga yozadi. Bu yoʻllar
-faqat CLI amalda ishlayotgan kompyuterda maʼnoga ega. Ularni konteyner ichida
-ishga tushirsangiz, yozuv konteynerning oʻz uy katalogiga (`/home/node` —
-tasvir `USER node` bilan ishlaydi) tushadi; hostdagi hech bir CLI uni hech qachon oʻqimaydi va
-konteyner qayta yaratilishi bilan u yoʻq qilinadi.
+`omniroute setup-codex`, `setup-claude`, `config set <tool>` va asboblar paneli** Konfiguratsiyani saqlang** `~/.codex/*.config.toml` kabi barcha fayllarni yozish tugmasi. Bu yo'llar faqat CLI ishlaydigan mashinada biror narsani anglatadi. Ularni konteyner ichida ishga tushiring va yozuv konteynerning o'z uyiga tushadi (`/home/node` — tasvir `USER node` ishlaydi), bu erda hech bir xost CLI uni hech qachon o'qiy olmaydi va konteyner qayta yaratilgan paytda u o'chiriladi.
 
-OmniRoute buni aniqlaydi va foydalana olmaydigan muvaffaqiyat haqida
-xabar berish oʻrniga, koʻrsatmalar bilan yozishni rad etadi: CLI `2` kodi bilan yakunlanadi,
-API esa `containerEphemeralTarget: true` bilan `422` javobini qaytaradi.
+OmniRoute buni aniqlaydi va siz foydalana olmagan muvaffaqiyat haqida xabar berish o‘rniga ko‘rsatmalar bilan yozishni rad etadi: CLI `2` dan chiqadi va API `422` `containerEphemeralTarget: true` bilan javob beradi.
 
-### Tavsiya etiladi: CLI’ni hostda, OmniRoute’ni Docker’da ishga tushiring
+### Tavsiya etiladi: CLI ni xostda, OmniRoute Docker-da ishga tushiring
 
-Konteyner API’ga xizmat koʻrsatadi; CLI esa hostdagi vositalaringizni sozlaydi.
+Idish API xizmat qiladi; CLI xost vositalarini sozlaydi.
 
 ```bash
 docker compose --profile base up -d
 
-npm install -g omniroute
-omniroute connect http://localhost:20128   # CLI’ni konteynerga yoʻnaltiring
-omniroute setup-codex                      # hostdagi haqiqiy ~/.codex katalogiga yozadi
+npm install -g --ignore-scripts --include=optional omniroute
+omniroute connect http://localhost:20128   # point the CLI at the container
+omniroute setup-codex                      # writes the real ~/.codex on your host
 ```
 
-Codex, Claude Code, Cursor yoki shunga oʻxshash vositalar noutbukingizda ishlasa,
-bu toʻgʻri tanlovdir — odatda aynan shunday sozlama qoʻllanadi.
+Noutbukingizda Codex, Claude Code, Cursor yoki shunga o'xshashlar odatdagi sozlash bo'lgan — ishlayotganda bu to'g'ri tanlovdir.
 
-### Muqobil usul: host konfiguratsiya kataloglarini bind-mount qiling (`host` profili)
+### Shu bilan bir qatorda: host konfiguratsiya dirslarini ulash-o'rnatish (`host` profili)
 
-Agar konteynerning oʻzi host konfiguratsiyasiga yozishini istasangiz,
-kataloglarni ulab, `CLI_CONFIG_HOME` qiymatini ulashning ildiz katalogiga yoʻnaltiring. `host` profili
-buni allaqachon bajaradi:
+Agar siz konteynerning o'zi xost konfiguratsiyasini yozishini istasangiz, kataloglarni o'rnating va `CLI_CONFIG_HOME` o'rnatish ildiziga yo'naltiring. `host` profili allaqachon buni amalga oshiradi:
 
 ```yaml
 environment:
@@ -158,45 +149,19 @@ volumes:
   - ~/.claude:/host-home/.claude:rw
 ```
 
-Yoʻlni ishonchli qiladigan narsa bind mount hisoblanadi: OmniRoute
-`/proc/self/mountinfo` faylini oʻqiydi va ulangan yoʻllarga (shuningdek,
-ichki kataloglari ulangan kataloglarga — yuqoridagi `/host-home` tuzilmasi aynan shunday)
-yozishga ruxsat beradi, ulanmagan yoʻllarga yozishni esa rad etishda davom etadi.
+Bog'lanish moslamasi yo'lni ishonchli qiladi: OmniRoute `/proc/self/mountinfo` o'qiydi va o'rnatilgan yo'llarga (va bolalari mount bo'lgan kataloglarga, aynan yuqoridagi `/host-home` shakliga) yozishga ruxsat beradi, shu bilan birga o'rnatilmaganlarini rad etadi.
 
-### Favqulodda yechim: konteynerning oʻz CLI vositalarini sozlash (ehtiyotkorlik bilan foydalaning)
+### Escape lyuk: konteynerning o'z CLIs sozlang (tejamkorlik bilan foydalaning)
 
-CLI vositalari haqiqatan ham konteyner ichida joylashgan boʻlsa (`cli` profili), yozish
-ataylab amalga oshiriladi. Istalgan `setup-*` buyrugʻiga `--allow-container-write` parametrini uzating
-yoki server uchun `OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` qiymatini oʻrnating. Yozish
-konteynerdan uzoqroq saqlanmasligi haqidagi ogohlantirish bilan davom etadi.
+Qachonki CLIs konteyner ichida ( `cli` profili) chindan ham yashasa, yozish qasddan amalga oshiriladi. `--allow-container-write` istalgan `setup-*` buyrug'iga o'tkazing yoki server uchun `OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` o'rnating. Yozish konteynerdan omon qolmasligi haqida ogohlantirish bilan davom etadi.
 
-> **Xavfsizlik ogohlantirishi — `cli` profili + `docker.sock` ulanishi.**
-> Konteyner ichidagi avtomatik yangilagich stekni host demoni orqali qayta yarata olishi uchun
-> `cli` profili `/var/run/docker.sock` faylini bind-mount qiladi
-> (`src/lib/system/autoUpdate.ts` ushbu soket mavjudligini tekshiradi va u
-> boʻlmasa Docker yoʻlini chetlab oʻtadi). Bu soket **host root huquqlariga ishonch
-> chegarasi** hisoblanadi: unga kira oladigan har qanday narsa hostdagi Docker demonini
-> root sifatida boshqaradi — u hostdagi istalgan konteynerni yaratishi, tekshirishi,
-> toʻxtatishi va oʻchirishi mumkin.
-> Oqibatlari:
+> **Xavfsizlik haqida ogohlantirish — `cli` profili + `docker.sock` o'rnatish.** `cli` profili `/var/run/docker.sock` ni bog'laydi, shuning uchun konteyner ichidagi avtomatik yangilovchi stekni xost demonidan qayta yaratishi mumkin (bu rozetka uchun `src/lib/system/autoUpdate.ts` problari va u yo'q bo'lganda Docker yo'lini o'tkazib yuboradi). Bu rozetka** xost-root ishonch chegarasi** : unga erisha oladigan har qanday narsa xost Docker demonini root — sifatida boshqaradi, u xostdagi har qanday konteynerni yaratishi, tekshirishi, to'xtatishi va olib tashlashi mumkin. Natijalar:
 >
-> 1. **`cli` profilining portini hech qachon tarmoqqa ochmang.** Uni
->    `127.0.0.1` manzilida eʼlon qiling (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`)
->    — LAN orqali kirish mumkin boʻlgan `cli` profili boshqaruv paneli darajasidagi har qanday RCE’ni
->    hostning toʻliq buzib kirilishiga aylantiradi.
-> 2. **`cli` profiliga boshqa hech qanday host katalogini bind-mount qilmang.**
->    Docker soketi va har qanday qoʻshimcha ulanish konteynerga fayl tizimingiz hamda host
->    konfiguratsiyangizga toʻliq oʻqish/yozish imkonini beradi. Agar vosita loyihani
->    koʻrishi kerak boʻlsa, uni CLI binar fayli orqali mahalliy ishga tushiring — loyihani
->    `cli` konteyneriga ulamang.
+> 1. **Hech qachon `cli` profilining portini tarmoqqa ko'rsatmang.** Uni `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`) da nashr eting — LAN-ga kirish mumkin bo'lgan `cli` profili har qanday boshqaruv paneli darajasidagi RCE to'liq xost murosaga aylantiradi. 2.** `cli` profiliga qo'shimcha xost kataloglarini bog'lamang.** Docker rozetkasi va boshqa har qanday o'rnatish konteynerga fayl tizimi va xost konfiguratsiyasiga to'liq read/write beradi. Agar sizga loyihani ko'rish uchun vosita kerak bo'lsa, uni CLI ikkilik — bilan mahalliy sifatida ishga tushiring, uni `cli` konteyneriga o'rnatmang.
 >
-> Agar konteyner ichida avtomatik yangilash kerak boʻlmasa, `cli` profilini oʻchirilgan holda qoldiring
-> (`COMPOSE_PROFILES=core,redis` yoki qisqaroq variant). Boshqa profillar
-> Docker soketini ulamaydi.
+> Agar sizga konteyner ichidagi avtomatik yangilanish kerak bo'lmasa, `cli` profilini o'chirib qo'ying (`COMPOSE_PROFILES=core,redis` yoki undan qisqaroq). Boshqa profillar Docker rozetkasini o'rnatmaydi.
 >
-> MITM bilan bogʻliq tahdid modeli uchun `docs/security/MITM-TPROXY-DECRYPT.md` fayliga (git’da mavjud; `/docs` ichiga kompilyatsiya qilinmaydi),
-> `codex`/`claude-code`/`droid`/`openclaw` binar fayllarining kelib chiqish zanjiri uchun esa
-> `docs/security/SUPPLY_CHAIN.md` fayliga qarang.
+> MITM atrofida tegishli tahdid modeli uchun `docs/security/MITM-TPROXY-DECRYPT.md` (git; `/docs` ga tuzilmagan) va `codex`/`claude-code`/`droid`/`openclaw` ikkilik manba zanjiri uchun `docs/security/SUPPLY_CHAIN.md` ga qarang.
 
 ## Redis Sidecar
 
@@ -231,9 +196,52 @@ Tegishli muhit oʻzgaruvchilari:
 docker compose up -d --scale redis=0
 ```
 
+## Qdrant Sidecar
+
+`memory` profili ixtiyoriy vektor do'koni sifatida Qdrant ishlaydi. Qachon foydalanishni bilish uchun [Xotira tizimiga](../frameworks/MEMORY.md) qarang.
+
+Yangi o'rnatish uchun qo'shimcha qadam kerak emas: `docker compose --profile memory up -d` bo'sh hajm yaratadi.
+
+### Mavjud Qdrant hajmi yangilanmoqda
+
+Qdrant bitta tugundagi kichik versiyalarni o'tkazib yuborishni qo'llab-quvvatlamaydi: har bir boshlang'ich saqlashni oldingi minordan ko'chiradi. Joriy tasvirni eskiroq hajmda boshlash `Failed to read segment state` bilan ishga tushganda to'xtashi mumkin. Yangi yaratish faylini boshlashdan oldin har bir kichikning so'nggi yamog'i orqali `omniroute-qdrant-data` hajmini qadam qo'ying.
+
+1. Yan vagonni to'xtating va tovushning nusxasini joriy katalogga saqlang:
+
+   ```bash
+   docker compose --profile memory rm --stop --force qdrant
+   docker run --rm --entrypoint tar \
+     -v omniroute-qdrant-data:/qdrant/storage:ro -v "$PWD:/backup" \
+     docker.io/qdrant/qdrant:v1.17.1 czf /backup/qdrant-storage.tgz -C /qdrant/storage .
+   ```
+
+2. Har bir versiyani bir marta, tartibda boshlang. Loop boshlanmagan yoki tayyor bo'lmagan birinchi versiyada to'xtaydi:
+
+   ```bash
+   for version in v1.17.1 v1.18.3 v1.19.2 v1.20.4; do
+     if ! docker run -d --name qdrant-upgrade -p 127.0.0.1:6333:6333 \
+       -v omniroute-qdrant-data:/qdrant/storage "docker.io/qdrant/qdrant:$version"; then
+       echo "Qdrant $version did not start. Free port 6333 and remove any leftover qdrant-upgrade container."
+       break
+     fi
+     if ! timeout 300 bash -c 'until curl -fs -o /dev/null http://127.0.0.1:6333/readyz; do sleep 2; done'; then
+       docker logs --tail 50 qdrant-upgrade
+       echo "Qdrant $version did not become ready"
+       break
+     fi
+     docker stop qdrant-upgrade && docker rm qdrant-upgrade
+   done
+   ```
+
+3. Yan vagonni yana ishga tushiring: `docker compose --profile memory up -d`.
+
+Ovozingiz allaqachon ishga tushirilgan versiyalarni o'tkazib yuboring. OmniRoute v3.8.55 va undan oldingi versiyalari Qdrant v1.12.4 va v3.8.56 jo‘natilgan v1.17.1; loop v1.17.1 da boshlanadi, chunki u v1.12.4 tomonidan yozilgan xotirani ochadi.
+
+Agar qadam bajarilmasa, qayta urinishdan oldin `qdrant-upgrade` konteynerini olib tashlang va `qdrant-storage.tgz` ovoz balandligiga tiklang. Bu orada OmniRoute ishlashda davom etadi: Qdrant kirish imkoni bo'lmaganda, qidirish mahalliy do'konga qaytariladi.
+
 ## Ishlab chiqarish kompozitsiyasi
 
-Dev bilan birga ishlaydigan izolyatsiya qilingan ishlab chiqarish snapshoti uchun `docker-compose.prod.yml` foydalaning.
+Dev bilan birga ishlaydigan izolyatsiya qilingan ishlab chiqarish surati uchun `docker-compose.prod.yml` foydalaning.
 
 | Tafsilot                        | Qiymat                                                                                |
 | ------------------------------- | ------------------------------------------------------------------------------------- |
@@ -241,7 +249,7 @@ Dev bilan birga ishlaydigan izolyatsiya qilingan ishlab chiqarish snapshoti uchu
 | Standart boshqaruv paneli porti | `PROD_DASHBOARD_PORT=20130` (ichki `${DASHBOARD_PORT:-20128}` bilan taqqoslangan)     |
 | Standart API porti              | `PROD_API_PORT=20131`                                                                 |
 | Rasm                            | `omniroute:prod` ( `runner-cli` maqsadi asosida yaratilgan)                           |
-| Redis konteyneri                | `omniroute-redis-prod` (`redis:8.8.5`, ajratilgan `redis-prod-data` hajmi)            |
+| Redis konteyneri                | `omniroute-redis-prod` (`redis:8.8.6`, ajratilgan `redis-prod-data` hajmi)            |
 | Ma'lumotlar hajmi               | `omniroute-prod-data` (nomlangan, qayta qurishda davom etgan)                         |
 | Sog'liqni saqlash tekshiruvlari | `node healthcheck.mjs` + `redis-cli ping`, `depends_on` bilan Redis sog'lig'iga gated |
 
@@ -258,7 +266,7 @@ docker compose -f docker-compose.prod.yml logs -f
 docker compose -f docker-compose.prod.yml down
 ```
 
-Mahsulotlar to'plami ishlab chiqaruvchi tuzilmasi bilan parallel ravishda ishlaydi (turli konteyner nomlari, portlar va hajmlar), shuning uchun ishlab chiqarish davom etayotganda mahalliy ravishda takrorlashni davom ettirishingiz mumkin.
+Mahsulotlar to'plami ishlab chiquvchi tuzilishga parallel ravishda ishlaydi (turli konteyner nomlari, portlar va hajmlar), shuning uchun ishlab chiqarish davom etayotganda mahalliy ravishda takrorlashni davom ettirishingiz mumkin.
 
 ## Dockerfayl bosqichlari
 
@@ -279,6 +287,19 @@ docker build --target runner-cli  -t omniroute:cli  .
 docker build --target runner-web  -t omniroute:web  .
 ```
 
+### Qattiqlashtirilgan (DHI) varianti
+
+`Dockerfile.hardened` faqat proksi-serverni o'rnatish uchun qo'shilgan rasmdir. OmniRoute ilovasini `runner-base` tasviridan dayjest bilan biriktirilgan Docker Hardened Images (DHI) tugunining ish vaqtiga nusxalaydi va UID/GID `1000:1000` sifatida ishlaydi. Variantda hali eʼlon qilingan teg yoʻq. `dhi.io` ga kirganingizdan so'ng uni mahalliy sifatida yarating.
+
+```bash
+docker login dhi.io
+docker build -f Dockerfile.hardened \
+  --build-arg OMNIROUTE_IMAGE=ghcr.io/cheaper-inference/omniroute:next \
+  -t omniroute:hardened .
+```
+
+Ishlash vaqti qobiq, npm, libsecret yoki CLIs provayderisiz yuboriladi. Ushbu CLIs ishga tushiradigan, npm orqali o'rnatilgan xizmatlarni o'rnatadigan, libsecret orqali Linux kalit zanjirini o'qiydigan yoki `sh` orqali buyruqlarni ishga tushiradigan funksiyalar mavjud emas. Tasvirni yangilash uchun xostdan qayta tiklang va qayta joylashtiring. Boshqaruv paneli uni joyida yangilay olmaydi. Rasm `check-permissions.sh` o'tkazib yuboradi, shuning uchun u yozilmaydigan ma'lumotlar hajmi haqida ogohlantirmaydi yoki ish vaqtining asosiy yo'lidagi o'zgarishlarni qo'llamaydi.
+
 ### Qurilish vaqti resurslari
 
 Uchta qurilish arglari `builder` bosqichining narxini nazorat qiladi. Ular faqat qurilish vaqti — `OMNIROUTE_MEMORY_MB` (pastda) alohida, ish vaqti tugmasi.
@@ -291,7 +312,7 @@ Uchta qurilish arglari `builder` bosqichining narxini nazorat qiladi. Ular faqat
 
 `OMNIROUTE_BUILD_WORKERS` - bu katta quruvchiga ko'tariladigan va cheklangan qurilish o'lganida shubhalanadigan kishi** keyin** `✓ Compiled successfully`. Har bir sahifa-ma'lumotlar ishchisi o'ziga xos jarayondir va ota `next build` o'zi ham shunday; jonli VPS reproduktsiyasi ( #7518 muammosi) har bir jarayonning RSS cho'qqisini `NODE_OPTIONS` uyasi bayrog'idan mustaqil ~ 4,5 GB da o'lchadi (Turbopack V8 uyasidan tashqari native/Rust xotirasida kompilyatsiya qiladi). Birlamchi `2` (→ 1 ishchi, jami 2 jarayon) nashr qilish quvuri ishlatadigan 16 GB / 4 vCPU GitHub-hostlangan yuguruvchilar uchun o‘lchamli. `8` da (→ 7 ishchi) bu yuguruvchining xotirasi tugab qoldi va buildkit `ResourceExhausted: ... cannot allocate memory` bilan qadamni bajara olmadi; `3` (→ 2 ishchi) har bir jarayon uchun RSS xulosa chiqarish o'rniga to'g'ridan-to'g'ri o'lchanganidan keyin ham mos kelmadi. `tests/unit/docker-build-memory-budget.test.ts` o'lchangan raqamga qarshi arifmetikani bajaradi va agar tugma yuguruvchidan kattaroq bo'lsa, muvaffaqiyatsiz bo'ladi.
 
-Turbopack yashaydigan mahalliy Rust xotirasida kompilyatsiya qiladi** tashqarida** V8 to'plami, shuning uchun `OMNIROUTE_BUILD_MEMORY_MB` uni bog'lamaydi. Xotira shiftiga ega bo'lgan xostda konstruktsiya OOM killer tomonidan SIGKILLed bo'lib, hech qanday xato matni yo'q — u shunchaki o'rta `Creating an optimized production build` to'xtatadi, bu esa xotiradan ko'ra osilgan kabi o'qiladi. Shuning uchun `Dockerfile` sukut bo'yicha webpack (`OMNIROUTE_USE_TURBOPACK=0`) ga o'rnatiladi, `npm run dev` / `npm run build` dan farqli o'laroq, bu erda Turbopack sukut bo'yicha kod hisoblanadi: qurish arglari bo'lmagan yalang'och `docker build .` (Temir yo'l va boshqa bir marta bosiladigan xostlar ishlaydi) xotirasi cheklangan quruvchida jimgina o'lib ketmasligi kerak. Chop etilgan tasvirlar allaqachon `OMNIROUTE_USE_TURBOPACK=0` `docker-publish.yml` aniq o'tadi. Ko'p RAM bo'lgan quruvchida tezroq qurish uchun Turbopack tanlang:
+Turbopack yashaydigan mahalliy Rust xotirasida kompilyatsiya qiladi** tashqarida** V8 to'plami, shuning uchun `OMNIROUTE_BUILD_MEMORY_MB` uni bog'lamaydi. Xotira shiftiga ega bo'lgan xostda konstruktsiya OOM killer tomonidan SIGKILLed bo'lib, hech qanday xato matni yo'q — u shunchaki o'rta `Creating an optimized production build` to'xtatadi, bu esa xotiradan ko'ra osilgan kabi o'qiladi. Shuning uchun `Dockerfile` sukut bo'yicha webpack (`OMNIROUTE_USE_TURBOPACK=0`) ga o'rnatiladi, `npm run dev` / `npm run build` dan farqli o'laroq, bu erda Turbopack sukut bo'yicha kod hisoblanadi: qurish arglari bo'lmagan yalang'och `docker build .` (Temir yo'l va boshqa bir marta bosiladigan xostlar ishlaydi) xotirasi cheklangan quruvchida jimgina o'lib ketmasligi kerak. Nashr qilingan tasvirlar allaqachon `OMNIROUTE_USE_TURBOPACK=0` `docker-publish.yml` aniq o'tadi. Ko'p RAM bo'lgan quruvchida tezroq qurish uchun Turbopack tanlang:
 
 ```bash
 docker build --target runner-base \

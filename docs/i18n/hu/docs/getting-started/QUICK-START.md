@@ -10,23 +10,49 @@
 
 ## 1. lépés: Telepítse OmniRoute
 
-Válassza ki a kívánt módszert:
+Válassza ki az eszközéhez illő lehetőséget. Telefonról lásd: [Telefonon](#on-a-phone).
 
 ### A lehetőség: npm (ajánlott)
 
+Először ellenőrizze Node.js verzióját:
+
 ```bash
-npm install -g omniroute
+node --version
 ```
+
+OmniRoute Node.js 22.22.2 vagy újabb verzióra van szüksége a 22.x sorban, vagy a 24.x, 25.x vagy 26.x sorban. Ha a parancs hiányzik, vagy másik verziót mutat, [telepítse Node.js](https://nodejs.org/en/download), és nyisson meg egy új terminált. Ezután futtassa:
+
+```bash
+npm install -g --ignore-scripts --include=optional omniroute
+```
+
+Az első telepítés számos csomagot letölt, és több percig is eltarthat. Ez akkor történik meg, amikor az npm kiírja `added <N> packages`.
+
+A jelzők kihagyják a csomagtelepítési parancsfájlokat, és megtartják az előre elkészített natív fájlokat. Az npm `ERESOLVE` és `deprecated` figyelmeztetéseket nyomtathat, amelyek [ártalmatlanok](../guides/TROUBLESHOOTING.md#npm-install-warnings-eresolve--peer--deprecated).
+
+Ha a telepítés leáll vagy a parancs nem fut:
+
+- **Windows, "a szkriptek futtatása le van tiltva ezen a rendszeren":** PowerShell blokkolja az npm-et. [Használja helyette a Parancssort](../guides/TROUBLESHOOTING.md#powershell-says-running-scripts-is-disabled-on-this-system) (`cmd`).
+- **Windows, "nem ismeri fel az omniroute":** kövesse [ezeket a lépéseket](../guides/TROUBLESHOOTING.md#windows-omniroute-is-not-recognized).
+- **macOS vagy Linux, `EACCES`:** a felhasználó nem tud írni az npm globális mappájába. Az npm elmagyarázza [a javítás módját](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally).
 
 ### B lehetőség: Docker
 
 ```bash
-docker run -d --name omniroute -p 20128:20128 cheaperinference/omniroute:latest
+docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
 ```
 
-`:latest` a legmagasabb** közzétett** stabil SemVer. Ez igen** nem** track git `main`. A `cheaperinference/omniroute:X.Y.Z` rögzítése GitOps számára. Lásd: [Képcímkék/Kiadási csatornák](../guides/DOCKER_GUIDE.md#release-channels).
+A `-v` opció Docker kötetben tárolja adatait. Enélkül a tároló újbóli létrehozásakor elveszíti az adatokat. `127.0.0.1` segítségével csak ez a számítógép tudja közvetlenül megnyitni. Másik eszköz használatához lásd: [Telefonon](#on-a-phone).
 
-### C lehetőség: Forrásból
+`:latest` a legmagasabb** közzétett** stabil SemVer. Ez igen** nem** track git `main`. Pin `cheaperinference/omniroute:X.Y.Z` GitOps számára. Lásd: [Képcímkék/Kiadási csatornák](../guides/DOCKER_GUIDE.md#release-channels).
+
+### C lehetőség: Asztali alkalmazás
+
+Töltse le a telepítőt a [legújabb kiadásból](https://github.com/cheaper-inference/OmniRoute/releases/latest) : `.exe` Windows hez, `.dmg` a macOS vagy `.AppImage` vagy `.deb` Linux. Az alkalmazás saját szervert futtat, így nincs szüksége Node.js.
+
+A Windows telepítő nem kódaláírt, így Windows vagy a víruskereső figyelmeztethet rá. Lásd: [Antivirus Hamis pozitívumok](../guides/TROUBLESHOOTING.md#antivirus-false-positives).
+
+### D lehetőség: Forrásból
 
 ```bash
 git clone https://github.com/cheaper-inference/OmniRoute.git
@@ -35,15 +61,36 @@ npm install
 npm run dev
 ```
 
+### Telefonon
+
+OmniRoute nincs külön telefonalkalmazása. A telefontól függ, hogy mit tehet:
+
+- **Android:** futtassa a szervert magán a telefonon a Termux segítségével. Kövesse a [Termux útmutatóját](../guides/TERMUX_GUIDE.md).
+- **iPhone vagy iPad:** futtassa a kiszolgálót egy másik gépen, például számítógépen vagy VPS. Nyissa meg HTTPS címét a Safariban, és válassza ki** Részesedés** →** Hozzáadás a kezdőképernyőhöz** . A [PWA útmutató](../guides/PWA_GUIDE.md) a iOS és az Android lépéseit tartalmazza.
+
+Ha a szerver a számítógépen van, egy [alagút](../ops/TUNNELS_GUIDE.md) ad neki egy HTTPS címet, amelyet a telefon meg tud nyitni. Mielőtt megnyit egyet, állítson be egy jelszót a műszerfalon, és [kérjen API kulcsokat](./SELF_HOST_GUIDE.md#exposing-beyond-localhost). A Cloudflare Quick Tunnel címe minden újraindításkor megváltozik, így a kezdőképernyőn megjelenő parancsikon nem működik.
+
 ---
 
-## 2. lépés: Az OmniRoute elindítása
+## 2. lépés: Indítsa el OmniRoute
+
+Ha npm-mel telepítette, futtassa:
 
 ```bash
 omniroute
 ```
 
-Az OmniRoute a `http://localhost:20128` címen indul el. Az irányítópult automatikusan megnyílik.
+OmniRoute `http://localhost:20128`-vel kezdődik. A műszerfal automatikusan megnyílik.
+
+Az asztali alkalmazás elindítja a szervert, amikor megnyitja. Docker val vagy a forrásból a szerver már fut, ezért nyissa meg `http://localhost:20128` a böngészőjében.
+
+Docker esetén a telepítővarázsló egyszeri beállítást kér** Bootstrap token** miután kiválasztotta a jelszót. Mutassa meg a tárolónaplót, és másolja ki a tokent az utolsó `[BOOTSTRAP]` sor végéről. A token a tároló újraindulásakor megváltozik, így a régebbi sorok már nem működnek:
+
+```bash
+docker logs omniroute
+```
+
+macOS és Linux esetén `docker logs omniroute | grep BOOTSTRAP` csak azokat a sorokat mutatja.
 
 ---
 
@@ -138,25 +185,29 @@ A kérés részleteit a bal oldalsáv [Monitoring/Logs](http://localhost:20128/d
 
 ## Gyakori kérdések
 
-### „Szükségem van API-kulcsra?”
+### – Kell egy API kulcs?
 
-Az OmniRoute API-kulcs hitelesíti az eszközeit. A külső szolgáltatások hitelesítő adatai a szolgáltatótól függnek: egyesek API-kulcsot vagy fiókba való bejelentkezést igényelnek. Az ingyenes hozzáférés nem garantált.
+A OmniRoute API kulcs hitelesíti eszközeit. Az upstream hitelesítő adatok a szolgáltatótól függenek: egyesekhez API kulcs vagy fiókbejelentkezés szükséges. A szabad hozzáférés nem garantált.
 
-### „Mi az az `auto`?”
+### – Mi `auto`?
 
-Az `auto` arra utasítja az OmniRoute-ot, hogy minden kéréshez automatikusan válassza ki a legjobb szolgáltatót. Figyelembe veszi a sebességet, a költséget, a minőséget és az elérhetőséget. Részletekért tekintse meg az [Automatikus kombináció útmutatóját](./AUTO-COMBO-GUIDE.md).
+`auto` utasítja OmniRoute, hogy minden kéréshez automatikusan válassza ki a legjobb szolgáltatót. Figyelembe veszi a sebességet, a költségeket, a minőséget és a rendelkezésre állást. Részletekért lásd az [Auto-Combo útmutatót](./AUTO-COMBO-GUIDE.md).
 
-### „Mennyibe kerül?”
+### – Mennyibe kerül?
 
-Maga az OmniRoute **ingyenes és nyílt forráskódú**. Csak az Ön által használt szolgáltatókért kell fizetnie. Számos szolgáltató kínál ingyenes csomagot — tekintse meg az [Ingyenes csomagok útmutatóját](./FREE-TIERS-GUIDE.md).
+OmniRoute az** ingyenes és nyílt forráskódú** . Csak az Ön által használt szolgáltatókért fizet. Sok szolgáltató rendelkezik ingyenes szintekkel — lásd a [Free Tiers Guide-ot](./FREE-TIERS-GUIDE.md).
 
-### „Használhatom a Claude Code-dal / Cursorral / Copilottal?”
+### "Használhatom Claude Code / Cursor / Copilot paraméterekkel?"
 
-**Igen!** Az OmniRoute minden olyan eszközzel működik, amely támogatja az OpenAI formátumát. Csak állítsa be az alap URL-t a következőre: `http://localhost:20128/v1`. A konkrét beállítási utasításokat a [CLI-eszközök útmutatójában](../reference/CLI-TOOLS.md) találja.
+**Igen!** OmniRoute minden olyan eszközzel működik, amely támogatja OpenAI formátumot. Csak állítsa be az alap URL t `http://localhost:20128/v1`. A speciális beállítási utasításokat a [CLI Tools Guide-ban](../reference/CLI-TOOLS.md) találja.
 
-### „Mi történik, ha egy szolgáltató leáll?”
+### "Elfelejtettem a műszerfal jelszavát. Mi van most?"
 
-Az OmniRoute automatikusan kihagyja a hibás szolgáltatókat, és megpróbálkozik a következővel. Önnek semmit sem kell tennie. Részletekért tekintse meg az [Automatikus kombináció útmutatóját](./AUTO-COMBO-GUIDE.md).
+Állítson be újat a terminálból. Az npm, Docker és az asztali alkalmazás lépései [az Elfelejtette az irányítópult jelszavát című](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password) részben találhatók.
+
+### – Mi van, ha leáll egy szolgáltató?
+
+OmniRoute automatikusan kihagyja a sikertelen szolgáltatókat, és megpróbálja a következőt. Nem kell semmit sem tenned. Részletekért lásd az [Auto-Combo útmutatót](./AUTO-COMBO-GUIDE.md).
 
 ---
 

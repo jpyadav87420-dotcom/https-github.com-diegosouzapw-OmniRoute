@@ -24,7 +24,7 @@ A disponibilidade do Open VSX por si só não estabelece compatibilidade com tod
 
 ## Configurar
 
-1. **Execute OmniRoute** — `npm install -g omniroute && omniroute` (painel em `http://localhost:20128`).
+1. **Execute OmniRoute** : instale-o com `npm install -g --ignore-scripts --include=optional omniroute` e execute `omniroute` (painel em `http://localhost:20128`).
 2. **Instale a extensão** — procure "OmniRoute" na visualização Extensões.
 3. **Conectar** — mantenha o `http://localhost:20128` padrão ou defina a chave URL e API do servidor por meio**OmniRoute: Gerenciar conexão** .
 4. **Escolha um modelo** — Copilot Bate-papo → seletor de modelo →** Gerenciar modelos…** →**OmniRoute** e marque o que deseja.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Como você instalou         | Você pode ativar a incorporação?                                                                                                                           |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Da fonte                   | Defina a variável no comando build, como acima                                                                                                             |
-| `npm install -g omniroute` | O pacote publicado envia um pacote pré-construído — build a partir do código-fonte                                                                         |
-| imagem Docker              | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — a imagem pré-construída no Docker Hub não está habilitada para incorporação |
+| Como você instalou    | Você pode ativar a incorporação?                                                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Da fonte              | Defina a variável no comando build, como acima                                                                                                             |
+| instalação global npm | O pacote publicado envia um pacote pré-construído — build a partir do código-fonte                                                                         |
+| imagem Docker         | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — a imagem pré-construída no Docker Hub não está habilitada para incorporação |
 
 Sem uma construção habilitada para incorporação, a página se recusa a enquadrar, a extensão detecta isso nos cabeçalhos de resposta e volta para o navegador externo — nada quebra, e diz isso uma vez. Veja [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) e emita [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

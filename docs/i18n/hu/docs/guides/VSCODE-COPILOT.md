@@ -24,7 +24,7 @@ A nyílt VSX elérhetősége önmagában nem biztosítja a kompatibilitást az a
 
 ## Beállítás
 
-1. **Fuss OmniRoute** — `npm install -g omniroute && omniroute` (műszerfal a `http://localhost:20128`).
+1. **Fuss OmniRoute** : telepítse `npm install -g --ignore-scripts --include=optional omniroute`-vel, majd futtassa `omniroute` (műszerfal a `http://localhost:20128`).
 2. **Telepítse a bővítményt** — keressen a "OmniRoute" kifejezésre a Bővítmények nézetben.
 3. **Csatlakozás** — tartsa meg az alapértelmezett `http://localhost:20128`, vagy állítsa be a kiszolgálón URL és API kulcsot**OmniRoute: Kapcsolat kezelése** .
 4. **Válassz egy modellt** — Copilot Chat → modellválasztó →** Modellek kezelése…** →**OmniRoute** , majd jelölje be, amit szeretne.
@@ -76,7 +76,7 @@ A látható katalógus követi a szerver konfigurált kapcsolatait, a jogosult k
 
 A `omnicopilot.dashboardOpen: "editor"` a OmniRoute irányítópultját egy szerkesztő lapon jeleníti meg az egyszerű böngészőn keresztül külső böngésző helyett. A beágyazás az** feliratkozás a szerveren** `DASHBOARD_ALLOW_EMBED=vscode` keresztül, amely a HTML oldalakat `frame-ancestors 'self' vscode-webview:` vel szolgálja ki az alapértelmezett `frame-ancestors 'none'` + `X-Frame-Options: DENY` helyett. A API felület (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) mindkét esetben megtartja a szigorú fejléceket.
 
-> **A beágyazáshoz építési idő jelző szükséges.** Next.js az útvonaljegyzékbe fordítja `headers()`, így `next.config.mjs` beolvassa a változót, miközben a köteg épül (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). — egy már felépített szerver elé exportálod, az nem változtat semmit.
+> **A beágyazáshoz építési időjelző szükséges.** Next.js az útvonaljegyzékbe fordítja `headers()`, így `next.config.mjs` beolvassa a változót, miközben a köteg épül (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). — egy már felépített szerver elé exportálod, az nem változtat semmit.
 
 ```bash
 # the variable has to be present on the BUILD command
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Hogyan telepítetted        | Engedélyezheti a beágyazást?                                                                                                      |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| A forrásból                | Állítsa be a változót a build parancsban a fentiek szerint                                                                        |
-| `npm install -g omniroute` | A közzétett csomag egy előre elkészített — csomagot szállít a forrásból                                                           |
-| Docker kép                 | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — a Docker Hubon előre beépített kép nem beágyazható |
+| Hogyan telepítetted    | Engedélyezheti a beágyazást?                                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| A forrásból            | Állítsa be a változót a build parancsban a fentiek szerint                                                                        |
+| npm globális telepítés | A közzétett csomag egy előre elkészített — csomagot szállít a forrásból                                                           |
+| Docker kép             | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — a Docker Hubon előre beépített kép nem beágyazható |
 
 Beágyazott build nélkül az oldal megtagadja a keretezést, a kiterjesztés észleli, hogy a válaszfejlécekből, és visszakerül a külső böngészőbe, — semmi sem törik meg, és ezt egyszer ki is mondja. Lásd [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) és [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273) kiadás.
 

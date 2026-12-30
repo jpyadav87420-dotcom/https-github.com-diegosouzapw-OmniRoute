@@ -12,24 +12,25 @@ Problemi komuni u soluzzjonijiet għal OmniRoute.
 
 ---
 
-## Referenza ta' Malajr
+## Referenza ta 'malajr
 
-**Għadek ġdid għal OmniRoute?** Ibda minn hawn — dawn isolvu 90% tal-problemi:
+**Ġdid għal OmniRoute?** Ibda hawn — dawn isolvu 90% tal-problemi:
 
-| Nara dan                      | Xi jfisser                                              | X'għandek tagħmel                                                                                |
-| ----------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| "Ma jistax jaqbad"            | OmniRoute mhux qed jaħdem                               | Ħaddem `omniroute` jew `docker restart omniroute`                                                |
-| "API key invalida"            | Iċ-ċavetta tiegħek hija ħażina jew skadiet              | Erġa' kkopja ċ-ċavetta mis-sit web tal-fornitur                                                  |
-| "Inqabeż il-limitu tar-rata"  | Qed tibgħat wisq talbiet                                | Stenna minuta, jew uża `model: "auto"` għal alternattiva awtomatika                              |
-| "Inqabeż il-kwota"            | Użajt il-kwota kollha, bla ħlas jew imħallsa            | Qabbad aktar fornituri, jew uża fornituri bla ħlas (Kiro, Pollinations)                          |
-| "Risposti bil-mod"            | Il-fornitur huwa okkupat jew jinsab 'il bogħod          | Uża `model: "auto/fast"` jew qabbad fornitur aktar veloċi (Groq, Cerebras)                       |
-| "Intuża fornitur ħażin"       | `auto` għażel fornitur differenti                       | Dan normali! `auto` jagħżel l-aħjar wieħed. Imponi fornitur speċifiku b'`model: "openai/gpt-4o"` |
-| "502 Bad Gateway"             | Il-fornitur mhux qed jaħdem                             | Stenna u erġa' pprova, jew uża `model: "auto"` biex taqleb il-fornitur                           |
-| "401 Unauthorized"            | Il-kredenzjali tiegħek huma ħżiena                      | Iċċekkja l-API key tiegħek jew erġa' awtentika b'OAuth                                           |
-| "omniroute is not recognized" | Il-Windows PATH ma jinkludix il-moduli globali ta' Node | Żid il-prefiss globali ta' npm mal-Windows PATH. Sib il-prefiss b'`npm config get prefix`.       |
-| "429 Too Many Requests"       | Ġie applikat limitu tar-rata                            | Stenna minuta, jew qabbad aktar fornituri                                                        |
+| Nara dan                         | Xi jfisser                                         | X'għandek tagħmel                                                                                  |
+| -------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| "Ma tistax tikkonnettja"         | OmniRoute mhux qed imexxi                          | Mexxi `omniroute` jew `docker restart omniroute`                                                   |
+| "Ċavetta API invalida"           | Iċ-ċavetta tiegħek hija ħażina jew skadiet         | Ikkopja mill-ġdid iċ-ċavetta mill-websajt tal-fornitur                                             |
+| "Il-limitu tar-rata inqabeż"     | Qed tibgħat wisq talbiet                           | Stenna minuta, jew uża `model: "auto"` għal fallback awtomatiku                                    |
+| "Kwota maqbuża"                  | Int użajt il-kwota free/paid tiegħek               | Qabbad aktar fornituri, jew uża fornituri b'xejn (Kiro, Pollinazzjonijiet)                         |
+| "Tweġibiet bil-mod"              | Il-fornitur huwa okkupat jew 'il bogħod            | Uża `model: "auto/fast"` jew qabbad fornitur aktar mgħaġġel (Groq, Cerebras)                       |
+| "Użat fornitur ħażin"            | `auto` għażlet fornitur differenti                 | Dak hu normali! `auto` jagħżel l-aqwa wieħed. Forza fornitur speċifiku ma `model: "openai/gpt-4o"` |
+| "502 Bad Gateway"                | Il-fornitur huwa waqa'                             | Stenna u erġa' pprova, jew uża `model: "auto"` biex taqleb il-fornituri                            |
+| "401 Mhux awtorizzat"            | Il-kredenzjali tiegħek huma żbaljati               | Iċċekkja ċ-ċavetta API tiegħek jew awtentika mill-ġdid OAuth                                       |
+| "omniroute mhix rikonoxxuta"     | Windows PATH huwa nieqes il-folder globali ta' npm | Żid dak il-folder ma PATH. Ara [l-passi](#windows-omniroute-is-not-recognized).                    |
+| Insejt il-password tad-dashboard | Il-password ma tistax tinqara lura                 | Issettja waħda ġdida mit-terminal. Ara [l-passi](#forgot-the-dashboard-password).                  |
+| "429 Wisq Talbiet"               | Rata limitata                                      | Stenna minuta, jew qabbad aktar fornituri                                                          |
 
-**Għadek imwaħħal?** Ara s-[soluzzjoni dettaljata tal-problemi](#detailed-troubleshooting) hawn taħt, jew staqsi fuq [Discord](https://discord.gg/U47eFqAXCn).
+**Għadha mwaħħla?** Ara s- [soluzzjoni tal-problemi dettaljata](#detailed-troubleshooting) hawn taħt, jew staqsi fuq [Discord](https://discord.gg/U47eFqAXCn).
 
 ---
 
@@ -77,26 +78,24 @@ Biex tgħolli l-limitu, ħlief valur ogħla `/dashboard/settings/advanced`, jew 
 
 <a id="npm-install-warnings-eresolve--peer--deprecated"></a>
 
-## Twissijiet ta' npm install (ERESOLVE / peer / deprecated)
+## npm install Twissijiet (ERESOLVE / peer / deprecated)
 
-Meta tħaddem `npm install -g omniroute`, tista' tara għadd kbir ta' twissijiet bħal `npm warn ERESOLVE`, avviżi dwar dipendenzi peer, u messaġġi `deprecated`. **Dawn huma mistennija u ma jagħmlux ħsara.** L-installazzjoni tkun irnexxiet jekk tara `added <N> packages` fl-output.
+Meta tinstalla OmniRoute b'npm, tista' tara ħajt ta' twissijiet bħal `npm warn ERESOLVE`, avviżi ta' dipendenza mill-pari, u messaġġi `deprecated`.** Dawn huma mistennija u ma jagħmlux ħsara.** L-installazzjoni tiegħek irnexxielha jekk tara `added <N> packages` fl-output.
 
-Biex trażżan it-twissijiet dwar ir-riżoluzzjoni tad-dipendenzi peer, uża l-forma ta' installazzjoni appoġġjata minn OmniRoute:
+Biex trażżan it-twissijiet tar-riżoluzzjoni tad-dipendenza fuq il-pari, żid `--legacy-peer-deps` mal-kmand tal-installazzjoni:
 
 ```bash
-npm install -g omniroute --legacy-peer-deps
+npm install -g --ignore-scripts --include=optional --legacy-peer-deps omniroute
 ```
 
-`--legacy-peer-deps` irażżan biss `ERESOLVE` u l-avviżi dwar id-dipendenzi peer. L-avviżi ta' deprekazzjoni jibqgħu jidhru għax ġejjin minn pakketti tranżittivi ta' partijiet terzi; dawn ma jindikawx li l-installazzjoni falliet.
+`--legacy-peer-deps` jrażżan `ERESOLVE` u avviżi ta' dipendenza fuq il-pari biss. L-avviżi ta' deprekazzjoni jibqgħu viżibbli minħabba li ġejjin minn pakketti tranżittivi ta' partijiet terzi; ma jindikawx li l-installazzjoni falliet.
 
-It-twissijiet ġejjin minn meded skaduti ta' dipendenzi peer f'pakketti ta' partijiet terzi li OmniRoute ma jikkontrollax:
+It-twissijiet ġejjin minn firxiet ta' dipendenza mill-pari skaduti f'pakketti ta' partijiet terzi OmniRoute ma jikkontrollax:
 
-1. **`marked-terminal` jeħtieġ `marked >=1 <16`, iżda nstab `marked@18`** — fil-prattika jaħdem tajjeb; il-medda peer tal-proġett oriġinali sempliċement hija skaduta.
-2. **`deprecated prebuild-install@7.1.3`** — utilità tranżittiva biex jinġabru binarji nattivi. Ma tintużax
-   biex tinstalla l-binding tat-trasport iffissat `wreq-js` u ma tindikax li l-konfigurazzjoni tat-trasport
-   tal-fornitur tal-web cookies falliet.
+1. **`marked-terminal` trid `marked >=1 <16`, sabet `marked@18`** — jaħdem tajjeb fil-prattika; il-firxa tal-pari upstream hija biss skaduta.
+2. **`deprecated prebuild-install@7.1.3`** — a native-binary fetch helper tranżittiv. Ma tintużax biex tinstalla l-irbit tat-trasport `wreq-js` ippinjat u ma tindikax li s-setup tat-trasport tal-fornitur tal-web-cookie falla.
 
-**Mhi meħtieġa l-ebda azzjoni** — it-twissijiet ma jistgħux jiġu mrażżna kompletament mingħajr ma jinħolqu forks tal-pakketti upstream.
+**Ebda azzjoni meħtieġa** — it-twissijiet ma jistgħux jiġu msikkta bis-sħiħ mingħajr fork upstream pakketti.
 
 ---
 
@@ -144,27 +143,95 @@ Il-checkout jimblokka l-ganċijiet taċ-ċiklu tal-ħajja awtomatikament. `setup
 
 ---
 
+## Windows: `omniroute` mhux rikonoxxut
+
+L-installazzjoni lesta, iżda Windows ma jħarisx fil-folder fejn npm ipoġġi kmandi globali.
+
+1. Uri dak il-folder:
+
+   ```bash
+   npm config get prefix
+   ```
+
+   Ġeneralment ikun `C:\Users\<you>\AppData\Roaming\npm`.
+
+2. Iftaħ il-menu Start u fittex** Editja l-varjabbli ambjentali għall-kont tiegħek** . Agħżel `Path` →** Editja** →** Ġdid** , paste l-folder u kkonferma.
+3. Iftaħ terminal ġdid. Terminals li kienu diga miftuin izommu `PATH` l-antika . Jekk tuża t-terminal tal-Kodiċi VS, agħlaq il-Kodiċi VS kompletament u erġa' iftaħ.
+4. Iċċekkjaha:
+
+   ```bash
+   omniroute --version
+   ```
+
+Jekk xorta ma jinstabx, mexxi `npm list -g omniroute`. Lista vojta tfisser li l-installazzjoni ma spiċċatx, għalhekk erġa ħaddem il- [kmand tal-installazzjoni](#npm-install-scripts-blocked-warning-global-install).
+
+### PowerShell jgħid "it-tmexxija ta' skripts hija diżattivata fuq din is-sistema"
+
+npm u `omniroute` jibdew permezz ta 'fajls ta' skript PowerShell, u Windows PowerShell jimblokka fajls ta 'skript b'mod awtomatiku. Mexxi l-istess kmandi fil-Prompt tal-Kmand minflok: iftaħ il-menu Start, ittajpja `cmd` u agħfas Enter. M'għandekx bżonn tibdel il-politika tas-sigurtà.
+
+---
+
+## Insejt il-Password tad-Dashboard
+
+OmniRoute jaħżen biss hash tal-password fid-database tiegħu, għalhekk ma tistax taqra l-qadima. Tista' tissettja waħda ġdida b'mill-inqas 8 karattri. Il-fornituri tiegħek, iċ-ċwievet API u l-passkeys jibqgħu kif inhuma. Wara r-reset, id-dashboard jitlob li tidħol u taċċetta l-password il-ġdida, anki jekk is-sinjalar kien mitfi jew permess biss passkeys.
+
+Jekk għadek taf il-password u trid tibdelha biss, uża** Settings** →** Sigurtà** fid-dashboard.
+
+Mexxi l-kmand għall-installazzjoni tiegħek u ittajpja l-password il-ġdida darbtejn. Ftit sekondi wara tista' tiffirma magħha. Normalment m'għandekx bżonn terġa' tibda OmniRoute, għalkemm il-kmand jissuġġerixxi dan. Jekk il-paġna ta' dħul tgħid "Wisq tentattivi falluti", stenna 15-il minuta jew ibda mill-ġdid OmniRoute, imbagħad idħol. Jekk tirrifjuta l-password il-ġdida, ara [Il-password il-ġdida ma taħdimx](#the-new-password-does-not-work).
+
+### npm jew sors
+
+Mexxi dan fuq il-kompjuter fejn huwa installat OmniRoute :
+
+```bash
+npx omniroute reset-password
+```
+
+### Docker
+
+Bil-kontenitur jaħdem, ħaddem dan fuq il-kompjuter li jospitah. Ibdel `omniroute` jekk il-kontenitur tiegħek għandu isem ieħor:
+
+```bash
+docker exec -it omniroute node bin/reset-password.mjs
+```
+
+L-immaġni tinkludi dan il-kmand minn v3.8.57 fuq. Jekk tara `Cannot find module`, l-immaġni tiegħek hija eqdem: aġġornaha, imbagħad erġa ħaddem il-kmand.
+
+### App tad-desktop
+
+L-app ma tinstallax il-kmand `omniroute`, għalhekk npx iniżżlu. Għandek bżonn [verżjoni Node.js appoġġjata](#nodejs-compatibility) fuq l-istess kompjuter, u l-ewwel tniżżil tista 'tieħu diversi minuti. Mexxi dan f'terminal u wieġeb `y` jekk npx jitlob biex tinstalla l-pakkett:
+
+```bash
+npx omniroute reset-password
+```
+
+### "Database mhux misjub"
+
+Il-kmand jidher fl-istess folder tad-dejta bħas-server u l-app tad-desktop, u l-messaġġ juri liema waħda. Jekk tibda OmniRoute `DATA_DIR` personalizzat, issettja l-istess `DATA_DIR` fit-terminal qabel ma tmexxi l-kmand. Fl-app tad-desktop, il-** Insejt il-password?** paġna turi l-folder li juża.
+
+### Il-password il-ġdida ma taħdimx
+
+- Jekk id-dashboard tiegħek jaċċetta biss OIDC sign-in, password ġdida ma tbiddilx dan. Idħol ma' OIDC.
+- Jekk ir-reġistru tal-istartjar OmniRoute juri `Driver: sql.js`, waqqaf OmniRoute, erġa ħaddem il-kmand, imbagħad ibda OmniRoute. B'dan is-sewwieq is-server li qed jaħdem iżomm id-database fil-memorja u jista 'jikteb il-password l-antika lura.
+
+---
+
 <a id="gemini-web-and-playwright-chromium"></a>
 
 ## Gemini Web u Playwright Chromium
 
-Jekk talba ta’ Gemini Web tirritorna `503` b’messaġġ li Playwright Chromium
-mhuwiex installat, il-pakkett npm ikun preżenti iżda l-fajl binarju tal-browser ikun nieqes.
-Playwright intenzjonalment iżomm it-tniżżil tal-browsers separat mill-installazzjoni
-tal-pakkett npm, għalhekk din ir-risposta hija mistennija sakemm jiġi installat il-browser.
+Għal `gemini-web` u `gweb`, OmniRoute jimmappa sforz ta' raġunament effettiv ta' `xhigh` jew `max` għal `high` wara li tapplika r-regoli tal-baġit tal-ħsieb u tat-tagħbija. Jekk dawk is-settings ibaxxu jew ineħħu l-isforz, dik l-għażla xorta tieħu preċedenza. Kontrolli oħra mhux appoġġjati xorta jistgħu jipproduċu `400 unsupported_control_for_provider`.
 
-Għal installazzjoni globali ta’ npm, installa Chromium mid-direttorju tal-pakkett
-OmniRoute sabiex il-cache tal-browser tkun tappartjeni għall-istess installazzjoni ta’ Playwright:
+Jekk talba Gemini Web tirritorna `503` b'messaġġ li Playwright Chromium mhuwiex installat, il-pakkett npm huwa preżenti iżda l-binarju tal-browser huwa nieqes. Playwright deliberatament iżomm id-downloads tal-browser separati mill-installazzjoni tal-pakkett npm, għalhekk dan ir-rispons huwa mistenni sakemm il-browser jiġi installat.
+
+Għal installazzjoni globali npm, installa Chromium mid-direttorju tal-pakkett OmniRoute sabiex il-cache tal-browser jappartjeni għall-istess installazzjoni Playwright :
 
 ```bash
 cd "$(npm root -g)/omniroute"
 npx playwright install chromium
 ```
 
-Erġa’ ibda OmniRoute wara l-installazzjoni, imbagħad erġa’ pprova t-talba ta’ Gemini Web. Jekk
-tħaddem OmniRoute minn immaġni Docker, uża l-immaġni `-web` (jew il-mira tal-build
-`runner-web`), li tinkludi Chromium u d-dipendenzi tiegħu; l-immaġni bażi
-ma tinkludihomx.
+Ibda mill-ġdid OmniRoute wara l-installazzjoni, imbagħad erġa' pprova t-talba tal-Web Gemini. Jekk tmexxi OmniRoute minn immaġni Docker, uża l-immaġni `-web` (jew il-mira tal-bini `runner-web` ), li tiġbor Chromium u d-dipendenzi tiegħu; l-immaġni bażi ma.
 
 ---
 
@@ -209,7 +276,7 @@ Il-fajl huwa dokumentazzjoni inerti b'kontenut eżekutibbli żero. Tista' tirres
 
 ### Kaspersky jimmarka l-app tad-Desktop bħala `PDM:Trojan.Win32.Generic`
 
-**Dan huwa pożittiv falz minn euristiku komportamentali. Xejn mhu infettat.** Il-prefiss `PDM:` ta' Kaspersky ifisser li l-verdett ġej mill-Modulu ta' Difiża Proattiva tiegħu (System Watcher), li jiġġudika x'jagħmel_ l-installatur aktar milli jqabbel ma' malware magħruf. Meta tispara, Kaspersky "jirrombla lura" l-installazzjoni kollha — tħassar fajls li kienet diġà kitbet — sabiex l-app tispiċċa miksura jew nieqsa.
+**Dan huwa pożittiv falz minn euristiku komportamentali. Xejn mhu infettat.** Il-prefiss `PDM:` ta' Kaspersky ifisser li l-verdett ġej mill-Modulu ta' Difiża Proattiva tiegħu (System Watcher), li jiġġudika x'jagħmel_ l-installatur aktar milli jqabbel ma' malware magħruf. Meta tispara, Kaspersky "jreġġa' lura" l-installazzjoni kollha — billi tħassar fajls li kienet diġà kitbet — sabiex l-app tispiċċa miksura jew nieqsa.
 
 Il-fajls li jimmarka huma partijiet tal-istokk tad-dipendenzi dikjarati ta' sors miftuħ miġbura mal-app tad-desktop, pereżempju:
 
@@ -221,13 +288,16 @@ Il-fajls li jimmarka huma partijiet tal-istokk tad-dipendenzi dikjarati ta' sors
 **X'għandek tagħmel:**
 
 1. **Ivverifika t-tniżżil tiegħek l-ewwel** (eskludi fajl imbagħbas). Kull rilaxx jippubblika `latest.yml`, li l-qasam `sha512` tiegħu (base64) ikopri l-installatur `OmniRoute.Setup.<version>.exe`. PowerShell, mill-folder li fih l-installatur:
+
    ```powershell
    $b = [System.Security.Cryptography.SHA512]::Create().ComputeHash(
      [System.IO.File]::ReadAllBytes("$PWD\OmniRoute.Setup.<version>.exe"))
    [Convert]::ToBase64String($b)
    ```
+
    L-output għandu jaqbel ma `latest.yml` → `sha512`. Jekk ma jagħmilx hekk, ħassar il-fajl u tniżżel mill-ġdid biss mill- [paġna tar-rilaxxi GitHub](https://github.com/cheaper-inference/OmniRoute/releases).
-2. **Restore + jeskludi** — jirrestawra l-oġġetti rrumblati mill-kwarantina u żid esklużjoni għal `%LOCALAPPDATA%\Programs\OmniRoute` (Kaspersky → Settings → Theddid u Esklużjonijiet), imbagħad installa mill-ġdid.
+
+2. **Restore + eskludi** — jirrestawra l-oġġetti rrumblati mill-kwarantina u żid esklużjoni għal `%LOCALAPPDATA%\Programs\OmniRoute` (Kaspersky → Settings → Theddid u Esklużjonijiet), imbagħad installa mill-ġdid.
 3. **Irrapporta l-pożittiv falz** — <https://opentip.kaspersky.com/>. Ir-rapporti FP sottomessi mill-utent ġenwinament iħaffu l-listing tal-permessi.
 
 ---
@@ -249,12 +319,14 @@ Il-fajls li jimmarka huma partijiet tal-istokk tad-dipendenzi dikjarati ta' sors
 **Waħħal:**
 
 1. Installa rilaxx Node.js LTS appoġġjat (rakkomandat: Node.js 24.x):
+
    ```bash
    nvm install 24
    nvm use 24
    ```
+
 2. Ivverifika l-verżjoni tiegħek: `node --version` għandu juri `v24.0.0` jew aktar ġdid fuq il-linja 24.x LTS
-3. Erġa' installa OmniRoute: `npm install -g omniroute`
+3. Erġa' installa OmniRoute: `npm install -g --ignore-scripts --include=optional omniroute`
 4. Ibda mill-ġdid: `omniroute`
 
 > **Verżjonijiet siguri appoġġjati:** `>=22.22.2 <23` jew `>=24.0.0 <27`. Node.js 24.x LTS (Krypton) u Node.js 26 huma appoġġjati bis-sħiħ.
@@ -394,36 +466,38 @@ ara [`docs/guides/KIRO_SETUP.md`](./KIRO_SETUP.md).
 
 ---
 
-## Problemi ta' Docker
+## Docker Kwistjonijiet
 
-### IPv6 ta' Docker / Konnessjoni Risettjata
+### Docker IPv6 / Irrisettja l-Konnessjoni
 
 <a name="docker-ipv6"></a>
 
-**Sintomi:** `curl http://localhost:20128/v1/models` jirritorna `curl: (56) Recv failure: Connection reset by peer`. Id-dashboard u l-endpoints mhux awtentikati jaħdmu, iżda l-endpoints awtentikati jfallu — jidher qisu problema ta' awtentikazzjoni iżda mhuwiex hekk.
+**Sintomi:** `curl http://localhost:20128/v1/models` jirritorna `curl: (56) Recv failure: Connection reset by peer`. Dashboard u endpoints mhux awtentikati jaħdmu, iżda endpoints awtentikati jonqsu — tidher qisha problema awtentika iżda mhix.
 
-**Kawża:** `docker run -p 20128:20128` jippubblika kemm fuq `0.0.0.0` (IPv4) kif ukoll fuq `::` (IPv6), iżda l-proċess ġewwa l-container jisma' fuq IPv4 biss. Fuq hosts fejn `localhost` jiġi riżolt għal `::1` l-ewwel, il-konnessjoni tasal fil-port ippubblikat tal-IPv6 mingħajr listener warajh → il-konnessjoni tiġi risettjata.
+**Kawża:** `docker run -p 20128:20128` jippubblika kemm fuq `0.0.0.0` (IPv4) kif ukoll `::` (IPv6), iżda l-proċess ġewwa l-kontenitur jisma fuq IPv4 biss. Fuq hosts fejn `localhost` jirrisolvi għal `::1` l-ewwel, il-konnessjoni tinżel fuq il-port ippubblikat IPv6 bl-ebda semmiegħa warajha → konnessjoni reset.
 
-**Soluzzjoni:**
+**Waħħal:**
 
-1. **Dijanjożi ta' malajr:** Ħaddem `curl -4 http://localhost:20128/v1/models`. Jekk jaħdem b'`-4` iżda jfalli mingħajru, għandek nuqqas ta' qbil fil-bind tal-IPv6.
-2. **Soluzzjoni permanenti:** Agħmel bind espliċitu ma' IPv4 billi tuża `-p 127.0.0.1:20128:20128` fil-kmand `docker run` tiegħek:
+1. **Dijanjostiku malajr:** Run `curl -4 http://localhost:20128/v1/models`. Jekk taħdem ma `-4` iżda tfalli mingħajr, għandek IPv6 bind diskrepanza.
+2. **Fix permanenti:** Orbot ma' IPv4 b'mod espliċitu billi tuża `-p 127.0.0.1:20128:20128` fil-kmand `docker run` tiegħek:
+
    ```bash
    docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 \
      -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
    ```
-   Dan jisforza l-bind tal-IPv4 u jevita wkoll li jesponi l-proxy fuq l-interfaces kollha tal-host.
+
+   Dan iġġiegħel liż- IPv4 bind u jevita wkoll li jesponi l-prokura fuq l-interfaces ospitanti kollha.
 
 ---
 
-### L-Għodda CLI Turi li Mhijiex Installata
+### CLI Tool Shows Mhux Installat
 
-1. Iċċekkja l-fields tar-runtime: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
-2. Għall-modalità portabbli: uża l-image target `runner-cli` (CLIs inklużi)
-3. Għall-modalità ta' host mount: issettja `CLI_EXTRA_PATHS` u mmonta d-direttorju bin tal-host bħala read-only
-4. Jekk `installed=true` u `runnable=false`: il-binary instab iżda falla l-healthcheck
+1. Iċċekkja l-oqsma tar-runtime: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
+2. Għall-modalità portabbli: uża immaġini mira `runner-cli` (magħqud CLIs)
+3. Għall-modalità tal-muntaġġ tal-host: issettja `CLI_EXTRA_PATHS` u mmunta d-direttorju tal-bin tal-host bħala qari biss
+4. Jekk `installed=true` u `runnable=false`: instab binarju iżda falla l-kontroll tas-saħħa
 
-### Validazzjoni Rapida tar-Runtime
+### Validazzjoni Quick Runtime
 
 ```bash
 curl -s http://localhost:20128/api/cli-tools/codex-settings | jq '{installed,runnable,commandPath,runtimeMode,reason}'
@@ -500,18 +574,18 @@ Jekk fornitur jidħol ripetutament fl-istat OPEN:
 
 ---
 
-## Problemi fit-Traskrizzjoni tal-Awdjo
+## Kwistjonijiet ta' Traskrizzjoni Awdjo
 
-### Żball "Unsupported model"
+### Żball "Mudell mhux appoġġjat".
 
-- Uża ID ta' mudell li l-ewwel segment tiegħu jkun fornitur li għandek il-kredenzjali għalih (`openai/whisper-1`, `openrouter/deepgram/nova-3`). `deepgram/nova-3` waħdu jeħtieġ ċavetta nattiva ta' Deepgram.
-- Ivverifika li l-fornitur huwa konness f'**Dashboard → Providers**
+- Uża mudell id li l-ewwel segment tiegħu huwa fornitur li għandek kredenzjali għalih (`openai/gpt-transcribe`, `openrouter/deepgram/nova-3`), jew wieħed li jelenka wkoll fornitur ieħor konness.
+- Ivverifika li l-fornitur huwa konness** Dashboard → Providers**
 
-### It-traskrizzjoni tirritorna vojta jew tfalli
+### It-traskrizzjoni tirritorna vojta jew tonqos
 
 - Iċċekkja l-formati tal-awdjo appoġġjati: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
-- Ivverifika li d-daqs tal-fajl jinsab fil-limiti tal-fornitur (tipikament < 25MB)
-- Iċċekkja l-validità taċ-ċavetta tal-API tal-fornitur fil-kard tal-fornitur
+- Ivverifika li d-daqs tal-fajl ikun fil-limiti tal-fornitur (tipikament < 25MB)
+- Iċċekkja l-validità taċ-ċavetta tal-fornitur API fil-karta tal-fornitur
 
 ---
 

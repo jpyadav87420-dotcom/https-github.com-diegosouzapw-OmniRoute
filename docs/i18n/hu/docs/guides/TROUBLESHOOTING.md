@@ -12,24 +12,25 @@ Az OmniRoute gyakori problémái és azok megoldásai.
 
 ---
 
-## Gyors áttekintés
+## Gyors referencia
 
-**Most ismerkedsz az OmniRoute-tal?** Kezdd itt — ezek a problémák 90%-át megoldják:
+**Új a OmniRoute?** Kezdje itt — ezek megoldják a problémák 90%-át:
 
-| Ezt látom                     | Ezt jelenti                                              | Teendő                                                                                                                      |
-| ----------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| "Can't connect"               | Az OmniRoute nem fut                                     | Futtasd az `omniroute` parancsot vagy a `docker restart omniroute` parancsot                                                |
-| "Invalid API key"             | A kulcsod hibás vagy lejárt                              | Másold ki újra a kulcsot a szolgáltató webhelyéről                                                                          |
-| "Rate limit exceeded"         | Túl sok kérést küldesz                                   | Várj 1 percet, vagy használj `model: "auto"` beállítást az automatikus tartalékútvonal-választáshoz                         |
-| "Quota exceeded"              | Felhasználtad az ingyenes/fizetős keretedet              | Csatlakoztass további szolgáltatókat, vagy használj ingyenes szolgáltatókat (Kiro, Pollinations)                            |
-| "Slow responses"              | A szolgáltató túlterhelt vagy földrajzilag távoli        | Használd a `model: "auto/fast"` beállítást, vagy csatlakoztass gyorsabb szolgáltatót (Groq, Cerebras)                       |
-| "Wrong provider used"         | Az `auto` másik szolgáltatót választott                  | Ez normális! Az `auto` a legjobbat választja. Egy adott szolgáltató kényszerítéséhez használd ezt: `model: "openai/gpt-4o"` |
-| "502 Bad Gateway"             | A szolgáltató nem érhető el                              | Várj, majd próbáld újra, vagy használj `model: "auto"` beállítást a szolgáltatóváltáshoz                                    |
-| "401 Unauthorized"            | A hitelesítő adataid hibásak                             | Ellenőrizd az API-kulcsodat, vagy végezd el újra a hitelesítést OAuth használatával                                         |
-| "omniroute is not recognized" | A Windows PATH nem tartalmazza a globális node-modulokat | Add hozzá az npm globális előtagját a Windows PATH változóhoz. Ezzel keresheted meg: `npm config get prefix`.               |
-| "429 Too Many Requests"       | Korlátozták a kérések gyakoriságát                       | Várj 1 percet, vagy csatlakoztass további szolgáltatókat                                                                    |
+| ezt látom                              | Mit jelent                                        | Mit tegyek                                                                                                   |
+| -------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| "Nem lehet csatlakozni"                | OmniRoute nem fut                                 | Futtassa `omniroute` vagy `docker restart omniroute` parancsot                                               |
+| "Érvénytelen API kulcs"                | A kulcs hibás vagy lejárt                         | Másolja újra a kulcsot a szolgáltató webhelyéről                                                             |
+| "A díjkorlát túllépve"                 | Túl sok kérést küld                               | Várjon 1 percet, vagy használja `model: "auto"` az automatikus visszaállításhoz                              |
+| "Kvóta túllépve"                       | Kihasználta free/paid kvótáját                    | Csatlakozzon több szolgáltatóhoz, vagy használjon ingyenes szolgáltatókat (Kiro, Pollinations)               |
+| "Lassú válaszok"                       | A szolgáltató elfoglalt vagy távol van            | Használja `model: "auto/fast"`, vagy csatlakoztasson egy gyorsabb szolgáltatót (Groq, Cerebras)              |
+| "Rossz szolgáltatót használtak"        | A `auto` másik szolgáltatót választott            | Ez normális! `auto` kiválasztja a legjobbat. Kényszeríts egy adott szolgáltatót `model: "openai/gpt-4o"` vel |
+| "502 Bad Gateway"                      | A szolgáltató nem működik                         | Várjon, és próbálkozzon újra, vagy használja `model: "auto"` a szolgáltatóváltáshoz                          |
+| "401 jogosulatlan"                     | Hibás a hitelesítő adataid                        | Ellenőrizze API kulcsot, vagy hitelesítse újra OAuth segítségével                                            |
+| "nem ismeri fel a minden útvonalat"    | Windows PATH ből hiányzik az npm globális mappája | Adja hozzá ezt a mappát PATH hoz. Lásd [a lépéseket](#windows-omniroute-is-not-recognized).                  |
+| Elfelejtette az irányítópult jelszavát | A jelszót nem lehet visszaolvasni                 | Állítson be újat a terminálból. Lásd [a lépéseket](#forgot-the-dashboard-password).                          |
+| "429 túl sok kérés"                    | Ára korlátozott                                   | Várjon 1 percet, vagy csatlakoztasson több szolgáltatót                                                      |
 
-**Továbbra sem működik?** Lásd alább a [részletes hibaelhárítást](#detailed-troubleshooting), vagy kérj segítséget a [Discordon](https://discord.gg/U47eFqAXCn).
+**Még mindig elakadt?** Tekintse meg alább a [részletes hibaelhárítást](#detailed-troubleshooting), vagy érdeklődjön [Discord](https://discord.gg/U47eFqAXCn) címen.
 
 ---
 
@@ -77,26 +78,24 @@ A határérték növeléséhez mentsen el egy magasabb értéket `/dashboard/set
 
 <a id="npm-install-warnings-eresolve--peer--deprecated"></a>
 
-## `npm install`-figyelmeztetések (ERESOLVE / peer / deprecated)
+## npm telepítési figyelmeztetések (ERESOLVE / peer / elavult)
 
-Az `npm install -g omniroute` futtatásakor számos figyelmeztetés jelenhet meg, például `npm warn ERESOLVE`, peer függőségekkel kapcsolatos értesítések és `deprecated` üzenetek. **Ezek várhatók és ártalmatlanok.** A telepítés sikeres volt, ha a kimenetben az `added <N> packages` üzenet látható.
+Amikor OmniRoute az npm-mel telepíti, figyelmeztetések falát láthatja, például `npm warn ERESOLVE`, társfüggőségi figyelmeztetések és `deprecated` üzenetek.** Ezek várhatóak és ártalmatlanok.** A telepítés sikeres volt, ha `added <N> packages` jelenik meg a kimenetben.
 
-A peer függőségek feloldásával kapcsolatos figyelmeztetések elrejtéséhez használja az OmniRoute támogatott telepítési módját:
+A társfüggőségi felbontásra vonatkozó figyelmeztetések letiltásához adja hozzá `--legacy-peer-deps` az install parancshoz:
 
 ```bash
-npm install -g omniroute --legacy-peer-deps
+npm install -g --ignore-scripts --include=optional --legacy-peer-deps omniroute
 ```
 
-A `--legacy-peer-deps` csak az `ERESOLVE` és a peer függőségekkel kapcsolatos értesítéseket rejti el. Az elavulásra vonatkozó értesítések továbbra is láthatók maradnak, mivel tranzitív, külső féltől származó csomagoktól erednek; nem jelzik a telepítés sikertelenségét.
+`--legacy-peer-deps` csak `ERESOLVE` és a társfüggőségi figyelmeztetéseket tiltja el. Az elavulásról szóló értesítések továbbra is láthatók maradnak, mert tranzitív, harmadik féltől származó csomagokból származnak; nem azt jelzik, hogy a telepítés sikertelen volt.
 
-A figyelmeztetéseket olyan, külső féltől származó csomagok elavult peerfüggőség-tartományai okozzák, amelyeket az OmniRoute nem felügyel:
+A figyelmeztetések OmniRoute által nem szabályozott harmadik féltől származó csomagok elavult társfüggőségi tartományaiból származnak:
 
-1. **A `marked-terminal` a `marked >=1 <16` verziót igényli, de a talált verzió `marked@18`** — a gyakorlatban megfelelően működik; csupán a felsőbb szintű peer-tartomány elavult.
-2. **`deprecated prebuild-install@7.1.3`** — egy tranzitív segédprogram natív binárisok letöltéséhez. Nem ezt
-   használják a rögzített `wreq-js` átviteli kötés telepítéséhez, és nem jelzi azt, hogy a webes sütiket
-   kezelő szolgáltató átviteli konfigurációja sikertelen volt.
+1. **`marked-terminal` `marked >=1 <16` akar, `marked@18` talált** — jól működik a gyakorlatban; az upstream peer tartomány csak elavult.
+2. **`deprecated prebuild-install@7.1.3`** — egy tranzitív natív-bináris lekérési segéd. Nem használják a rögzített `wreq-js` szállítási összerendelés telepítésére, és nem jelzi, hogy a web-cookie-szolgáltató szállítási beállítása meghiúsult volna.
 
-**Nincs szükség beavatkozásra** — a figyelmeztetések a felsőbb szintű csomagok elágaztatása nélkül nem rejthetők el teljesen.
+**Nincs szükség intézkedésre** — a figyelmeztetéseket nem lehet teljesen elnémítani az upstream csomagok elágazása nélkül.
 
 ---
 
@@ -144,27 +143,95 @@ A pénztár alapértelmezés szerint blokkolja az életciklus-horogokat. `setup:
 
 ---
 
+## Windows: `omniroute` nem ismeri fel
+
+A telepítés befejeződött, de Windows nem keresi azt a mappát, ahová az npm globális parancsokat tesz.
+
+1. Mutasd a mappát:
+
+   ```bash
+   npm config get prefix
+   ```
+
+   Általában `C:\Users\<you>\AppData\Roaming\npm`.
+
+2. Nyissa meg a Start menüt, és keressen rá** Szerkessze a fiók környezeti változóit** . Válassza `Path` → lehetőséget** Szerkesztés** →** Új** , illessze be a mappát, és erősítse meg.
+3. Nyisson meg egy új terminált. A már nyitott terminálok megtartják a régi `PATH`. Ha a VS Code terminált használja, zárja be teljesen VS Code-ot, majd nyissa meg újra.
+4. Ellenőrizze:
+
+   ```bash
+   omniroute --version
+   ```
+
+Ha továbbra sem található, futtassa `npm list -g omniroute`. Az üres lista azt jelenti, hogy a telepítés nem fejeződött be, ezért futtassa újra az [install parancsot](#npm-install-scripts-blocked-warning-global-install).
+
+### PowerShell azt mondja, hogy "a szkriptek futtatása le van tiltva ezen a rendszeren"
+
+Az npm és `omniroute` PowerShell parancsfájljaival indul, Windows PowerShell pedig alapértelmezés szerint blokkolja a szkriptfájlokat. Ehelyett futtassa ugyanazokat a parancsokat a Parancssorban: nyissa meg a Start menüt, írja be `cmd` parancsot, és nyomja meg az Enter billentyűt. Nem kell módosítania a biztonsági szabályzatot.
+
+---
+
+## Elfelejtette az irányítópult jelszavát
+
+OmniRoute a jelszóból csak egy hash-t tárol az adatbázisában, így a régit nem tudja elolvasni. Beállíthat egy újat legalább 8 karakterből. A szolgáltatók, API kulcsok és a jelszavak változatlanok maradnak. Az alaphelyzetbe állítás után az irányítópult bejelentkezést kér, és elfogadja az új jelszót, még akkor is, ha a bejelentkezés ki volt kapcsolva, vagy csak a jelszót engedélyezték.
+
+Ha még mindig tudja a jelszót, és csak szeretné megváltoztatni, használja** Beállítások elemre** →** Biztonság** a műszerfalon.
+
+Futtassa a telepítéshez tartozó parancsot, és kétszer írja be az új jelszót. Néhány másodperc múlva bejelentkezhet vele. Általában nem kell újraindítani OmniRoute, bár a parancs ezt javasolja. Ha a bejelentkezési oldalon a „Túl sok sikertelen próbálkozás” felirat olvasható, várjon 15 percet, vagy indítsa újra OmniRoute, majd jelentkezzen be. Ha megtagadja az új jelszót, lásd: [Az új jelszó nem működik](#the-new-password-does-not-work).
+
+### npm vagy forrás
+
+Futtassa ezt azon a számítógépen, amelyen OmniRoute telepítve van:
+
+```bash
+npx omniroute reset-password
+```
+
+### Docker
+
+Ha fut a tároló, futtassa ezt az azt üzemeltető számítógépen. Cserélje ki `omniroute`, ha a tárolójának más neve van:
+
+```bash
+docker exec -it omniroute node bin/reset-password.mjs
+```
+
+A kép tartalmazza ezt a parancsot a v3.8.57-től kezdve. Ha `Cannot find module` jelenik meg, akkor a kép régebbi: frissítse, majd futtassa újra a parancsot.
+
+### Asztali alkalmazás
+
+Az alkalmazás nem telepíti a `omniroute` parancsot, ezért az npx letölti azt. Ugyanazon a számítógépen egy [támogatott Node.js verzióra](#nodejs-compatibility) van szüksége, és az első letöltés több percig is eltarthat. Futtassa ezt egy terminálon, és válaszoljon `y` ha az npx a csomag telepítését kéri:
+
+```bash
+npx omniroute reset-password
+```
+
+### "Az adatbázis nem található"
+
+A parancs ugyanabban az adatmappában néz ki, mint a szerver és az asztali alkalmazás, és az üzenet mutatja, hogy melyik. Ha OmniRoute egyéni `DATA_DIR` vel indítja, állítsa be ugyanazt a `DATA_DIR` a terminálban, mielőtt futtatná a parancsot. Az asztali alkalmazásban a** Elfelejtetted a jelszavad?** oldal mutatja az általa használt mappát.
+
+### Az új jelszó nem működik
+
+- Ha az irányítópult csak OIDC bejelentkezést fogadja el, az új jelszó nem változtat ezen. Jelentkezzen be a OIDC.
+- Ha a OmniRoute indítási naplójában `Driver: sql.js` látható, állítsa le OmniRoute, futtassa újra a parancsot, majd indítsa el OmniRoute. Ezzel a meghajtóval a futó szerver a memóriában tartja az adatbázist és vissza tudja írni a régi jelszót.
+
+---
+
 <a id="gemini-web-and-playwright-chromium"></a>
 
 ## Gemini Web és Playwright Chromium
 
-Ha egy Gemini Web-kérés `503` választ ad egy olyan üzenettel, amely szerint a Playwright Chromium
-nincs telepítve, akkor az npm-csomag jelen van, de a böngésző bináris fájlja hiányzik.
-A Playwright szándékosan külön kezeli a böngészők letöltését az npm-csomag
-telepítésétől, ezért ez a válasz a böngésző telepítéséig várható.
+`gemini-web` és `gweb` esetén OmniRoute leképezi `xhigh` vagy `max` hatékony érvelési erőfeszítését `high` re a gondolkodási költségvetés és a hasznos terhelési szabályok alkalmazása után. Ha ezek a beállítások csökkentik vagy megszüntetik az erőfeszítést, akkor is ez a választás élvez elsőbbséget. Más nem támogatott vezérlők továbbra is előállíthatják `400 unsupported_control_for_provider`.
 
-Globális npm-telepítés esetén telepítse a Chromiumot az OmniRoute-csomag
-könyvtárából, hogy a böngésző gyorsítótára ugyanahhoz a Playwright-telepítéshez tartozzon:
+Ha egy Gemini webes kérés `503` olyan üzenettel téríti vissza, hogy Playwright Chromium nincs telepítve, akkor az npm csomag jelen van, de a böngésző bináris fájlja hiányzik. Playwright szándékosan elkülöníti a böngésző letöltéseit az npm-csomag telepítésétől, így ez a válasz a böngésző telepítéséig várható.
+
+Globális npm-telepítéshez telepítse a Chromiumot a OmniRoute -csomag könyvtárából, hogy a böngésző gyorsítótára ugyanahhoz Playwright telepítéshez tartozzon:
 
 ```bash
 cd "$(npm root -g)/omniroute"
 npx playwright install chromium
 ```
 
-A telepítés után indítsa újra az OmniRoute-ot, majd próbálja meg ismét a Gemini Web-kérést. Ha az
-OmniRoute-ot Docker-lemezképből futtatja, használja a `-web` lemezképet (vagy a `runner-web`
-buildcélt), amely tartalmazza a Chromiumot és annak függőségeit; az alap lemezkép
-nem tartalmazza ezeket.
+A telepítés után indítsa újra OmniRoute, majd próbálkozzon újra a Gemini webes kéréssel. Ha a OmniRoute Docker lemezképről futtatja, használja a `-web` lemezképet (vagy a `runner-web` build targetet), amely a Chromiumot és függőségeit köti össze; az alapkép nem.
 
 ---
 
@@ -221,12 +288,15 @@ Az általa megjelölt fájlok deklarált, nyílt forráskódú függőségek tö
 **Mit kell tenni:**
 
 1. **Először ellenőrizze a letöltést** (kizárja a manipulált fájlt). Minden kiadás közzéteszi `latest.yml`, amelynek `sha512` mezője (base64) lefedi a `OmniRoute.Setup.<version>.exe` telepítőjét. PowerShell ben a telepítőt tartalmazó mappából:
+
    ```powershell
    $b = [System.Security.Cryptography.SHA512]::Create().ComputeHash(
      [System.IO.File]::ReadAllBytes("$PWD\OmniRoute.Setup.<version>.exe"))
    [Convert]::ToBase64String($b)
    ```
+
    A kimenetnek meg kell egyeznie `latest.yml` → `sha512`. Ha nem, törölje a fájlt, és csak a [GitHub kiadások oldaláról](https://github.com/cheaper-inference/OmniRoute/releases) töltse le újra.
+
 2. **+ kizárásának visszaállítása** — állítsa vissza a visszavont elemeket a karanténból, és adjon hozzá egy kizárást `%LOCALAPPDATA%\Programs\OmniRoute` (Kaspersky → Settings → Threats and Exclusions), majd telepítse újra.
 3. **Jelentse a hamis pozitívat** — <https://opentip.kaspersky.com/>. A felhasználók által benyújtott FP jelentések valóban felgyorsítják az engedélyezési listát.
 
@@ -238,7 +308,7 @@ Az általa megjelölt fájlok deklarált, nyílt forráskódú függőségek tö
 
 ### A bejelentkezési oldal összeomlik, vagy „Modul önregisztráció” hibaüzenet jelenik meg
 
-**Ok:** Ön egy Node.js verziót futtat, amely kívül esik OmniRoute jóváhagyott biztonságos futásidejű padlóján. A leggyakoribb eset egy régebbi 22-es vagy 24-es csomóponti javítási szint futtatása, amely a OmniRoute által megkövetelt javított biztonsági szint alá esik.
+**Ok:** Ön egy Node.js verziót futtat, amely kívül esik OmniRoute jóváhagyott biztonságos futásidejű padlóján. A leggyakoribb eset egy régebbi, 22-es vagy 24-es csomóponti javítási szint futtatása, amely a OmniRoute által megkövetelt javított biztonsági szint alá esik.
 
 **Tünetek:**
 
@@ -249,12 +319,14 @@ Az általa megjelölt fájlok deklarált, nyílt forráskódú függőségek tö
 **Javítás:**
 
 1. Telepítsen egy támogatott Node.js LTS kiadást (ajánlott: Node.js 24.x):
+
    ```bash
    nvm install 24
    nvm use 24
    ```
+
 2. Ellenőrizze a verziót: `node --version` `v24.0.0` vagy újabbat kell mutatnia a 24.x LTS sorban
-3. Telepítse újra OmniRoute: `npm install -g omniroute`
+3. Telepítse újra OmniRoute: `npm install -g --ignore-scripts --include=optional omniroute`
 4. Újraindítás: `omniroute`
 
 > **Támogatott biztonságos verziók:** `>=22.22.2 <23` vagy `>=24.0.0 <27`. Node.js 24.x LTS (kripton) és Node.js 26 teljes mértékben támogatott.
@@ -272,7 +344,7 @@ omniroute runtime check
 
 Ha a várt csomag telepítve van, és a natív lekérdezés sikertelen, állítsa le a kiszolgálót, és futtassa `omniroute runtime repair`. Ez lefuttatja az áttekintett forrásfelépítést a telepített SQLite csomagban, és ellenőrzi a kapott összerendelést. A forrásfelépítésnek írási hozzáférésre van szüksége ahhoz a csomaghoz, egy C ++ eszközlánchoz és Node.js fejlécekhez. Termuxon telepítse a helyi összeállítási eszközöket (`pkg install python clang make`), mielőtt javítást kérne.
 
-OmniRoute visszaeshet a többi elérhető SQLite illesztőprogramra. Lásd [SQLite Runtime Resolution részt](../ops/SQLITE_RUNTIME.md) a tartalék sorrendért.
+OmniRoute visszaeshet a többi elérhető SQLite illesztőprogramra. Lásd [SQLite Runtime Resolution című részt](../ops/SQLITE_RUNTIME.md) a tartalék sorrendért.
 
 ### macOS: `dlopen` / "a szelet nem érvényes mach-o fájl"
 
@@ -394,36 +466,38 @@ a [`docs/guides/KIRO_SETUP.md`](./KIRO_SETUP.md) dokumentumban találja.
 
 ---
 
-## Dockerrel kapcsolatos problémák
+## Docker problémák
 
-### Docker IPv6 / kapcsolat-visszaállítás
+### Docker IPv6 / Kapcsolat visszaállítása
 
 <a name="docker-ipv6"></a>
 
-**Tünetek:** A `curl http://localhost:20128/v1/models` parancs a következő hibát adja vissza: `curl: (56) Recv failure: Connection reset by peer`. Az irányítópult és a hitelesítést nem igénylő végpontok működnek, de a hitelesített végpontok nem — ez hitelesítési problémának tűnik, de nem az.
+**Tünetek:** `curl http://localhost:20128/v1/models` `curl: (56) Recv failure: Connection reset by peer` adja vissza. Az irányítópult és a nem hitelesített végpontok működnek, de a hitelesített végpontok nem működnek. — hitelesítési problémának tűnik, de nem az.
 
-**Ok:** A `docker run -p 20128:20128` mind a `0.0.0.0` (IPv4), mind a `::` (IPv6) címen közzéteszi a portot, de a konténeren belüli folyamat csak IPv4-en figyel. Azokon a gazdagépeken, ahol a `localhost` először a `::1` címre oldódik fel, a kapcsolat az IPv6-on közzétett portra érkezik, amely mögött nincs figyelő folyamat → kapcsolat-visszaállítás.
+**Ok:** `docker run -p 20128:20128` `0.0.0.0` (IPv4) és `::` (IPv6) is publikál, de a tárolón belüli folyamat csak IPv4 en figyel. Azokon a gazdagépeken, ahol `localhost` először `::1` ra oldódik fel, a kapcsolat a IPv6 közzétett porton landol, és nincs mögötte figyelő. → kapcsolat alaphelyzetbe áll.
 
 **Javítás:**
 
-1. **Gyors diagnosztika:** Futtassa a `curl -4 http://localhost:20128/v1/models` parancsot. Ha a `-4` kapcsolóval működik, nélküle viszont nem, akkor IPv6-kötési eltérés áll fenn.
-2. **Végleges javítás:** Kösse kifejezetten IPv4-hez a portot úgy, hogy a `docker run` parancsban a `-p 127.0.0.1:20128:20128` beállítást használja:
+1. **Gyors diagnosztika:** Futtassa `curl -4 http://localhost:20128/v1/models`. Ha működik `-4` vel, de nem működik anélkül, akkor a IPv6 kötési eltérése van.
+2. **Állandó javítás:** Kifejezetten kapcsolódjon IPv4 hoz a `-p 127.0.0.1:20128:20128` használatával `docker run` parancsban:
+
    ```bash
    docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 \
      -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
    ```
-   Ez kikényszeríti az IPv4-kötést, és azt is megakadályozza, hogy a proxy a gazdagép összes hálózati interfészén elérhető legyen.
+
+   Ez kényszeríti a IPv4 kötést, és elkerüli a proxy feltárását az összes gazdagép interfészen.
 
 ---
 
-### A CLI-eszköz nincs telepítettként megjelölve
+### CLI eszköz azt mutatja, hogy nincs telepítve
 
-1. Ellenőrizze a futtatókörnyezet mezőit: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
-2. Hordozható mód esetén használja a `runner-cli` lemezkép-célpontot (beépített CLI-k)
-3. Gazdagépről csatolt mód esetén állítsa be a `CLI_EXTRA_PATHS` értékét, és csatolja a gazdagép binárisokat tartalmazó könyvtárát csak olvashatóként
-4. Ha `installed=true` és `runnable=false`: a bináris megtalálható, de az állapotellenőrzés sikertelen volt
+1. Ellenőrizze a futásidejű mezőket: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
+2. Hordozható módhoz: használja `runner-cli` képcélt (csomagolt CLIs)
+3. Gazda beillesztési módhoz: állítsa be `CLI_EXTRA_PATHS` és a mount host bin könyvtárat csak olvashatóként
+4. Ha `installed=true` és `runnable=false`: binárist találtunk, de az állapotellenőrzés sikertelen
 
-### A futtatókörnyezet gyors ellenőrzése
+### Gyors futásidejű érvényesítés
 
 ```bash
 curl -s http://localhost:20128/api/cli-tools/codex-settings | jq '{installed,runnable,commandPath,runtimeMode,reason}'
@@ -500,18 +574,18 @@ Ha egy szolgáltató ismételten OPEN állapotba kerül:
 
 ---
 
-## Hangátírással kapcsolatos problémák
+## Hangátírási problémák
 
 ### „Nem támogatott modell” hiba
 
-- Olyan modellazonosítót használjon, amelynek első szegmense egy olyan szolgáltató, amelyhez rendelkezik hitelesítő adatokkal (`openai/whisper-1`, `openrouter/deepgram/nova-3`). A szolgáltatói előtag nélküli `deepgram/nova-3` használatához natív Deepgram-kulcs szükséges.
-- Ellenőrizze, hogy a szolgáltató csatlakoztatva van-e a **Vezérlőpult → Szolgáltatók** menüpontban
+- Használjon olyan modellazonosítót, amelynek első szegmense egy olyan szolgáltató, amelyhez rendelkezik hitelesítési adatokkal (`openai/gpt-transcribe`, `openrouter/deepgram/nova-3`), vagy olyan modellazonosítót, amelyet egy másik csatlakoztatott szolgáltató is felsorol.
+- Ellenőrizze, hogy a szolgáltató csatlakoztatva van-e** Irányítópult → szolgáltatók**
 
-### Az átírás üres eredményt ad vagy sikertelen
+### Az átírás üresen tér vissza, vagy meghiúsul
 
 - Ellenőrizze a támogatott hangformátumokat: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
-- Ellenőrizze, hogy a fájlméret nem haladja-e meg a szolgáltató korlátját (jellemzően < 25MB)
-- Ellenőrizze a szolgáltató API-kulcsának érvényességét a szolgáltatói kártyán
+- Ellenőrizze, hogy a fájl mérete a szolgáltatói korlátokon belül van-e (általában < 25 MB)
+- Ellenőrizze a szolgáltató API kulcsának érvényességét a szolgáltatói kártyán
 
 ---
 

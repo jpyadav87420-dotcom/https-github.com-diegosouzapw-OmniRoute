@@ -12,24 +12,25 @@ Uobičajeni problemi i rješenja za OmniRoute.
 
 ---
 
-## Brzi pregled
+## Brza referenca
 
-**Novi ste u OmniRouteu?** Počnite ovdje — ovo rješava 90% problema:
+**Novi ste u OmniRoute?** Počnite ovdje — ovo rješava 90% problema:
 
-| Vidim ovo                          | Šta to znači                                    | Šta uraditi                                                                                         |
-| ---------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| "Nije moguće povezivanje"          | OmniRoute nije pokrenut                         | Pokrenite `omniroute` ili `docker restart omniroute`                                                |
-| "Nevažeći API ključ"               | Vaš ključ je pogrešan ili je istekao            | Ponovo kopirajte ključ s web-stranice pružaoca usluge                                               |
-| "Prekoračeno ograničenje zahtjeva" | Šaljete previše zahtjeva                        | Sačekajte 1 minutu ili koristite `model: "auto"` za automatski prelazak na rezervnu opciju          |
-| "Prekoračena kvota"                | Iskoristili ste besplatnu/plaćenu kvotu         | Povežite više pružalaca usluga ili koristite besplatne pružaoce (Kiro, Pollinations)                |
-| "Spori odgovori"                   | Pružalac je zauzet ili geografski udaljen       | Koristite `model: "auto/fast"` ili povežite bržeg pružaoca (Groq, Cerebras)                         |
-| "Korišten je pogrešan pružalac"    | `auto` je odabrao drugog pružaoca               | To je normalno! `auto` bira najboljeg. Nametnite određenog pružaoca pomoću `model: "openai/gpt-4o"` |
-| "502 Bad Gateway"                  | Pružalac nije dostupan                          | Sačekajte i pokušajte ponovo ili koristite `model: "auto"` za promjenu pružaoca                     |
-| "401 Unauthorized"                 | Vaši podaci za prijavu su pogrešni              | Provjerite API ključ ili se ponovo autentificirajte putem OAuth-a                                   |
-| "omniroute is not recognized"      | U Windows PATH-u nedostaju globalni node moduli | Dodajte svoj globalni npm prefiks u Windows PATH. Pronađite ga pomoću `npm config get prefix`.      |
-| "429 Too Many Requests"            | Ograničena je učestalost zahtjeva               | Sačekajte 1 minutu ili povežite više pružalaca                                                      |
+| Vidim ovo                                  | Šta to znači                                  | Šta da radim                                                                                         |
+| ------------------------------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| "Ne mogu se povezati"                      | OmniRoute ne radi                             | Pokrenite `omniroute` ili `docker restart omniroute`                                                 |
+| "Nevažeći API ključ"                       | Vaš ključ je pogrešan ili je istekao          | Ponovo kopirajte ključ sa web stranice provajdera                                                    |
+| "Ograničenje stope je premašeno"           | Šaljete previše zahtjeva                      | Pričekajte 1 minutu ili koristite `model: "auto"` za automatsko vraćanje                             |
+| "Kvota je premašena"                       | Iskoristili ste svoju free/paid kvotu         | Povežite više provajdera ili koristite besplatne provajdere (Kiro, Pollinations)                     |
+| "Spori odgovori"                           | Provajder je zauzet ili je daleko             | Koristite `model: "auto/fast"` ili povežite bržeg provajdera (Groq, Cerebras)                        |
+| "Korišćen je pogrešan provajder"           | `auto` je izabrao drugog provajdera           | To je normalno! `auto` bira najbolju. Prisilite određenog provajdera pomoću `model: "openai/gpt-4o"` |
+| "502 Bad Gateway"                          | Provajder ne radi                             | Pričekajte i pokušajte ponovo ili koristite `model: "auto"` za promjenu provajdera                   |
+| "401 Neovlašteno"                          | Vaši akreditivi su pogrešni                   | Provjerite svoj API ključ ili ponovo autentifikujte pomoću OAuth                                     |
+| "omniroute nije prepoznat"                 | Windows PATH nedostaje npm-ov globalni folder | Dodajte taj folder u PATH. Pogledajte [korake](#windows-omniroute-is-not-recognized).                |
+| Zaboravili ste lozinku na kontrolnoj tabli | Lozinka se ne može pročitati                  | Postavite novi sa terminala. Pogledajte [korake](#forgot-the-dashboard-password).                    |
+| "429 previše zahtjeva"                     | Stopa ograničena                              | Pričekajte 1 minutu ili povežite više provajdera                                                     |
 
-**I dalje imate problem?** Pogledajte [detaljno rješavanje problema](#detaljno-rješavanje-problema) u nastavku ili pitajte na [Discordu](https://discord.gg/U47eFqAXCn).
+**Još uvijek zaglavljen?** Pogledajte [detaljno rješavanje problema](#detailed-troubleshooting) u nastavku ili pitajte na [Discord](https://discord.gg/U47eFqAXCn).
 
 ---
 
@@ -77,26 +78,24 @@ Da podignete ograničenje, sačuvajte višu vrijednost na `/dashboard/settings/a
 
 <a id="npm-install-warnings-eresolve--peer--deprecated"></a>
 
-## Upozorenja pri npm instalaciji (ERESOLVE / peer / deprecated)
+## npm install upozorenja (ERESOLVE / peer / zastarjelo)
 
-Kada pokrenete `npm install -g omniroute`, možete vidjeti mnoštvo upozorenja kao što su `npm warn ERESOLVE`, obavijesti o peer zavisnostima i poruke `deprecated`. **Ona su očekivana i bezopasna.** Instalacija je uspjela ako u izlazu vidite `added <N> packages`.
+Kada instalirate OmniRoute sa npm-om, možete vidjeti zid upozorenja kao što su `npm warn ERESOLVE`, obavijesti o ovisnosti o kolegama i `deprecated` poruke.** Ovo su očekivani i bezopasni.** Vaša instalacija je uspjela ako vidite `added <N> packages` u izlazu.
 
-Da biste potisnuli upozorenja o razrješavanju peer zavisnosti, koristite podržani oblik instalacije za OmniRoute:
+Da biste potisnuli upozorenja o rezoluciji ovisnosti o kolegama, dodajte `--legacy-peer-deps` naredbi za instalaciju:
 
 ```bash
-npm install -g omniroute --legacy-peer-deps
+npm install -g --ignore-scripts --include=optional --legacy-peer-deps omniroute
 ```
 
-`--legacy-peer-deps` potiskuje samo `ERESOLVE` i obavijesti o peer zavisnostima. Obavijesti o zastarjelosti ostaju vidljive jer dolaze iz tranzitivnih paketa trećih strana; one ne znače da instalacija nije uspjela.
+`--legacy-peer-deps` potiskuje samo `ERESOLVE` i obavještenja o ovisnosti o kolegama. Obavještenja o zastarjelosti ostaju vidljiva jer dolaze iz tranzitivnih paketa trećih strana; ne označavaju da instalacija nije uspjela.
 
-Upozorenja dolaze iz zastarjelih raspona peer zavisnosti u paketima trećih strana koje OmniRoute ne kontrolira:
+Upozorenja dolaze iz zastarjelih raspona ovisnosti o kolegama u paketima trećih strana OmniRoute ne kontrolira:
 
-1. **`marked-terminal` zahtijeva `marked >=1 <16`, pronađen je `marked@18`** — u praksi radi bez problema; raspon peer zavisnosti u izvornom paketu samo je zastario.
-2. **`deprecated prebuild-install@7.1.3`** — tranzitivni pomoćni alat za preuzimanje nativnih binarnih datoteka. Ne
-   koristi se za instaliranje fiksirane transportne sprege `wreq-js` i ne znači da postavljanje transporta
-   pružatelja web-kolačića nije uspjelo.
+1. **`marked-terminal` želi `marked >=1 <16`, pronađen `marked@18`** — radi dobro u praksi; upstream peer raspon je samo zastario.
+2. **`deprecated prebuild-install@7.1.3`** — tranzitivni izvorni-binarni pomoćnik za dohvaćanje. Ne koristi se za instaliranje zakačenog `wreq-js` transportnog povezivanja i ne ukazuje da postavljanje transporta dobavljača web-kolačića nije uspjelo.
 
-**Nije potrebna nikakva radnja** — upozorenja se ne mogu potpuno utišati bez pravljenja vlastitih verzija izvornih paketa.
+**Nije potrebna akcija** — upozorenja se ne mogu u potpunosti utišati bez račvanja uzvodnih paketa.
 
 ---
 
@@ -144,27 +143,95 @@ Checkout blokira zakačice životnog ciklusa prema zadanim postavkama. `setup:de
 
 ---
 
+## Windows: `omniroute` nije prepoznat
+
+Instalacija je završena, ali Windows ne traži direktorij u koji npm stavlja globalne komande.
+
+1. Prikaži taj folder:
+
+   ```bash
+   npm config get prefix
+   ```
+
+   Obično je `C:\Users\<you>\AppData\Roaming\npm`.
+
+2. Otvorite Start meni i potražite** Uredite varijable okruženja za svoj račun** . Odaberite `Path` →** Uredi** →** Novo** , zalijepite folder i potvrdite.
+3. Otvorite novi terminal. Terminali koji su već bili otvoreni zadržavaju staru `PATH`. Ako koristite VS Code terminal, potpuno zatvorite VS Code i ponovo ga otvorite.
+4. provjerite:
+
+   ```bash
+   omniroute --version
+   ```
+
+Ako i dalje nije pronađen, pokrenite `npm list -g omniroute`. Prazna lista znači da instalacija nije završena, pa pokrenite [naredbu install](#npm-install-scripts-blocked-warning-global-install) ponovo.
+
+### PowerShell kaže "pokretanje skripti je onemogućeno na ovom sistemu"
+
+npm i `omniroute` pokreću datoteke skripte u PowerShell, a Windows PowerShell po defaultu blokira datoteke skripte. Umjesto toga pokrenite iste komande u komandnoj liniji: otvorite Start meni, upišite `cmd` i pritisnite Enter. Ne morate mijenjati sigurnosnu politiku.
+
+---
+
+## Zaboravili ste lozinku za kontrolnu tablu
+
+OmniRoute pohranjuje samo hash lozinke u svoju bazu podataka, tako da ne možete pročitati staru. Možete postaviti novi sa najmanje 8 znakova. Vaši provajderi, API ključevi i pristupni ključevi ostaju onakvi kakvi jesu. Nakon resetovanja, kontrolna tabla traži prijavu i prihvata novu lozinku, čak i ako je prijava isključena ili dozvoljeni samo pristupni ključevi.
+
+Ako još uvijek znate lozinku i samo je želite promijeniti, koristite** Postavke** →** Sigurnost** u komandnoj tabli.
+
+Pokrenite naredbu za svoju instalaciju i dvaput unesite novu lozinku. Nekoliko sekundi kasnije možete se prijaviti s njim. Obično ne morate ponovo pokrenuti OmniRoute, iako komanda to predlaže. Ako stranica za prijavu kaže "Previše neuspjelih pokušaja", pričekajte 15 minuta ili ponovo pokrenite OmniRoute, a zatim se prijavite. Ako odbije novu lozinku, pogledajte [Nova lozinka ne radi](#the-new-password-does-not-work).
+
+### npm ili izvor
+
+Pokrenite ovo na računaru na kojem je instaliran OmniRoute :
+
+```bash
+npx omniroute reset-password
+```
+
+### Docker
+
+Dok je kontejner pokrenut, pokrenite ovo na računaru koji ga hostuje. Zamijenite `omniroute` ako vaš kontejner ima drugo ime:
+
+```bash
+docker exec -it omniroute node bin/reset-password.mjs
+```
+
+Slika uključuje ovu naredbu od v3.8.57 nadalje. Ako vidite `Cannot find module`, vaša slika je starija: ažurirajte je, a zatim ponovo pokrenite naredbu.
+
+### Desktop aplikacija
+
+Aplikacija ne instalira naredbu `omniroute`, pa je npx preuzima. Potrebna vam je [podržana verzija Node.js](#nodejs-compatibility) na istom računaru, a prvo preuzimanje može potrajati nekoliko minuta. Pokrenite ovo u terminalu i odgovorite `y` ako npx traži da se instalira paket:
+
+```bash
+npx omniroute reset-password
+```
+
+### "Baza podataka nije pronađena"
+
+Komanda izgleda u istom folderu podataka kao server i desktop aplikacija, a poruka pokazuje koji. Ako pokrenete OmniRoute sa prilagođenim `DATA_DIR`, postavite isti `DATA_DIR` u terminalu prije nego što pokrenete naredbu. U desktop aplikaciji,** Zaboravili ste lozinku?** stranica prikazuje folder koji koristi.
+
+### Nova lozinka ne radi
+
+- Ako vaša kontrolna tabla prihvata samo OIDC prijavu, nova lozinka to ne mijenja. Prijavite se sa OIDC.
+- Ako dnevnik pokretanja OmniRoute prikazuje `Driver: sql.js`, zaustavite OmniRoute, pokrenite naredbu ponovo, a zatim pokrenite OmniRoute. Sa ovim drajverom pokrenuti server čuva bazu podataka u memoriji i može vratiti staru lozinku.
+
+---
+
 <a id="gemini-web-and-playwright-chromium"></a>
 
 ## Gemini Web i Playwright Chromium
 
-Ako Gemini Web zahtjev vrati `503` s porukom da Playwright Chromium
-nije instaliran, npm paket je prisutan, ali nedostaje binarna datoteka preglednika.
-Playwright namjerno drži preuzimanja preglednika odvojena od instalacije npm
-paketa, tako da je ovaj odgovor očekivan dok se preglednik ne instalira.
+Za `gemini-web` i `gweb`, OmniRoute mapira efektivni napor rasuđivanja `xhigh` ili `max` u `high` nakon primjene proračuna razmišljanja i pravila korisnog opterećenja. Ako te postavke smanje ili uklone napor, taj izbor i dalje ima prednost. Druge nepodržane kontrole i dalje mogu proizvesti `400 unsupported_control_for_provider`.
 
-Za globalnu npm instalaciju instalirajte Chromium iz direktorija OmniRoute
-paketa kako bi predmemorija preglednika pripadala istoj Playwright instalaciji:
+Ako Gemini Web zahtjev vrati `503` s porukom da Playwright Chromium nije instaliran, npm paket je prisutan, ali nedostaje binarni pretraživač pretraživača. Playwright namjerno drži preuzimanja pretraživača odvojeno od instalacije npm paketa, tako da se ovaj odgovor očekuje dok se pretraživač ne instalira.
+
+Za globalnu npm instalaciju, instalirajte Chromium iz direktorija OmniRoute paketa tako da keš pretraživača pripada istoj Playwright instalaciji:
 
 ```bash
 cd "$(npm root -g)/omniroute"
 npx playwright install chromium
 ```
 
-Ponovo pokrenite OmniRoute nakon instalacije, a zatim ponovite Gemini Web zahtjev. Ako
-pokrećete OmniRoute iz Docker slike, koristite `-web` sliku (ili `runner-web`
-cilj izgradnje), koja uključuje Chromium i njegove zavisnosti; osnovna slika ih
-ne uključuje.
+Ponovo pokrenite OmniRoute nakon instalacije, a zatim ponovo pokušajte Gemini web zahtjev. Ako pokrenete OmniRoute sa Docker slike, koristite `-web` sliku (ili `runner-web` build target), koja povezuje Chromium i njegove zavisnosti; osnovna slika ne.
 
 ---
 
@@ -216,17 +283,20 @@ Datoteke koje označava su dio deklariranih ovisnosti otvorenog koda u paketu s 
 - `resources/app/.build/next/node_modules/playwright-<hash>/lib/…/agentParser.js` i `workerProcessEntry.js` — [Playwright](https://playwright.dev), biblioteka za automatizaciju pretraživača koja se koristi za prijavu provajdera u aplikaciji i ćaskanje podržano pretraživačem.
 - `resources/app/.build/next/node_modules/@wreq-js/binding-win32-<arch>-msvc-<hash>/wreq-js.win32-<arch>-msvc.node` — zakačeno `wreq-js` izvorno povezivanje koje se koristi za HTTP sa otiskom prstiju pretraživača na dobavljačima web kolačića (`<arch>` je `x64` ili `arm64`).
 
-**Zašto pali:** Windows instalater je** još nije potpisan kodom** , tako da nepotpisani NSIS instalater ima nultu reputaciju i heuristika ponašanja radi sa maksimalnom agresivnošću. U kombinaciji sa priloženim izvornim DLL i stotinama `.js` datoteka napisanih pod `%LOCALAPPDATA%\Programs\OmniRoute` (uključujući direktorije paketa sa sufiksom s hash-om iz samostalne verzije Next.js ), to je dovoljno da se ometa heuristika. Planirano je potpisivanje koda; dok ne stigne, nova izdanja mogu ovo ponoviti.
+**Zašto pali:** Windows instalater je** još nije potpisan kodom** , tako da nepotpisani NSIS instalater ima nultu reputaciju i heuristika ponašanja radi sa maksimalnom agresivnošću. U kombinaciji sa priloženim izvornim DLL i stotinama `.js` datoteka napisanih pod `%LOCALAPPDATA%\Programs\OmniRoute` (uključujući direktorije paketa sa sufiksom s hash-om iz samostalne verzije Next.js ), to je dovoljno da se ometa heuristika. Planirano je potpisivanje koda; dok ne sleti, nova izdanja mogu ovo ponoviti.
 
 **šta učiniti:**
 
 1. **Prvo potvrdite preuzimanje** (isključuje neovlašteni fajl). Svako izdanje objavljuje `latest.yml`, čije `sha512` polje (base64) pokriva `OmniRoute.Setup.<version>.exe` instalater. U PowerShell, iz fascikle koja sadrži instalater:
+
    ```powershell
    $b = [System.Security.Cryptography.SHA512]::Create().ComputeHash(
      [System.IO.File]::ReadAllBytes("$PWD\OmniRoute.Setup.<version>.exe"))
    [Convert]::ToBase64String($b)
    ```
+
    Izlaz mora odgovarati `latest.yml` → `sha512`. Ako nije, izbrišite datoteku i ponovo je preuzmite samo sa [stranice GitHub izdanja](https://github.com/cheaper-inference/OmniRoute/releases).
+
 2. **Vrati + exclude** — vrati vraćene stavke iz karantina i dodaj isključenje za `%LOCALAPPDATA%\Programs\OmniRoute` (Kaspersky → postavke → Pretnje i izuzeci), a zatim ponovo instaliraj.
 3. **Prijavite lažno pozitivan** — <https://opentip.kaspersky.com/>. FP izvještaji koje su podnijeli korisnici istinski ubrzavaju popis dozvoljenih.
 
@@ -249,12 +319,14 @@ Datoteke koje označava su dio deklariranih ovisnosti otvorenog koda u paketu s 
 **Popravi:**
 
 1. Instalirajte podržano izdanje Node.js LTS (preporučeno: Node.js 24.x):
+
    ```bash
    nvm install 24
    nvm use 24
    ```
+
 2. Provjerite svoju verziju: `node --version` bi trebao prikazati `v24.0.0` ili noviju na liniji 24.x LTS
-3. Ponovo instalirajte OmniRoute: `npm install -g omniroute`
+3. Ponovo instalirajte OmniRoute: `npm install -g --ignore-scripts --include=optional omniroute`
 4. Ponovno pokretanje: `omniroute`
 
 > **Podržane sigurne verzije:** `>=22.22.2 <23` ili `>=24.0.0 <27`. Node.js 24.x LTS (Krypton) i Node.js 26 su u potpunosti podržani.
@@ -270,7 +342,7 @@ npm install -g --ignore-scripts --include=optional omniroute
 omniroute runtime check
 ```
 
-Ako je očekivani paket instaliran i njegov izvorni upit ne uspije, zaustavite poslužitelj i pokrenite `omniroute runtime repair`. Ovo pokreće pregledani izvorni build unutar instaliranog SQLite paketa i provjerava rezultirajuće povezivanje. Izvornoj gradnji je potreban pristup za pisanje u taj paket, C ++ alatni lanac i Node.js zaglavlja. Na Termux-u, instalirajte lokalne alate za izradu (`pkg install python clang make`) prije nego što zatražite popravku.
+Ako je očekivani paket instaliran i njegov izvorni upit ne uspije, zaustavite poslužitelj i pokrenite `omniroute runtime repair`. Ovo pokreće pregledani izvorni build unutar instaliranog SQLite paketa i provjerava rezultirajuće povezivanje. Izvornoj gradnji je potreban pristup za pisanje u taj paket, C ++ alatni lanac i Node.js zaglavlja. Na Termux-u, instalirajte lokalne alate za izgradnju (`pkg install python clang make`) prije nego što zatražite popravku.
 
 OmniRoute se može vratiti na druge dostupne SQLite drajvere. Pogledajte [SQLite Runtime Resolution](../ops/SQLITE_RUNTIME.md) za rezervni redoslijed.
 
@@ -394,36 +466,38 @@ pogledajte [`docs/guides/KIRO_SETUP.md`](./KIRO_SETUP.md).
 
 ---
 
-## Problemi s Dockerom
+## Docker Issues
 
 ### Docker IPv6 / Resetovanje veze
 
 <a name="docker-ipv6"></a>
 
-**Simptomi:** `curl http://localhost:20128/v1/models` vraća `curl: (56) Recv failure: Connection reset by peer`. Nadzorna ploča i krajnje tačke bez autentifikacije rade, ali autentifikovane krajnje tačke ne rade — izgleda kao problem s autentifikacijom, ali nije.
+**Simptomi:** `curl http://localhost:20128/v1/models` vraća `curl: (56) Recv failure: Connection reset by peer`. Kontrolna tabla i krajnje tačke bez autentifikacije rade, ali provjerene krajnje točke ne uspijevaju — izgleda kao problem s autentifikacijom, ali nije.
 
-**Uzrok:** `docker run -p 20128:20128` objavljuje port i na `0.0.0.0` (IPv4) i na `::` (IPv6), ali proces unutar kontejnera sluša samo na IPv4. Na hostovima gdje se `localhost` prvo razrješava kao `::1`, veza dolazi na objavljeni IPv6 port iza kojeg nema procesa koji sluša → veza se resetuje.
+**Uzrok:** `docker run -p 20128:20128` objavljuje i na `0.0.0.0` (IPv4) i `::` (IPv6), ali proces unutar kontejnera sluša samo IPv4. Na hostovima gdje se `localhost` prvo rješava u `::1`, veza slijeće na IPv6 objavljeni port bez slušatelja iza njega. → veza se resetuje.
 
-**Rješenje:**
+**Popravi:**
 
-1. **Brza dijagnostika:** Pokrenite `curl -4 http://localhost:20128/v1/models`. Ako radi s `-4`, ali ne radi bez njega, imate nepodudaranje IPv6 vezivanja.
-2. **Trajno rješenje:** Eksplicitno vežite na IPv4 koristeći `-p 127.0.0.1:20128:20128` u svojoj `docker run` naredbi:
+1. **Brza dijagnostika:** Run `curl -4 http://localhost:20128/v1/models`. Ako radi sa `-4`, ali ne uspije bez, imate IPv6 neusklađenost povezivanja.
+2. **Trajna popravka:** Povežite se na IPv4 eksplicitno koristeći `-p 127.0.0.1:20128:20128` u vašoj `docker run` komandi:
+
    ```bash
    docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 \
      -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
    ```
-   Ovo prisiljava IPv4 vezivanje i također sprječava izlaganje proxyja na svim interfejsima hosta.
+
+   Ovo prisiljava IPv4 vezu i također izbjegava izlaganje proxyja na svim sučeljima hosta.
 
 ---
 
-### CLI alat se prikazuje kao neinstaliran
+### CLI alat pokazuje da nije instalirano
 
-1. Provjerite polja izvršnog okruženja: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
-2. Za prenosivi način rada: koristite cilj slike `runner-cli` (uključeni CLI alati)
-3. Za način rada s montiranjem hosta: postavite `CLI_EXTRA_PATHS` i montirajte direktorij izvršnih datoteka hosta samo za čitanje
-4. Ako je `installed=true` i `runnable=false`: izvršna datoteka je pronađena, ali nije prošla provjeru ispravnosti
+1. Provjerite polja vremena izvođenja: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
+2. Za prijenosni način rada: koristite ciljnu sliku `runner-cli` (u paketu CLIs)
+3. Za način montiranja hosta: postavite `CLI_EXTRA_PATHS` i mount host bin direktorij kao samo za čitanje
+4. Ako `installed=true` i `runnable=false`: binarno pronađeni, ali provjera zdravlja nije uspjela
 
-### Brza provjera izvršnog okruženja
+### Quick Runtime Validation
 
 ```bash
 curl -s http://localhost:20128/api/cli-tools/codex-settings | jq '{installed,runnable,commandPath,runtimeMode,reason}'
@@ -500,18 +574,18 @@ Ako pružalac više puta prelazi u stanje OPEN:
 
 ---
 
-## Problemi s transkripcijom zvuka
+## Problemi sa audio transkripcijom
 
-### Greška „Nepodržan model“
+### Greška "Nepodržani model".
 
-- Koristite ID modela čiji je prvi segment pružalac za kojeg imate pristupne podatke (`openai/whisper-1`, `openrouter/deepgram/nova-3`). Samostalni `deepgram/nova-3` zahtijeva izvorni Deepgram ključ.
-- Provjerite da li je pružalac povezan na stranici **Kontrolna ploča → Pružaoci**
+- Koristite ID modela čiji je prvi segment dobavljač za koji imate vjerodajnice (`openai/gpt-transcribe`, `openrouter/deepgram/nova-3`), ili onaj koji drugi povezani dobavljač također navodi.
+- Provjerite je li provajder povezan** Dashboard → Providers**
 
-### Transkripcija je prazna ili ne uspijeva
+### Transkripcija se vraća prazno ili ne uspijeva
 
-- Provjerite podržane audioformate: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
-- Provjerite da li je veličina datoteke unutar ograničenja pružaoca (obično < 25MB)
-- Provjerite valjanost API ključa pružaoca na kartici pružaoca
+- Provjerite podržane audio formate: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
+- Provjerite je li veličina datoteke unutar ograničenja provajdera (obično < 25MB)
+- Provjerite valjanost ključa provajdera API na kartici provajdera
 
 ---
 

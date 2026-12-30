@@ -15,6 +15,7 @@
 - [Konténer keményedés](#container-hardening)
 - [A gazdagép CLI -eszközök konfigurálása, amikor OmniRoute Docker ben fut](#configuring-host-cli-tools-when-omniroute-runs-in-docker)
 - [Redis Oldalkocsi](#redis-sidecar)
+- [Qdrant Oldalkocsi](#qdrant-sidecar)
 - [Gyártás Összeállítás](#production-compose)
 - [Dockerfile szakaszai](#dockerfile-stages)
 - [Kritikus környezeti változók](#critical-environment-variables)
@@ -42,7 +43,7 @@ docker run -d \
   cheaperinference/omniroute:latest
 ```
 
-## Környezeti fájllal
+## Környezetfájllal
 
 ```bash
 # Copy and edit .env first
@@ -115,39 +116,29 @@ docker compose --profile base up -d
 
 A meglévő `/app/data` tartó írható marad. Tesztelje a munkaterhelést, mielőtt éles környezetben használná ezt a felülírást, mert előfordulhat, hogy más útvonalakra kell írnia.
 
-## A gazdagépi CLI-eszközök konfigurálása, amikor az OmniRoute Dockerben fut
+## A gazdagép CLI -eszközök konfigurálása, amikor OmniRoute Docker ben fut
 
-Az `omniroute setup-codex`, a `setup-claude`, a `config set <tool>` és az irányítópult
-**Konfiguráció mentése** gombja mind olyan fájlokat írnak, mint a `~/.codex/*.config.toml`. Ezeknek az elérési utaknak
-csak azon a gépen van jelentésük, ahol a CLI ténylegesen fut. Ha ezeket a konténeren belül
-futtatja, az írás a konténer saját kezdőkönyvtárába kerül (`/home/node` —
-a lemezkép `USER node` felhasználóval fut), ahonnan a gazdagépi CLI soha nem fogja beolvasni, és ahol
-a konténer újbóli létrehozásakor azonnal elvész.
+`omniroute setup-codex`, `setup-claude`, `config set <tool>` és a műszerfal** Konfig mentése** gomb minden olyan fájl írása, mint `~/.codex/*.config.toml`. Ezek az utak csak azon a gépen jelentenek valamit, ahol a CLI valójában fut. Futtassa őket a tárolón belül, és az írás a tároló saját otthonában landol (`/home/node` — a kép fut `USER node`), ahol CLI hoszt soha nem fogja elolvasni, és ahol a rendszer eldobja a tároló újbóli létrehozásának pillanatában.
 
-Az OmniRoute észleli ezt, és a nem használható sikerjelzés helyett utasításokkal
-megtagadja az írást: a CLI `2` kóddal lép ki, az API pedig `422`
-választ ad `containerEphemeralTarget: true` értékkel.
+OmniRoute ezt észleli, és megtagadja az utasításokkal történő írást, ahelyett, hogy olyan sikert jelentene, amelyet nem használhat: a CLI kilép `2`, a API pedig a `containerEphemeralTarget: true`-re válaszol `422` -el.
 
-### Javasolt: a CLI fusson a gazdagépen, az OmniRoute pedig Dockerben
+### Javasolt: futtassa a CLI a gazdagépen, OmniRoute Docker ben
 
-A konténer szolgáltatja az API-t; a CLI a gazdagépi eszközöket konfigurálja.
+A tartály a API szolgálja ki; a CLI konfigurálja a gazdagép eszközeit.
 
 ```bash
 docker compose --profile base up -d
 
-npm install -g omniroute
-omniroute connect http://localhost:20128   # irányítsa a CLI-t a konténerre
-omniroute setup-codex                      # kiírja a tényleges ~/.codex könyvtárat a gazdagépen
+npm install -g --ignore-scripts --include=optional omniroute
+omniroute connect http://localhost:20128   # point the CLI at the container
+omniroute setup-codex                      # writes the real ~/.codex on your host
 ```
 
-Ez a megfelelő választás, ha a Codex, a Claude Code, a Cursor vagy hasonló eszközök a
-laptopján futnak — általában ez a szokásos felállás.
+Ez a megfelelő választás, ha Codex, Claude Code, Cursor vagy hasonló fut a — laptopon, ami a szokásos beállítás.
 
-### Alternatíva: a gazdagépi konfigurációs könyvtárak bind csatolása (`host` profil)
+### Alternatíva: bind-mount a gazdagép konfigurációs könyvtárai (`host` profil)
 
-Ha azt szeretné, hogy maga a konténer írja a gazdagépi konfigurációt, csatolja be a
-könyvtárakat, és állítsa a `CLI_CONFIG_HOME` értékét a csatolás gyökérkönyvtárára. A `host` profil
-ezt már eleve megteszi:
+Ha azt szeretné, hogy a tároló maga írja meg a gazdagép konfigurációját, csatolja be a könyvtárakat, és mutasson `CLI_CONFIG_HOME` ra a csatolási gyökérre. A `host` profil már ezt teszi:
 
 ```yaml
 environment:
@@ -158,44 +149,19 @@ volumes:
   - ~/.claude:/host-home/.claude:rw
 ```
 
-A bind csatolás teszi megbízhatóvá az elérési utat: az OmniRoute beolvassa a
-`/proc/self/mountinfo` fájlt, és engedélyezi az írást a csatolt elérési utakra (valamint az olyan könyvtárakba,
-amelyek gyermekei csatolási pontok, ami pontosan megfelel a fenti `/host-home` struktúrának), miközben
-továbbra is megtagadja az írást a nem csatolt helyekre.
+A bind mount az, ami megbízhatóvá teszi az elérési utat: OmniRoute beolvassa `/proc/self/mountinfo`, és lehetővé teszi az írást a felcsatolt útvonalakra (és azokhoz a könyvtárakhoz, amelyek gyermekei csatolások, ami pontosan a fenti `/host-home` alakzat), miközben visszautasítja a fel nem szerelteket.
 
-### Vészmegoldás: a konténer saját CLI-jeinek konfigurálása (csak indokolt esetben)
+### Escape hatch: konfigurálja a tároló saját CLIs (takarékosan használja)
 
-Ha a CLI-k valóban a konténeren belül találhatók (a `cli` profilban), az írás
-szándékos. Adja át az `--allow-container-write` kapcsolót bármely `setup-*` parancsnak, vagy állítsa be az
-`OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` értéket a kiszolgálóhoz. Az írás
-egy arra figyelmeztető üzenet mellett folytatódik, hogy az eredmény nem marad meg a konténer megszűnése után.
+Ha a CLIs valóban a tárolóban található (a `cli` profil), az írás szándékos. Adja át `--allow-container-write` bármelyik `setup-*` parancsnak, vagy állítsa be `OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` a kiszolgálóhoz. Az írás egy figyelmeztetéssel folytatódik, hogy nem fogja túlélni a tárolót.
 
-> **Biztonsági figyelmeztetés — `cli` profil + `docker.sock` csatolás.**
-> A `cli` profil bind csatolással csatolja a `/var/run/docker.sock` fájlt, hogy a konténeren belüli
-> automatikus frissítő újra létrehozhassa a stacket a gazdagép démonjának használatával
-> (az `src/lib/system/autoUpdate.ts` ellenőrzi ezt a socketet, és kihagyja a
-> Docker-útvonalat, ha az nem található). Ez a socket **a gazdagépi root jogosultsághoz vezető bizalmi
-> határ**: bármi, ami eléri, root jogosultsággal vezérelheti a gazdagép Docker-démonját —
-> létrehozhatja, vizsgálhatja, leállíthatja és eltávolíthatja a gazdagép bármely konténerét.
-> Következmények:
+> **Biztonsági figyelmeztetés — `cli` profil + `docker.sock` mount.** A `cli` profil bind-mountolja `/var/run/docker.sock`, így a tárolón belüli automatikus frissítő újra tudja készíteni a veremet a gazdagép démonból (`src/lib/system/autoUpdate.ts` megvizsgálja azt a foglalatot, és kihagyja a Docker útvonalat, ha nincs jelen). Ez az aljzat** gazda-gyökér bizalmi határ** : bármi, ami elérheti, a gazdagép Docker démont gyökér — -ként hajtja meg, amely képes létrehozni, megvizsgálni, leállítani és eltávolítani a gazdagépen található tárolókat. Következmények:
 >
-> 1. **Soha ne tegye elérhetővé a hálózaton a `cli` profil portját.** Tegye közzé
->    a `127.0.0.1` címen (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`)
->    — egy LAN-ról elérhető `cli` profil esetén bármely, irányítópult-szintű RCE
->    a gazdagép teljes kompromittálásához vezet.
-> 2. **Ne csatoljon további gazdagépi könyvtárakat a `cli` profilba.**
->    A Docker-socket és bármely további csatolás együttesen teljes olvasási/írási hozzáférést biztosít a konténernek
->    a fájlrendszerhez és a gazdagép konfigurációjához. Ha egy eszköznek látnia kell egy projektet,
->    futtassa helyileg a CLI binárissal — ne csatolja be a
->    `cli` konténerbe.
+> 1. **Soha ne tegye ki a `cli` profil portját a hálózatnak.** Tegye közzé a `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`) — egy LAN-on elérhető `cli` profil minden irányítópult-szintű RCE teljes gazdagép-kompromisszummá változtat. 2.** Ne kössön extra gazdagép könyvtárakat a `cli` profilhoz.** A Docker socket és minden további csatlakoztatás megadja a tároló teljes read/write a fájlrendszernek és a gazdagép konfigurációjának. Ha szüksége van egy eszközre a projekt megtekintéséhez, futtassa azt helyben a CLI binárissal. — ne illessze be a `cli` tárolóba.
 >
-> Ha nincs szüksége konténeren belüli automatikus frissítésre, ne kapcsolja be a `cli` profilt
-> (`COMPOSE_PROFILES=core,redis` vagy ennél rövidebb érték). A többi profil nem
-> csatolja a Docker-socketet.
+> Ha nincs szüksége a tárolón belüli automatikus frissítésre, hagyja kikapcsolva a `cli` profilt (`COMPOSE_PROFILES=core,redis` vagy rövidebb). A többi profil nem szereli fel a Docker aljzatot.
 >
-> A kapcsolódó MITM-fenyegetési modellért lásd a `docs/security/MITM-TPROXY-DECRYPT.md` fájlt (git; nincs belefordítva a `/docs` könyvtárba),
-> a `codex`/`claude-code`/`droid`/`openclaw` binárisok eredetigazolási láncáért pedig a
-> `docs/security/SUPPLY_CHAIN.md` fájlt.
+> Lásd `docs/security/MITM-TPROXY-DECRYPT.md` (git; nincs `/docs`-be fordítva) a MITM körüli kapcsolódó fenyegetésmodellért, és `docs/security/SUPPLY_CHAIN.md` a `codex`/`claude-code`/`droid`/`openclaw` bináris származási lánchoz.
 
 ## Redis sidecar
 
@@ -230,19 +196,62 @@ A **Redis letiltása** nem ajánlott (a sebességkorlátozó a memórián belül
 docker compose up -d --scale redis=0
 ```
 
+## Qdrant Oldalkocsi
+
+A `memory` profil opcionális vektortárolóként futtatja Qdrant. Lásd: [Memóriarendszer](../frameworks/MEMORY.md), hogy mikor kell használni.
+
+Egy új telepítés nem igényel további lépést: a `docker compose --profile memory up -d` üres kötetet hoz létre.
+
+### Meglévő Qdrant kötet frissítése
+
+Qdrant nem támogatja a kisebb verziók kihagyását egyetlen csomóponton: minden indítás átállítja a tárolót az előző mellékről. Az aktuális kép indítása egy régebbi köteten leállhat az indításkor `Failed to read segment state` segítségével. Lépjen végig a `omniroute-qdrant-data` köteten az egyes minorok legújabb javításán, mielőtt elindítaná az új írófájlt.
+
+1. Állítsa le az oldalkocsit, és mentse a kötet másolatát az aktuális könyvtárba:
+
+   ```bash
+   docker compose --profile memory rm --stop --force qdrant
+   docker run --rm --entrypoint tar \
+     -v omniroute-qdrant-data:/qdrant/storage:ro -v "$PWD:/backup" \
+     docker.io/qdrant/qdrant:v1.17.1 czf /backup/qdrant-storage.tgz -C /qdrant/storage .
+   ```
+
+2. Minden verziót egyszer indítson el, sorrendben. A ciklus megáll az első verziónál, amely nem indul el vagy nem válik készen:
+
+   ```bash
+   for version in v1.17.1 v1.18.3 v1.19.2 v1.20.4; do
+     if ! docker run -d --name qdrant-upgrade -p 127.0.0.1:6333:6333 \
+       -v omniroute-qdrant-data:/qdrant/storage "docker.io/qdrant/qdrant:$version"; then
+       echo "Qdrant $version did not start. Free port 6333 and remove any leftover qdrant-upgrade container."
+       break
+     fi
+     if ! timeout 300 bash -c 'until curl -fs -o /dev/null http://127.0.0.1:6333/readyz; do sleep 2; done'; then
+       docker logs --tail 50 qdrant-upgrade
+       echo "Qdrant $version did not become ready"
+       break
+     fi
+     docker stop qdrant-upgrade && docker rm qdrant-upgrade
+   done
+   ```
+
+3. Indítsa újra az oldalkocsit: `docker compose --profile memory up -d`.
+
+Hagyja ki azokat a verziókat, amelyeken a kötet már futott. OmniRoute v3.8.55 és korábban szállított Qdrant v1.12.4 és v3.8.56 szállított v1.17.1; a ciklus a v1.17.1-nél kezdődik, mert megnyitja a v1.12.4 által írt tárhelyet.
+
+Ha egy lépés sikertelen, távolítsa el a `qdrant-upgrade` tárolót, és állítsa vissza `qdrant-storage.tgz` a kötetbe, mielőtt újra próbálkozna. OmniRoute eközben tovább működik: ha Qdrant nem érhető el, a visszakeresés a helyi áruházba esik.
+
 ## Gyártás Összeállítás
 
 A fejlesztő mellett futó izolált éles pillanatképhez használja `docker-compose.prod.yml`.
 
-| Részlet                        | Érték                                                                              |
-| ------------------------------ | ---------------------------------------------------------------------------------- |
-| Fájl                           | `docker-compose.prod.yml`                                                          |
-| Alapértelmezett műszerfal port | `PROD_DASHBOARD_PORT=20130` (belső `${DASHBOARD_PORT:-20128}` re leképezve)        |
-| Alapértelmezett API port       | `PROD_API_PORT=20131`                                                              |
-| Kép                            | `omniroute:prod` ( `runner-cli` célból épült)                                      |
-| Redis konténer                 | `omniroute-redis-prod` (`redis:8.8.5`, dedikált `redis-prod-data` hangerő)         |
-| Adatmennyiség                  | `omniroute-prod-data` (elnevezett, az átépítéseken át megmaradt)                   |
-| Egészségügyi ellenőrzések      | `node healthcheck.mjs` + `redis-cli ping`, `depends_on` kapuval a Redis egészségre |
+| Részlet                        | Érték                                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Fájl                           | `docker-compose.prod.yml`                                                                      |
+| Alapértelmezett műszerfal port | `PROD_DASHBOARD_PORT=20130` (belső `${DASHBOARD_PORT:-20128}` re leképezve)                    |
+| Alapértelmezett API port       | `PROD_API_PORT=20131`                                                                          |
+| Kép                            | `omniroute:prod` ( `runner-cli` célból épült)                                                  |
+| Redis konténer                 | `omniroute-redis-prod` (`redis:8.8.6`, dedikált `redis-prod-data` hangerő)                     |
+| Adatmennyiség                  | `omniroute-prod-data` (elnevezett, az átépítések során megmaradt)                              |
+| Egészségügyi ellenőrzések      | `node healthcheck.mjs` + `redis-cli ping`, `depends_on` vel, amely Redis egészségre vonatkozik |
 
 Hogyan kell használni:
 
@@ -278,6 +287,19 @@ docker build --target runner-cli  -t omniroute:cli  .
 docker build --target runner-web  -t omniroute:web  .
 ```
 
+### Edzett (DHI) változat
+
+`Dockerfile.hardened` egy opcionális lemezkép a csak proxy-alapú telepítésekhez. Másolja a OmniRoute alkalmazást egy `runner-base` képről egy kivonatosan rögzített Docker keményített képek (DHI) csomóponti futási környezetbe, és UID/GID `1000:1000` néven fut. A változatnak még nincs közzétett címkéje. Építsd meg helyben, miután bejelentkeztél a `dhi.io`.
+
+```bash
+docker login dhi.io
+docker build -f Dockerfile.hardened \
+  --build-arg OMNIROUTE_IMAGE=ghcr.io/cheaper-inference/omniroute:next \
+  -t omniroute:hardened .
+```
+
+A futási környezet shell, npm, libsecret vagy CLIs csomagolt szolgáltató nélkül érkezik. Nem érhetők el olyan szolgáltatások, amelyek elindítják ezeket CLIs, telepítik a beágyazott szolgáltatásokat npm-en keresztül, beolvasják a Linux kulcstartót a libsecreten keresztül, vagy parancsokat futtatnak `sh` keresztül. A kép frissítéséhez építse újra és telepítse újra a gazdagépről. Az irányítópult nem tudja a helyén frissíteni. A kép kihagyja `check-permissions.sh`, így nem figyelmeztet egy írhatatlan adatkötetre, és nem alkalmaz futásidejű alapútvonal-módosításokat.
+
 ### Építési idő erőforrások
 
 Három build arg szabályozza, hogy mennyibe kerül a `builder` színpad. Csak felépítési idejűek. — `OMNIROUTE_MEMORY_MB` (lent) egy különálló, futásidejű gomb.
@@ -290,7 +312,7 @@ Három build arg szabályozza, hogy mennyibe kerül a `builder` színpad. Csak f
 
 `OMNIROUTE_BUILD_WORKERS` az, akit fel kell emelni egy nagy építőre, és az, aki gyanakszik, ha egy korlátozott építmény meghal** után** `✓ Compiled successfully`. Minden oldaladat-feldolgozó a saját folyamata, és maga a szülő `next build` is az; egy élő VPS reprodukció ( #7518 probléma) az egyes folyamatok RSS csúcsát ~ 4,5 GB -ban mérte, függetlenül a `NODE_OPTIONS` kupac jelzőtől (a Turbopack a V8 kupon kívüli native/Rust memóriában fordítja le). Az alapértelmezett `2` (→ 1 dolgozó, összesen 2 folyamat) a közzétételi folyamat által használt 16 GB / 4 vCPU GitHub által hosztolt futóhoz van méretezve. A `8` nél (→ 7 dolgozó) ennek a futónak elfogyott a memóriája, és a buildkit megbukta a lépést `ResourceExhausted: ... cannot allocate memory` rel; `3` (→ 2 dolgozó) még mindig nem illeszkedett, miután a folyamatonkénti RSS közvetlenül mérték ahelyett, hogy kikövetkeztetett volna. `tests/unit/docker-build-memory-budget.test.ts` a mért számhoz képest számol, és nem sikerül, ha valamelyik gomb túlnő a futón.
 
-Turbopack a natív Rust memóriában állítja össze, amely él** kívül** a V8 kupac, tehát `OMNIROUTE_BUILD_MEMORY_MB` nem köti le. Memóriaplafonnal rendelkező gazdagépen a buildet ezután a OOM gyilkos hibaszöveg nélkül SIGKILLed — egyszerűen leáll a `Creating an optimized production build` közepén, ami inkább lefagy, mint kifogyott memória. Ez az oka annak, hogy a `Dockerfile` alapértelmezés szerint webpack (`OMNIROUTE_USE_TURBOPACK=0`), ellentétben `npm run dev` / `npm run build`, ahol Turbopack az alapértelmezett kód: egy csupasz `docker build .`, amely nem tartalmaz build arg-okat (amit a Railway és más egykattintásos gazdagépek futtatnak), nem halhat meg csendben egy memóriakorlátos builderen. A közzétett képek már kifejezetten átmennek `OMNIROUTE_USE_TURBOPACK=0` `docker-publish.yml` ben. Egy rengeteg RAM rendelkező builder esetén válassza Turbopack a gyorsabb felépítés érdekében:
+Turbopack a natív Rust memóriában állítja össze, amely él** kívül** a V8 kupac, tehát `OMNIROUTE_BUILD_MEMORY_MB` nem köti le. Memóriaplafonnal rendelkező gazdagépen a buildet ezután a OOM gyilkos hibaszöveg nélkül SIGKILLed — egyszerűen leáll a `Creating an optimized production build` közepén, ami inkább lefagy, mint kifogyott memória. Ez az oka annak, hogy a `Dockerfile` alapértelmezés szerint webpack (`OMNIROUTE_USE_TURBOPACK=0`), ellentétben `npm run dev` / `npm run build`, ahol Turbopack az alapértelmezett kód: egy csupasz `docker build .`, amely nem tartalmaz build arg-okat (amit a Railway és más egykattintásos gazdagépek futtatnak), nem halhat meg csendben egy memóriakorlátos builderen. A közzétett képek már kifejezetten átmennek `OMNIROUTE_USE_TURBOPACK=0` `docker-publish.yml` ben. Egy sok RAM rendelkező builder esetén válassza Turbopack a gyorsabb felépítés érdekében:
 
 ```bash
 docker build --target runner-base \
@@ -308,7 +330,7 @@ Ezen a fán mérve (`--target runner-base`, `OMNIROUTE_BUILD_MEMORY_MB=6144`):
 | webpack   | 8 GiB              | építeni munkás SIGKILLed        |
 | webpack   | 12 GiB             | sikerült, 11,1 GiB-nál tetőzött |
 
-### Futásidejű alapértelmezett beállítások
+### Futásidejű alapértékek
 
 `runner-base` által exportált alapértelmezések: `PORT=20128`, `HOSTNAME=0.0.0.0`, `OMNIROUTE_MEMORY_MB=1024`, `NODE_OPTIONS=--max-old-space-size=1024`, `DATA_DIR=/app/data`, `OMNIROUTE_MIGRATIONS_DIR=/app/migrations`.
 
@@ -316,14 +338,14 @@ Memória viselkedése Docker ban:
 
 - A kép beállítja `OMNIROUTE_MEMORY_MB=1024`, és ebből származtatja `NODE_OPTIONS=--max-old-space-size=1024`.
 - A tényleges szerverfolyamatot az önálló indító indítja el, amely beolvassa `OMNIROUTE_MEMORY_MB` és hozzáfűzi `--max-old-space-size=<OMNIROUTE_MEMORY_MB>`.
-- A csomópont az utoljára ismételt `--max-old-space-size` értéket használja, így `OMNIROUTE_MEMORY_MB` beállítása szabályozza a tényleges Docker kupackorlátot.
+- A csomópont az utoljára ismételt `--max-old-space-size` értéket használja, így `OMNIROUTE_MEMORY_MB` beállítása szabályozza az effektív Docker kupackorlátot.
 - Mivel a kép mindig beállítja, az indító saját RAM-kalibrált tartaléka soha nem érvényes Docker alatt. Emelje fel kifejezetten a munkaterheléshez (az alábbi táblázat). `2048` még mindig túl kicsi `/v1/responses` kódolóügynökhöz.
 
 <a id="runtime-ram-for-coding-agents"></a>
 
 ### Futásidejű RAM kódoló ágensekhez
 
-Az 1 GiB Docker alapértelmezett dashboard/light-chat padló, nem pedig gyártási méret. A hosszú `POST /v1/responses` testek (üzenetek százai, eszközök tízei) több memóriában lévő gráfot is megőriznek a tömörítés során. Két egymást átfedő ~ 3 MiB / ~ 750k-token kérés megszakította a V8-at** 12 GiB** old-space (`FATAL ERROR: Reached heap limit`) és egy 16 GiB cgroup OOM is eltalált. Lásd: [#7849](https://github.com/cheaper-inference/OmniRoute/issues/7849).
+Az 1 GiB Docker alapértelmezett dashboard/light-chat padló, nem pedig gyártási méret. A hosszú `POST /v1/responses` testek (üzenetek százai, több tíz eszköz) több memóriában lévő gráfot is megőrznek a tömörítés során. Két egymást átfedő ~ 3 MiB / ~ 750k-token kérés megszakította a V8-at** 12 GiB** old-space (`FATAL ERROR: Reached heap limit`) és egy 16 GiB cgroup OOM. Lásd: [#7849](https://github.com/cheaper-inference/OmniRoute/issues/7849).
 
 Méret** cgroup `--memory` a kupac felett** — natív pufferek, SQLite és a tömörítés közbenső termékek a V8-on kívül helyezkednek el.
 

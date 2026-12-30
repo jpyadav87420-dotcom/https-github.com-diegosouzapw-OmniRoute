@@ -24,7 +24,7 @@ Dostupnost Open VSX sama po sebi ne uspostavlja kompatibilnost sa svakim uređiv
 
 ## Setup
 
-1. **Run OmniRoute** — `npm install -g omniroute && omniroute` (kontrolna tabla na `http://localhost:20128`).
+1. **Trči OmniRoute** : instalirajte ga sa `npm install -g --ignore-scripts --include=optional omniroute`, zatim pokrenite `omniroute` (kontrolna tabla na `http://localhost:20128`).
 2. **Instalirajte ekstenziju** — traži "OmniRoute" u prikazu proširenja.
 3. **Povežite se** — zadržite zadani `http://localhost:20128` ili postavite URL i API ključ za vaš server**OmniRoute: Upravljanje vezom** .
 4. **Izaberite model** — Copilot Chat → birač modela →** Upravljajte modelima…** →**OmniRoute** , a zatim označite šta želite.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Kako ste instalirali       | Možete li omogućiti ugrađivanje?                                                                                                                  |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Iz izvora                  | Postavite varijablu na naredbi build, kao što je gore navedeno                                                                                    |
-| `npm install -g omniroute` | Objavljeni paket umjesto toga šalje unaprijed izgrađeni bundle — build iz izvora                                                                  |
-| Docker image               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — unapred izgrađena slika na Docker Hub-u nije omogućena za ugradnju |
+| Kako ste instalirali     | Možete li omogućiti ugrađivanje?                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Iz izvora                | Postavite varijablu na naredbi build, kao što je gore navedeno                                                                                    |
+| npm globalna instalacija | Objavljeni paket umjesto toga šalje unaprijed izgrađeni bundle — build iz izvora                                                                  |
+| Docker image             | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — unapred izgrađena slika na Docker Hub-u nije omogućena za ugradnju |
 
 Bez embed-enabled build-a stranica odbija okvir, ekstenzija detektuje to iz zaglavlja odgovora i vraća se nazad na eksterni pretraživač — ništa se ne prekida, i to kaže jednom. Pogledajte [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) i izdajte [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

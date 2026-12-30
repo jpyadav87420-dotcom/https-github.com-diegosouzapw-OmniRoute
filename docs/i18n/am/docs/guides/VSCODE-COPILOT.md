@@ -24,7 +24,7 @@
 
 ## ማዋቀር
 
-1. **OmniRoute** — `npm install -g omniroute && omniroute` (ዳሽቦርድ በ `http://localhost:20128` ላይ)።
+1. **OmniRoute** : በ `npm install -g --ignore-scripts --include=optional omniroute` ይጫኑት እና ከዚያ `omniroute` ያሂዱ (ዳሽቦርድ በ `http://localhost:20128` ላይ)።
 2. **ቅጥያውን ይጫኑ** — ፍለጋ "OmniRoute" በቅጥያዎች እይታ።
 3. **ተገናኝ** — ነባሪውን `http://localhost:20128` አቆይ ወይም የአንተን አገልጋይ URL እና API ቁልፍን አስቀምጥ**OmniRoute: ግንኙነትን አስተዳድር** .
 4. **ሞዴል ይምረጡ** — Copilot ውይይት → ሞዴል መራጭ →** ሞዴሎችን አስተዳድር…** →**OmniRoute** , ከዚያ የሚፈልጉትን ምልክት ያድርጉ.
@@ -84,13 +84,13 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| እንዴት እንደጫኑ                 | መክተትን ማንቃት ይችላሉ?                                                                                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| ከምንጩ                       | ከላይ እንደተገለፀው ተለዋዋጭውን በግንባታ ትእዛዝ ላይ ያዘጋጁ                                                                                         |
-| `npm install -g omniroute` | የታተመው ጥቅል በምትኩ ቀድሞ የተሰራ የጥቅል — ግንባታን ከምንጩ ይልካል።                                                                                 |
-| Docker ምስል                 | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — በ Docker Hub ላይ አስቀድሞ የተሰራው ምስል ለመክተት የነቃ አይደለም። |
+| እንዴት እንደጫኑ      | መክተትን ማንቃት ይችላሉ?                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| ከምንጩ            | ከላይ እንደተገለፀው ተለዋዋጭውን በግንባታ ትእዛዝ ላይ ያዘጋጁ                                                                                         |
+| npm ዓለም አቀፍ ጭነት | የታተመው ጥቅል በምትኩ ቀድሞ የተሰራ የጥቅል — ግንባታን ከምንጩ ይልካል።                                                                                 |
+| Docker ምስል      | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — በ Docker Hub ላይ አስቀድሞ የተሰራው ምስል ለመክተት የነቃ አይደለም። |
 
-ያለ መክተት የነቃ ግንባታ ገጹን ለመቅረጽ ፈቃደኛ አይሆንም፣ ቅጥያው ከምላሽ ራስጌዎች ያገኘው እና ወደ ውጫዊው አሳሽ — ምንም ነገር እንደማይሰበር ይገነዘባል እና አንዴ እንዲህ ይላል። [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) ይመልከቱ እና [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273) እትም.
+ያለ መክተት የነቃ ገፁን ለመቅረጽ ፈቃደኛ አይሆንም፣ ቅጥያው ከምላሽ ራስጌዎች ያገኘው እና ወደ ውጫዊው አሳሽ — ምንም ነገር እንደማይሰበር ይገነዘባል እና አንዴ እንዲህ ይላል። [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) ይመልከቱ እና [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273) እትም.
 
 ---
 

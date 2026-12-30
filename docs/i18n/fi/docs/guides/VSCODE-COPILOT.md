@@ -24,7 +24,7 @@ Avoin VSX saatavuus ei itsessään varmista yhteensopivuutta kaikkien kyseistä 
 
 ## Asennus
 
-1. **Juokse OmniRoute** — `npm install -g omniroute && omniroute` (kojelauta `http://localhost:20128`:ssä).
+1. **Juokse OmniRoute** : asenna se `npm install -g --ignore-scripts --include=optional omniroute` llä ja suorita sitten `omniroute` (kojelauta `http://localhost:20128`:ssä).
 2. **Asenna laajennus** — etsi "OmniRoute" Laajennukset-näkymässä.
 3. **Yhdistä** — säilytä oletusarvoinen `http://localhost:20128` tai aseta palvelimesi URL ja API -avain läpi**OmniRoute: Hallitse yhteyttä** .
 4. **Valitse malli** — Copilot Chat → mallivalitsin →** Hallinnoi malleja…** →**OmniRoute** , valitse sitten mitä haluat.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Kuinka asensit             | Voitko ottaa upotuksen käyttöön?                                                                                               |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Lähteestä                  | Aseta muuttuja build-komennossa, kuten yllä                                                                                    |
-| `npm install -g omniroute` | Julkaistu paketti toimittaa sen sijaan valmiiksi rakennetun — paketin lähteestä                                                |
-| Docker kuva                | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — Docker Hubin esirakennettu kuva ei ole upotettu |
+| Kuinka asensit       | Voitko ottaa upotuksen käyttöön?                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Lähteestä            | Aseta muuttuja build-komennossa, kuten yllä                                                                                    |
+| npm globaali asennus | Julkaistu paketti toimittaa sen sijaan valmiiksi rakennetun — paketin lähteestä                                                |
+| Docker kuva          | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — Docker Hubin esirakennettu kuva ei ole upotettu |
 
 Ilman upotettua koontiversiota sivu kieltäytyy kehystämästä, laajennus havaitsee sen vastausotsikoista ja palaa ulkoiseen selaimeen — mikään ei katkea, ja se sanoo sen kerran. Katso [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) ja numero [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

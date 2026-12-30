@@ -20,20 +20,22 @@ pkg install nodejs python build-essential git
 
 Jekk il-kompilazzjoni ta’ pakkett nattiv tfalli, erġa’ ħaddem il-kmand `pkg install` t’hawn fuq u mbagħad erġa’ pprova l-installazzjoni ta’ OmniRoute.
 
-## Installazzjoni
+## Installa
 
-Ħaddem direttament l-aħħar pakkett ippubblikat:
+Mexxi l-aħħar pakkett ippubblikat direttament:
 
 ```bash
 npx -y omniroute@latest
 ```
 
-Tista’ wkoll tinstallah globalment:
+Tista' wkoll tinstallah globalment:
 
 ```bash
 npm install -g omniroute
 omniroute
 ```
+
+Dan il-kmand iħalli barra l-bandiera `--ignore-scripts` li jużaw il-gwidi l-oħra. Xi pakketti m'għandhom l-ebda fajl mibni minn qabel għal Android, u l-iskripts tal-installazzjoni tagħhom jistabbilixxu sostituzzjoni. `@swc/core`, pereżempju, jaqa' lura għall-bini WebAssembly tiegħu.
 
 ## Tħaddim
 
