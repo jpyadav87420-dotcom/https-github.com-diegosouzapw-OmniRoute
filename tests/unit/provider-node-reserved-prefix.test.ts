@@ -324,7 +324,8 @@ test("shared set size includes live REGISTRY and retired Designer + Felo + Qwen 
   // Coze China registers id == alias (616 → 617).
   // Fluence registers id "fluence" and alias "fluence" (one prefix, +1: 617 → 618).
   // Atlara reserves its id "atlara" and alias "atl" (618 → 620).
-  assert.equal(RESERVED_PREFIX_COUNT, 620);
+  // NexRoute registers id == alias "nexroute" (620 → 621).
+  assert.equal(RESERVED_PREFIX_COUNT, 621);
   assert.equal(RESERVED_PROVIDER_PREFIXES.has("renderhour"), true);
   for (const id of [
     "clarifai",
@@ -353,6 +354,7 @@ test("shared set size includes live REGISTRY and retired Designer + Felo + Qwen 
   assert.equal(RESERVED_PROVIDER_PREFIXES.has("fal-openrouter"), true);
   assert.equal(RESERVED_PROVIDER_PREFIXES.has("bf16"), true);
   assert.equal(RESERVED_PROVIDER_PREFIXES.has("fastrun"), true);
+  assert.equal(RESERVED_PROVIDER_PREFIXES.has("nexroute"), true);
   assert.equal(RESERVED_PROVIDER_PREFIXES.has("obscurify"), true);
   assert.equal(RESERVED_PROVIDER_PREFIXES.has("pareto"), true);
   assert.equal(RESERVED_PROVIDER_PREFIXES.has("infomaniak"), true);
