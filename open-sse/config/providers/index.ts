@@ -443,6 +443,7 @@ import { cozeCnProvider } from "./registry/coze-cn/index.ts";
 import { fastgptCloudProvider } from "./registry/fastgpt-cloud/index.ts";
 import { akashmlProvider } from "./registry/akashml/index.ts";
 import { iaskProvider } from "./registry/iask/index.ts";
+import { ainestraProvider } from "./registry/ainestra/index.ts";
 
 export const REGISTRY: Record<string, RegistryEntry> = {
   aimlapi: aimlapiProvider,
@@ -890,4 +891,5 @@ export const REGISTRY: Record<string, RegistryEntry> = {
   "fastgpt-cloud": fastgptCloudProvider,
   akashml: akashmlProvider,
   iask: iaskProvider,
+  ainestra: ainestraProvider,
 };
