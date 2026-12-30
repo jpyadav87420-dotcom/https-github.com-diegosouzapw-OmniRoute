@@ -10,23 +10,49 @@
 
 ## Pasul 1: Instalați OmniRoute
 
-Alegeți metoda preferată:
+Alegeți opțiunea care se potrivește dispozitivului dvs. Pentru un telefon, consultați [Pe un telefon](#on-a-phone).
 
 ### Opțiunea A: npm (recomandat)
 
+Verificați mai întâi versiunea dvs. Node.js :
+
 ```bash
-npm install -g omniroute
+node --version
 ```
+
+OmniRoute are nevoie Node.js 22.22.2 sau o versiune ulterioară în linia 22.x sau 24.x, 25.x sau 26.x. Dacă comanda lipsește sau arată o altă versiune, [instalați Node.js](https://nodejs.org/en/download) și deschideți un nou terminal. Apoi rulați:
+
+```bash
+npm install -g --ignore-scripts --include=optional omniroute
+```
+
+Prima instalare descarcă multe pachete și poate dura câteva minute. Se face atunci când npm imprimă `added <N> packages`.
+
+Indicatorii omit scripturile de instalare a pachetului și păstrează fișierele native prefabricate. npm poate imprima avertismente `ERESOLVE` și `deprecated`, care [sunt inofensive](../guides/TROUBLESHOOTING.md#npm-install-warnings-eresolve--peer--deprecated).
+
+Dacă instalarea se oprește sau comanda nu rulează:
+
+- **Windows, „Rularea scripturilor este dezactivată pe acest sistem”:** PowerShell blochează npm. [Utilizați în schimb linia de comandă](../guides/TROUBLESHOOTING.md#powershell-says-running-scripts-is-disabled-on-this-system) (`cmd`).
+- **Windows, „omniroute nu este recunoscut”:** urmați [acești pași](../guides/TROUBLESHOOTING.md#windows-omniroute-is-not-recognized).
+- **macOS sau Linux, `EACCES`:** utilizatorul dvs. nu poate scrie în folderul global al npm. npm explică [cum să o rezolvi](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally).
 
 ### Opțiunea B: Docker
 
 ```bash
-docker run -d --name omniroute -p 20128:20128 cheaperinference/omniroute:latest
+docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
 ```
+
+Opțiunea `-v` vă păstrează datele într-un volum Docker. Fără el, pierzi datele atunci când recreați containerul. Cu `127.0.0.1`, numai acest computer îl poate deschide direct. Pentru a utiliza un alt dispozitiv, consultați [Pe un telefon](#on-a-phone).
 
 `:latest` este cel mai înalt** publicat** SemVer stabil . Da** nu** urmăriți git `main`. Pin `cheaperinference/omniroute:X.Y.Z` pentru GitOps. Vedeți [Etichete de imagine/Canale de lansare](../guides/DOCKER_GUIDE.md#release-channels).
 
-### Opțiunea C: Din sursă
+### Opțiunea C: Aplicație desktop
+
+Descărcați programul de instalare din cea [mai recentă versiune](https://github.com/cheaper-inference/OmniRoute/releases/latest) : `.exe` pentru Windows, `.dmg` pentru macOS sau `.AppImage` sau `.deb` pentru Linux. Aplicația rulează propriul server, deci nu are nevoie Node.js.
+
+Programul de instalare Windows nu este semnat de cod, așa că Windows sau antivirusul dvs. pot avertiza cu privire la aceasta. Vezi [Antivirus Fals Pozitive](../guides/TROUBLESHOOTING.md#antivirus-false-positives).
+
+### Opțiunea D: Din sursă
 
 ```bash
 git clone https://github.com/cheaper-inference/OmniRoute.git
@@ -35,15 +61,36 @@ npm install
 npm run dev
 ```
 
+### Pe un telefon
+
+OmniRoute nu are o aplicație separată pentru telefon. Ce poți face depinde de telefon:
+
+- **Android:** rulați serverul pe telefonul însuși cu Termux. Urmați [ghidul Termux](../guides/TERMUX_GUIDE.md).
+- **iPhone sau iPad:** rulați serverul pe o altă mașină, cum ar fi un computer sau un VPS. Deschideți adresa sa HTTPS în Safari și alegeți** Distribuie** →** Adăugați la ecranul de pornire** . [Ghidul PWA](../guides/PWA_GUIDE.md) are pașii pentru iOS și pentru Android.
+
+Dacă serverul este pe computer, un [tunel](../ops/TUNNELS_GUIDE.md) îi oferă o adresă HTTPS pe care telefonul o poate deschide. Înainte de a deschide una, setați o parolă pentru tabloul de bord și [solicitați chei API](./SELF_HOST_GUIDE.md#exposing-beyond-localhost). Adresa unui tunel rapid Cloudflare se modifică la fiecare repornire, astfel încât o comandă rapidă pe ecranul de pornire la acesta nu mai funcționează.
+
 ---
 
 ## Pasul 2: Porniți OmniRoute
+
+Dacă ați instalat cu npm, rulați:
 
 ```bash
 omniroute
 ```
 
-OmniRoute pornește la `http://localhost:20128`. Panoul de control se deschide automat.
+OmniRoute începe la `http://localhost:20128`. Tabloul de bord se deschide automat.
+
+Aplicația desktop pornește serverul când îl deschideți. Cu Docker sau din sursă, serverul rulează deja, așa că deschideți `http://localhost:20128` în browser.
+
+Cu Docker, asistentul de configurare solicită o singură dată** Jeton de bootstrap** după ce ai ales o parolă. Afișați jurnalul containerului și copiați jetonul de la sfârșitul ultimei linii `[BOOTSTRAP]`. Jetonul se schimbă când containerul repornește, astfel încât liniile mai vechi nu mai funcționează:
+
+```bash
+docker logs omniroute
+```
+
+Pe macOS și Linux, `docker logs omniroute | grep BOOTSTRAP` arată numai acele linii.
 
 ---
 
@@ -136,27 +183,31 @@ Puteți vedea detaliile cererii făcând clic pe [Monitoring/Logs](http://localh
 
 ---
 
-## Întrebări frecvente
+## Întrebări comune
 
-### „Am nevoie de o cheie API?”
+### "Am nevoie de o cheie API ?"
 
-Cheia API OmniRoute autentifică instrumentele tale. Datele de autentificare pentru serviciile din amonte depind de furnizor: unele necesită o cheie API sau autentificarea într-un cont. Accesul gratuit nu este garantat.
+Cheia OmniRoute API vă autentifică instrumentele. Acreditările din amonte depind de furnizor: unele necesită o cheie API sau autentificare la cont. Accesul gratuit nu este garantat.
 
-### „Ce este `auto`?”
+### "Ce este `auto`?"
 
-`auto` îi indică lui OmniRoute să aleagă automat cel mai bun furnizor pentru fiecare solicitare. Acesta ia în considerare viteza, costul, calitatea și disponibilitatea. Consultă [Ghidul Auto-Combo](./AUTO-COMBO-GUIDE.md) pentru detalii.
+`auto` îi spune OmniRoute să aleagă automat cel mai bun furnizor pentru fiecare cerere. Se ia în considerare viteza, costul, calitatea și disponibilitatea. Consultați [Ghidul Auto-Combo](./AUTO-COMBO-GUIDE.md) pentru detalii.
 
-### „Cât costă?”
+### "Cât costã?"
 
-OmniRoute este **gratuit și open-source**. Plătești doar pentru furnizorii pe care îi utilizezi. Mulți furnizori oferă niveluri gratuite — consultă [Ghidul nivelurilor gratuite](./FREE-TIERS-GUIDE.md).
+OmniRoute în sine este** gratuit și open-source** . Plătiți doar pentru furnizorii pe care îi folosiți. Mulți furnizori au niveluri gratuite — consultați [Ghidul nivelurilor gratuite](./FREE-TIERS-GUIDE.md).
 
-### „Îl pot folosi cu Claude Code / Cursor / Copilot?”
+### „Pot să-l folosesc cu Claude Code/ Cursor / Copilot?”
 
-**Da!** OmniRoute funcționează cu orice instrument care acceptă formatul OpenAI. Trebuie doar să setezi URL-ul de bază la `http://localhost:20128/v1`. Consultă [Ghidul instrumentelor CLI](../reference/CLI-TOOLS.md) pentru instrucțiuni specifice de configurare.
+**Da!** OmniRoute funcționează cu orice instrument care acceptă formatul OpenAI. Doar setați baza URL la `http://localhost:20128/v1`. Consultați [Ghidul de instrumente CLI](../reference/CLI-TOOLS.md) pentru instrucțiuni specifice de configurare.
 
-### „Ce se întâmplă dacă un furnizor nu mai funcționează?”
+### "Am uitat parola tabloului de bord. Ce acum?"
 
-OmniRoute omite automat furnizorii care nu funcționează și îl încearcă pe următorul. Nu trebuie să faci nimic. Consultă [Ghidul Auto-Combo](./AUTO-COMBO-GUIDE.md) pentru detalii.
+Setați unul nou de la terminal. Pașii pentru npm, Docker și aplicația desktop sunt în [Forgot the Dashboard Password](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
+### „Ce se întâmplă dacă un furnizor cade?”
+
+OmniRoute omite automat furnizorii eșuați și îl încearcă pe următorul. Nu trebuie să faci nimic. Consultați [Ghidul Auto-Combo](./AUTO-COMBO-GUIDE.md) pentru detalii.
 
 ---
 

@@ -24,14 +24,14 @@ Id-disponibbiltà VSX miftuħa waħedha ma tistabbilixxix kompatibilità ma' kul
 
 ## Setup
 
-1. **Run OmniRoute** — `npm install -g omniroute && omniroute` (dashboard fuq `http://localhost:20128`).
+1. **Run OmniRoute** : installah `npm install -g --ignore-scripts --include=optional omniroute`, imbagħad ħaddem `omniroute` (dashboard fuq `http://localhost:20128`).
 2. **Installa l-estensjoni** — fittex "OmniRoute" fil-vista Estensjonijiet.
 3. **Qabbad** — żomm il- `http://localhost:20128` default jew issettja URL tas-server tiegħek u ċ-ċavetta API**OmniRoute: Immaniġġja l-Konnessjoni** .
 4. **Agħżel mudell** — Copilot Chat → model picker →** Immaniġġja Mudelli...** →**OmniRoute** , imbagħad immarka dak li trid.
 
 Għall-issettjar tal-konnessjoni, iftaħ il-**OmniRoute icon fl-Activity Bar** (jew mexxi `OmniRoute: Manage Connection`) u issettja:
 
-- **Server URL** — l-għerq tas-server, eż. `http://omniroute.example.com:20128`. Is-suffiss `/v1` huwa mehmuż bl-estensjoni; ma jinkluduhiex.
+- **Server URL** — l-għerq tas-server, eż. `http://omniroute.example.com:20128`. Is-suffiss `/v1` huwa mehmuż bl-estensjoni; tinkludihiex.
 - **API key** — meħtieġ meta l-politika tal-awtentikazzjoni tal-inferenza tas-server teħtieġ waħda. Maħżuna permezz VS Kodiċi SecretStorage, qatt fi `settings.json`; ċwievet speċifiċi għall-ispazju tax-xogħol huma disponibbli. Uża ċavetta awtorizzata għall-mudelli li trid tesponi.
 
 L-estensjoni tipprovdi wkoll indikatur tal-konnessjoni, aġġornament tal-mudell, kuntest tal-mudell u metadejta tal-prezzijiet (combos inklużi), raġunament imqassam b'** Sforz ta' ħsieb** menu fuq VS Code 1.120 +, indikatur tal-limitu ta’ kuljum ta’ status-bar u panel tal-użu (OmniRoute 3.8.50 +), konfigurazzjoni CLI u tab tad-dashboard fakultattiva. Il-mudell magħżul u l-politika tas-server jiddeterminaw il-kapaċitajiet li tista 'tuża.
@@ -86,11 +86,11 @@ npm start
 
 | Kif installajt             | Tista 'tippermetti l-inkorporazzjoni?                                                                                                                          |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mis-sors                   | Issettja l-varjabbli fuq il-kmand tal-bini, kif hawn fuq                                                                                                       |
-| `npm install -g omniroute` | Il-pakkett ippubblikat iwassal pakkett mibni minn qabel — build mis-sors minflok                                                                               |
+| Mis-sors                   | Issettja l-varjabbli fuq il-kmand tal-bini, bħal hawn fuq                                                                                                      |
+| npm installazzjoni globali | Il-pakkett ippubblikat iwassal pakkett mibni minn qabel — build mis-sors minflok                                                                               |
 | Docker image               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — l-immaġni mibnija minn qabel fuq Docker Hub mhix attivata għall-inkorporazzjoni |
 
-Mingħajr bini embed-enabled il-paġna tirrifjuta li qafas, l-estensjoni tiskopri li mill-headers tar-rispons u taqa 'lura għall-browser estern — xejn jinkiser, u jgħid hekk darba. Ara [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) u ħarġet [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
+Mingħajr bini embed-enabled il-paġna tirrifjuta li qafas, l-estensjoni tiskopri li mill-headers ta 'rispons u taqa' lura għall-browser estern — xejn jinkiser, u jgħid hekk darba. Ara [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) u ħarġet [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 
 ---
 

@@ -10,23 +10,49 @@
 
 ## Pass 1: Installa OmniRoute
 
-Agħżel il-metodu preferut tiegħek:
+Agħżel l-għażla li taqbel mat-tagħmir tiegħek. Għal telefon, ara [Fuq telefon](#on-a-phone).
 
 ### Għażla A: npm (Rakkomandat)
 
+Iċċekkja l-verżjoni Node.js tiegħek l-ewwel:
+
 ```bash
-npm install -g omniroute
+node --version
 ```
+
+OmniRoute jeħtieġ Node.js 22.22.2 jew aktar tard fil-linja 22.x, jew 24.x, 25.x jew 26.x. Jekk il-kmand ikun nieqes jew juri verżjoni oħra, [installa Node.js](https://nodejs.org/en/download) u tiftaħ terminal ġdid. Imbagħad mexxi:
+
+```bash
+npm install -g --ignore-scripts --include=optional omniroute
+```
+
+L-ewwel installazzjoni tniżżel ħafna pakketti u tista 'tieħu diversi minuti. Isir meta npm jistampa `added <N> packages`.
+
+Il-bnadar jaqbżu l-pakkett jinstallaw skripts u jżommu l-fajls indiġeni mibnija minn qabel. npm jista' jistampa twissijiet `ERESOLVE` u `deprecated`, li [ma jagħmlux ħsara](../guides/TROUBLESHOOTING.md#npm-install-warnings-eresolve--peer--deprecated).
+
+Jekk l-installazzjoni tieqaf jew il-kmand ma jaħdimx:
+
+- **Windows, "it-tmexxija ta' skripts hija diżattivata fuq din is-sistema":** PowerShell qed jimblokka npm. [Uża Kmand Prompt](../guides/TROUBLESHOOTING.md#powershell-says-running-scripts-is-disabled-on-this-system) (`cmd`) minflok.
+- **Windows, "omniroute mhux rikonoxxut":** segwi dawn [il-passi](../guides/TROUBLESHOOTING.md#windows-omniroute-is-not-recognized).
+- **macOS jew Linux, `EACCES`:** l-utent tiegħek ma jistax jikteb fil-folder globali ta 'npm. npm jispjega [kif tirranġaha](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally).
 
 ### Għażla B: Docker
 
 ```bash
-docker run -d --name omniroute -p 20128:20128 cheaperinference/omniroute:latest
+docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
 ```
 
-`:latest` hija l-oghla** ippubblikat** SemVer stabbli . Jagħmel** le** track git `main`. Pin `cheaperinference/omniroute:X.Y.Z` għal GitOps. Ara [Tikketti tal-Immaġni/Kanali tar-Rilaxx](../guides/DOCKER_GUIDE.md#release-channels).
+L-għażla `-v` żżomm id-dejta tiegħek f'volum Docker. Mingħajrha, titlef id-data meta terġa' toħloq il-kontenitur. `127.0.0.1`, dan il-kompjuter biss jista' jiftaħ direttament. Biex tuża apparat ieħor, ara [Fuq telefon](#on-a-phone).
 
-### Għażla Ċ: Mis-Sors
+`:latest` hija l-oghla** ippubblikata** stabbli SemVer. Jagħmel** le** track git `main`. Pin `cheaperinference/omniroute:X.Y.Z` għal GitOps. Ara [Tikketti tal-Immaġni/Kanali tar-Rilaxx](../guides/DOCKER_GUIDE.md#release-channels).
+
+### Għażla Ċ: Desktop App
+
+Niżżel l-installatur mill- [aħħar ħarġa](https://github.com/cheaper-inference/OmniRoute/releases/latest) : `.exe` għal Windows, `.dmg` għal macOS, jew `.AppImage` jew `.deb` għal Linux. L-app tmexxi s-server tagħha stess, għalhekk m'għandhiex bżonn Node.js.
+
+L-installatur Windows mhuwiex iffirmat bil-kodiċi, għalhekk Windows jew l-antivirus tiegħek jistgħu jwissu dwaru. Ara [Antivirus Foloz Pożittivi](../guides/TROUBLESHOOTING.md#antivirus-false-positives).
+
+### Għażla D: Mis-Sors
 
 ```bash
 git clone https://github.com/cheaper-inference/OmniRoute.git
@@ -35,15 +61,36 @@ npm install
 npm run dev
 ```
 
+### Fuq telefon
+
+OmniRoute m'għandha l-ebda app tat-telefon separata. X'tista' tagħmel jiddependi mit-telefon:
+
+- **Android:** mexxi s-server fuq it-telefon innifsu ma Termux. Segwi l [-gwida Termux](../guides/TERMUX_GUIDE.md).
+- **iPhone jew iPad:** ħaddem is-server fuq magna oħra, bħal kompjuter jew VPS. Iftaħ l-indirizz HTTPS tiegħu f'Safari u agħżel** Aqsam** →** Żid mal-Iskrin tad-Dar** . Il- [gwida PWA](../guides/PWA_GUIDE.md) għandha l-passi għal iOS u għal Android.
+
+Jekk is-server ikun fuq il-kompjuter tiegħek, [mina](../ops/TUNNELS_GUIDE.md) tagħtih indirizz HTTPS li t-telefon jista’ jiftaħ. Qabel ma tiftaħ waħda, issettja password tad-dashboard u [teħtieġ ċwievet API](./SELF_HOST_GUIDE.md#exposing-beyond-localhost). L-indirizz ta ' Cloudflare Quick Tunnel jinbidel ma' kull startjar mill-ġdid, għalhekk shortcut fuq l-iskrin tad-dar jieqaf jaħdem.
+
 ---
 
 ## Pass 2: Ibda OmniRoute
+
+Jekk installajt b'npm, mexxi:
 
 ```bash
 omniroute
 ```
 
-OmniRoute jibda fuq `http://localhost:20128`. Id-dashboard jinfetaħ awtomatikament.
+OmniRoute jibda minn `http://localhost:20128`. Id-dashboard jinfetaħ awtomatikament.
+
+L-app tad-desktop tibda s-server meta tiftaħha. Docker jew mis-sors, is-server diġà qed jaħdem, għalhekk iftaħ `http://localhost:20128` fil-browser tiegħek.
+
+Docker, is-setup wizard jitlob għal darba** Bootstrap token** wara li tagħżel password. Uri r-reġistru tal-kontenitur u kkopja t-token minn tmiem l-aħħar linja `[BOOTSTRAP]`. It-token jinbidel meta l-kontenitur jerġa 'jibda, għalhekk linji anzjani ma jibqgħux jaħdmu:
+
+```bash
+docker logs omniroute
+```
+
+Fuq macOS u Linux, `docker logs omniroute | grep BOOTSTRAP` juri biss dawk il-linji.
 
 ---
 
@@ -138,25 +185,29 @@ Tista' tara d-dettalji tat-talba billi tikklikkja [Monitoring/Logs](http://local
 
 ## Mistoqsijiet Komuni
 
-### "Għandi bżonn API key?"
+### "Għandi bżonn ċavetta API ?"
 
-L-API key ta’ OmniRoute tawtentika l-għodod tiegħek. Il-kredenzjali tas-servizzi upstream jiddependu mill-fornitur: xi wħud jeħtieġu API key jew li tidħol f’kont. L-aċċess bla ħlas mhuwiex garantit.
+Iċ-ċavetta OmniRoute API jawtentika l-għodda tiegħek. Il-kredenzjali upstream jiddependu fuq il-fornitur: xi wħud jeħtieġu ċavetta API jew login tal-kont. L-aċċess ħieles mhuwiex garantit.
 
-### "X’inhu `auto`?"
+### "X'inhi `auto`?"
 
-`auto` jgħid lil OmniRoute biex jagħżel awtomatikament l-aħjar fornitur għal kull talba. Huwa jqis il-veloċità, l-ispiża, il-kwalità, u d-disponibbiltà. Ara l-[Gwida Auto-Combo](./AUTO-COMBO-GUIDE.md) għad-dettalji.
+`auto` tgħid lil OmniRoute biex awtomatikament jagħżel l-aħjar fornitur għal kull talba. Jikkunsidra l-veloċità, l-ispiża, il-kwalità u d-disponibbiltà. Ara l- [Gwida Auto-Combo](./AUTO-COMBO-GUIDE.md) għad-dettalji.
 
-### "Kemm jiswa?"
+### "Kemm tiswa?"
 
-OmniRoute innifsu huwa **bla ħlas u open-source**. Tħallas biss għall-fornituri li tuża. Ħafna fornituri għandhom livelli bla ħlas — ara l-[Gwida għal-Livelli Bla Ħlas](./FREE-TIERS-GUIDE.md).
+OmniRoute innifsu huwa** b'xejn u open-source** . Inti tħallas biss għall-fornituri li tuża. Ħafna fornituri għandhom saffi b'xejn — ara l- [Gwida tal-Livelli Ħieles](./FREE-TIERS-GUIDE.md).
 
-### "Nista’ nużah ma’ Claude Code / Cursor / Copilot?"
+### "Nista 'nużaha ma Claude Code / Cursor / Copilot?"
 
-**Iva!** OmniRoute jaħdem ma’ kwalunkwe għodda li tappoġġja l-format ta’ OpenAI. Sempliċement issettja l-URL bażi għal `http://localhost:20128/v1`. Ara l-[Gwida għall-Għodod CLI](../reference/CLI-TOOLS.md) għal struzzjonijiet speċifiċi dwar il-konfigurazzjoni.
+**Iva!** OmniRoute jaħdem bi kwalunkwe għodda li tappoġġja l-format OpenAI. Issettja biss il-bażi URL għal `http://localhost:20128/v1`. Ara l- [Gwida tal-Għodda ta CLI](../reference/CLI-TOOLS.md) għal struzzjonijiet ta' setup speċifiċi.
 
-### "X’jiġri jekk fornitur ma jibqax disponibbli?"
+### "Insejt il-password tad-dashboard. X'inhu issa?"
 
-OmniRoute awtomatikament jaqbeż lill-fornituri li ma jaħdmux u jipprova lil dak li jkun imiss. M’għandek bżonn tagħmel xejn. Ara l-[Gwida Auto-Combo](./AUTO-COMBO-GUIDE.md) għad-dettalji.
+Issettja waħda ġdida mit-terminal. Il-passi għal npm, Docker u l-app tad-desktop jinsabu [f'Insejt il-Password tad-Dashboard](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password).
+
+### "X'jiġri jekk fornitur jinżel?"
+
+OmniRoute awtomatikament taqbeż il-fornituri falluti u jipprova dak li jmiss. M'għandek bżonn tagħmel xejn. Ara l- [Gwida Auto-Combo](./AUTO-COMBO-GUIDE.md) għad-dettalji.
 
 ---
 

@@ -24,7 +24,7 @@ Tính khả dụng VSX mở tự nó không thiết lập khả năng tương th
 
 ## Cài đặt
 
-1. **Chạy OmniRoute** — `npm install -g omniroute && omniroute` (trang tổng quan trên `http://localhost:20128`).
+1. **Chạy OmniRoute** : cài đặt nó với `npm install -g --ignore-scripts --include=optional omniroute`, sau đó chạy `omniroute` (trang tổng quan trên `http://localhost:20128`).
 2. **Cài đặt tiện ích mở rộng** tìm kiếm — "OmniRoute" trong chế độ xem Tiện ích mở rộng.
 3. **Kết nối** — giữ `http://localhost:20128` mặc định hoặc đặt khóa URL và API máy chủ của bạn thông qua**OmniRoute: Quản lý kết nối** .
 4. **Chọn một mô hình** — Copilot Trò chuyện → bộ chọn mô hình →** Quản lý mô hình…** →**OmniRoute** , sau đó đánh dấu vào những gì bạn muốn.
@@ -87,7 +87,7 @@ npm start
 | Bạn đã cài đặt như thế nào | Bạn có thể kích hoạt tính năng nhúng không?                                                                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Từ nguồn                   | Đặt biến trên lệnh build, như trên                                                                                                          |
-| `npm install -g omniroute` | Thay vào đó, gói đã xuất bản sẽ gửi một gói — xây dựng sẵn từ nguồn                                                                         |
+| cài đặt toàn cầu npm       | Thay vào đó, gói đã xuất bản sẽ gửi một gói — xây dựng sẵn từ nguồn                                                                         |
 | hình ảnh Docker            | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — hình ảnh dựng sẵn trên Docker Hub không được kích hoạt nhúng |
 
 Nếu không có bản dựng hỗ trợ nhúng, trang sẽ từ chối đóng khung, tiện ích mở rộng sẽ phát hiện điều đó từ tiêu đề phản hồi và quay trở lại trình duyệt bên ngoài —, không có gì bị hỏng và nó sẽ thông báo như vậy một lần. Xem [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) và phát hành [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).

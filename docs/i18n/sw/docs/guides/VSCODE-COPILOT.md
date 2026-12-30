@@ -24,14 +24,14 @@ Upatikanaji wa VSX yenyewe hauonyeshi utangamano na kila mhariri anayetumia saji
 
 ## Sanidi
 
-1. **Endesha OmniRoute** — `npm install -g omniroute && omniroute` (dashibodi kwenye `http://localhost:20128`).
+1. **Endesha OmniRoute** : isakinishe na `npm install -g --ignore-scripts --include=optional omniroute`, kisha endesha `omniroute` (dashibodi kwenye `http://localhost:20128`).
 2. **Sakinisha kiendelezi** — tafuta "OmniRoute" katika mwonekano wa Viendelezi.
 3. **Unganisha** — weka `http://localhost:20128` chaguo-msingi au weka seva yako URL na ufunguo wa API kupitia**OmniRoute: Dhibiti Muunganisho** .
 4. **Chagua mfano** — Copilot Piga gumzo → kichagua modeli →** Dhibiti Miundo...** →**OmniRoute** , kisha weka alama unayotaka.
 
 Kwa mipangilio ya uunganisho, fungua**OmniRoute ikoni katika Upau wa Shughuli** (au endesha `OmniRoute: Manage Connection`) na uweke:
 
-- **Seva URL** — mzizi wa seva, kwa mfano `http://omniroute.example.com:20128`. Kiambishi tamati `/v1` kinaambatanishwa na kiendelezi; usiijumuishe.
+- **Seva URL** — mzizi wa seva, kwa mfano `http://omniroute.example.com:20128`. Kiambishi tamati `/v1` kinaambatanishwa na kiendelezi; usijumuishe.
 - **ufunguo wa API** — inahitajika wakati sera ya uthibitishaji wa inference ya seva inahitaji moja. Imehifadhiwa kupitia Msimbo wa VS SecretStorage, kamwe katika `settings.json`; funguo maalum za nafasi ya kazi zinapatikana. Tumia kitufe kilichoidhinishwa kwa miundo unayotaka kufichua.
 
 Kiendelezi pia hutoa kiashirio cha muunganisho, kionyesha upya kielelezo, muktadha wa kielelezo na metadata ya bei (combos pamoja), hoja iliyotiririshwa na** Jitihada za kufikiri** menyu kwenye Msimbo wa VS 1.120 +, kiashiria cha kikomo cha upau wa hali ya kila siku na paneli ya matumizi (OmniRoute 3.8.50 +), usanidi wa CLI na kichupo cha hiari cha dashibodi. Muundo uliochaguliwa na sera ya seva huamua uwezo unaoweza kutumia.
@@ -74,9 +74,9 @@ Katalogi inayoonekana inafuata miunganisho iliyosanidiwa ya seva yako, watoa hud
 
 ## Dashibodi ndani ya kichupo cha Msimbo wa VS
 
-`omnicopilot.dashboardOpen: "editor"` huonyesha dashibodi ya OmniRoute katika kichupo cha kuhariri kupitia Kivinjari Rahisi badala ya kivinjari cha nje. Kupachika ni** chagua kuingia kwenye seva** kupitia `DASHBOARD_ALLOW_EMBED=vscode`, ambayo hutumikia kurasa HTML na `frame-ancestors 'self' vscode-webview:` badala ya chaguo-msingi `frame-ancestors 'none'` + `X-Frame-Options: DENY`. Sehemu ya API (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) huweka vichwa vikali kwa njia yoyote ile.
+`omnicopilot.dashboardOpen: "editor"` hutoa dashibodi ya OmniRoute katika kichupo cha kuhariri kupitia Kivinjari Rahisi badala ya kivinjari cha nje. Kupachika ni** chagua kuingia kwenye seva** kupitia `DASHBOARD_ALLOW_EMBED=vscode`, ambayo hutumikia kurasa HTML na `frame-ancestors 'self' vscode-webview:` badala ya chaguo-msingi `frame-ancestors 'none'` + `X-Frame-Options: DENY`. Sehemu ya API (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) huweka vichwa vikali kwa vyovyote vile.
 
-> **Kupachika kunahitaji bendera ya wakati wa kuunda.** Next.js inakusanya `headers()` kwenye njia ya faili ya maelezo, kwa hivyo `next.config.mjs` inasoma kutofautisha wakati kifungu kinajengwa (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). Kuihamisha mbele ya seva iliyojengwa tayari haibadilishi chochote — vichwa vimeoka.
+> **Kupachika kunahitaji bendera ya wakati wa kuunda.** Next.js inakusanya `headers()` kwenye njia ya faili ya maelezo, kwa hivyo `next.config.mjs` inasoma kutofautisha wakati kifungu kinajengwa (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). Kuisafirisha mbele ya seva iliyojengwa tayari haibadilishi chochote — vichwa vimeoka.
 
 ```bash
 # the variable has to be present on the BUILD command
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Jinsi ulivyosakinisha      | Je, unaweza kuwezesha upachikaji?                                                                                                                 |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Kutoka kwa chanzo          | Weka kutofautisha kwa amri ya ujenzi, kama hapo juu                                                                                               |
-| `npm install -g omniroute` | Kifurushi kilichochapishwa husafirisha kifurushi — kilichojengwa awali kutoka kwa chanzo badala yake                                              |
-| Docker picha               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — picha iliyojengwa awali kwenye Docker Hub haijawezeshwa kupachikwa |
+| Jinsi ulivyosakinisha            | Je, unaweza kuwezesha upachikaji?                                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kutoka kwa chanzo                | Weka kutofautisha kwa amri ya ujenzi, kama hapo juu                                                                                               |
+| usakinishaji wa kimataifa wa npm | Kifurushi kilichochapishwa husafirisha kifurushi — kilichojengwa awali kutoka kwa chanzo badala yake                                              |
+| Docker picha                     | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — picha iliyojengwa awali kwenye Docker Hub haijawezeshwa kupachikwa |
 
 Bila muundo uliowezeshwa ukurasa unakataa kuunda, kiendelezi hugundua kuwa kutoka kwa vichwa vya majibu na kurudi kwenye kivinjari cha nje — hakuna kinachovunjika, na inasema hivyo mara moja. Tazama [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) na toa [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

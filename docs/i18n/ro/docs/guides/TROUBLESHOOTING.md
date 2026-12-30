@@ -14,22 +14,23 @@ Probleme frecvente și soluții pentru OmniRoute.
 
 ## Referință rapidă
 
-**Folosiți OmniRoute pentru prima dată?** Începeți aici — acestea rezolvă 90% dintre probleme:
+**Nou la OmniRoute?** Începeți aici — acestea rezolvă 90% din probleme:
 
-| Văd acest mesaj                        | Ce înseamnă                                                  | Ce trebuie să faceți                                                                                 |
-| -------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| „Nu se poate conecta”                  | OmniRoute nu rulează                                         | Rulați `omniroute` sau `docker restart omniroute`                                                    |
-| „Cheie API nevalidă”                   | Cheia este greșită sau a expirat                             | Copiați din nou cheia de pe site-ul furnizorului                                                     |
-| „Limita de solicitări a fost depășită” | Trimiteți prea multe solicitări                              | Așteptați 1 minut sau folosiți `model: "auto"` pentru comutarea automată la o alternativă            |
-| „Cota a fost depășită”                 | Ați epuizat cota gratuită/plătită                            | Conectați mai mulți furnizori sau folosiți furnizori gratuiți (Kiro, Pollinations)                   |
-| „Răspunsuri lente”                     | Furnizorul este ocupat sau prea departe                      | Folosiți `model: "auto/fast"` sau conectați un furnizor mai rapid (Groq, Cerebras)                   |
-| „A fost utilizat furnizorul greșit”    | `auto` a ales un alt furnizor                                | Este normal! `auto` îl alege pe cel mai bun. Impuneți un anumit furnizor cu `model: "openai/gpt-4o"` |
-| „502 Gateway necorespunzător”          | Furnizorul nu este disponibil                                | Așteptați și încercați din nou sau folosiți `model: "auto"` pentru a schimba furnizorul              |
-| „401 Neautorizat”                      | Acreditările sunt greșite                                    | Verificați cheia API sau autentificați-vă din nou cu OAuth                                           |
-| „omniroute nu este recunoscut”         | Din variabila PATH din Windows lipsesc modulele node globale | Adăugați prefixul npm global în variabila PATH din Windows. Găsiți-l cu `npm config get prefix`.     |
-| „429 Prea multe solicitări”            | A fost aplicată o limită de solicitări                       | Așteptați 1 minut sau conectați mai mulți furnizori                                                  |
+| Văd asta                          | Ce înseamnă                                  | Ce să fac                                                                                        |
+| --------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| „Nu mă pot conecta”               | OmniRoute nu rulează                         | Rulați `omniroute` sau `docker restart omniroute`                                                |
+| „Cheie API nevalidă”              | Cheia dvs. este greșită sau a expirat        | Copiați din nou cheia de pe site-ul web al furnizorului                                          |
+| „Limita ratei a fost depășită”    | Trimiți prea multe solicitări                | Așteptați 1 minut sau utilizați `model: "auto"` pentru rezervă automată                          |
+| „Cota depășită”                   | Ți-ai epuizat cota de free/paid              | Conectați mai mulți furnizori sau folosiți furnizori gratuiti (Kiro, Pollinations)               |
+| „Răspunsuri lente”                | Furnizorul este ocupat sau departe           | Utilizați `model: "auto/fast"` sau conectați un furnizor mai rapid (Groq, Cerebras)              |
+| „Folier greșit folosit”           | `auto` a ales un alt furnizor                | E normal! `auto` îl alege pe cel mai bun. Forțați un anumit furnizor cu `model: "openai/gpt-4o"` |
+| "502 Bad Gateway"                 | Furnizorul este în jos                       | Așteptați și încercați din nou sau utilizați `model: "auto"` pentru a schimba furnizorul         |
+| „401 Neautorizat”                 | Acreditările dvs. sunt greșite               | Verificați-vă cheia API sau re-autentificați-vă cu OAuth                                         |
+| „Omniroute nu este recunoscut”    | Windows PATH lipsește folderul global al npm | Adăugați acel folder în PATH. [Vezi pașii](#windows-omniroute-is-not-recognized).                |
+| Am uitat parola tabloului de bord | Parola nu poate fi citită înapoi             | Setați unul nou de la terminal. [Vezi pașii](#forgot-the-dashboard-password).                    |
+| „429 Prea multe solicitări”       | Tarif limitat                                | Așteptați 1 minut sau conectați mai mulți furnizori                                              |
 
-**Problema persistă?** Consultați secțiunea [depanare detaliată](#detailed-troubleshooting) de mai jos sau întrebați pe [Discord](https://discord.gg/U47eFqAXCn).
+**Încă blocat?** Consultați [depanarea detaliată](#detailed-troubleshooting) de mai jos sau întrebați pe [Discord](https://discord.gg/U47eFqAXCn).
 
 ---
 
@@ -77,26 +78,24 @@ Pentru a crește limita, salvați o valoare mai mare la `/dashboard/settings/adv
 
 <a id="npm-install-warnings-eresolve--peer--deprecated"></a>
 
-## Avertismente la npm install (ERESOLVE / peer / deprecated)
+## Avertismente de instalare npm (ERESOLVE / peer / depreciat)
 
-Când rulați `npm install -g omniroute`, este posibil să vedeți un număr mare de avertismente precum `npm warn ERESOLVE`, notificări privind dependențele peer și mesaje `deprecated`. **Acestea sunt normale și inofensive.** Instalarea a reușit dacă vedeți `added <N> packages` în rezultat.
+Când instalați OmniRoute cu npm, este posibil să vedeți un perete de avertismente precum `npm warn ERESOLVE`, notificări de dependență de peer și mesaje `deprecated`.** Acestea sunt așteptate și inofensive.** Instalarea dvs. a reușit dacă vedeți `added <N> packages` în rezultat.
 
-Pentru a suprima avertismentele privind rezolvarea dependențelor peer, utilizați forma de instalare acceptată de OmniRoute:
+Pentru a suprima avertismentele de rezoluție peer-dependency, adăugați `--legacy-peer-deps` la comanda de instalare:
 
 ```bash
-npm install -g omniroute --legacy-peer-deps
+npm install -g --ignore-scripts --include=optional --legacy-peer-deps omniroute
 ```
 
-`--legacy-peer-deps` suprimă doar mesajele `ERESOLVE` și notificările privind dependențele peer. Notificările privind funcționalitățile învechite rămân vizibile, deoarece provin din pachete terțe tranzitive; acestea nu indică faptul că instalarea a eșuat.
+`--legacy-peer-deps` suprimă numai notificările `ERESOLVE` și de dependență de peer. Notificările de depreciere rămân vizibile deoarece provin din pachete tranzitive de la terți; nu indică faptul că instalarea a eșuat.
 
-Avertismentele provin din intervale învechite ale dependențelor peer din pachete terțe pe care OmniRoute nu le controlează:
+Avertismentele provin din intervale învechite de dependență de peer în pachete terțe pe care OmniRoute nu le controlează:
 
-1. **`marked-terminal` necesită `marked >=1 <16`, dar a fost găsit `marked@18`** — în practică funcționează fără probleme; intervalul peer din proiectul upstream este doar învechit.
-2. **`deprecated prebuild-install@7.1.3`** — un utilitar tranzitiv pentru preluarea binarelor native. Acesta nu este
-   utilizat pentru instalarea bindingului de transport `wreq-js` fixat la o anumită versiune și nu indică faptul că
-   configurarea transportului furnizorului de cookie-uri web a eșuat.
+1. **`marked-terminal` vrea `marked >=1 <16`, găsit `marked@18`** — funcționează bine în practică; intervalul peer din amonte este pur și simplu învechit.
+2. **`deprecated prebuild-install@7.1.3`** — un ajutor tranzitiv de preluare nativ-binar. Nu este folosit pentru a instala legarea de transport `wreq-js` fixată și nu indică faptul că configurarea de transport a furnizorului de cookie-uri web a eșuat.
 
-**Nu este necesară nicio acțiune** — avertismentele nu pot fi eliminate complet fără a crea fork-uri ale pachetelor upstream.
+**Nu este necesară nicio acțiune** — avertismentele nu pot fi complet reduse la tăcere fără a bifurca pachetele din amonte.
 
 ---
 
@@ -144,27 +143,95 @@ Checkout blochează în mod implicit cârligele ciclului de viață. `setup:dev`
 
 ---
 
+## Windows: `omniroute` nu este recunoscut
+
+Instalarea s-a terminat, dar Windows nu se uită în folderul în care npm pune comenzi globale.
+
+1. Arată acel folder:
+
+   ```bash
+   npm config get prefix
+   ```
+
+   De obicei este `C:\Users\<you>\AppData\Roaming\npm`.
+
+2. Deschideți meniul Start și căutați** Editați variabilele de mediu pentru contul dvs** . Selectați `Path` →** Edita** →** Nou** , lipiți folderul și confirmați.
+3. Deschideți un nou terminal. Terminalele care erau deja deschise păstrează vechiul `PATH`. Dacă utilizați terminalul VS Code, închideți complet VS Code și deschideți-l din nou.
+4. Verificați:
+
+   ```bash
+   omniroute --version
+   ```
+
+Dacă tot nu este găsit, rulați `npm list -g omniroute`. O listă goală înseamnă că instalarea nu s-a terminat, așa că executați din nou [comanda de instalare](#npm-install-scripts-blocked-warning-global-install).
+
+### PowerShell spune „Rularea scripturilor este dezactivată pe acest sistem”
+
+npm și `omniroute` încep prin fișierele script în PowerShell, iar Windows PowerShell blochează fișierele script în mod implicit. Rulați aceleași comenzi în Command Prompt: deschideți meniul Start, tastați `cmd` și apăsați Enter. Nu trebuie să modificați politica de securitate.
+
+---
+
+## Am uitat parola tabloului de bord
+
+OmniRoute stochează doar un hash al parolei în baza sa de date, așa că nu o puteți citi pe cea veche. Puteți seta unul nou cu cel puțin 8 caractere. Furnizorii dvs., cheile API și cheile de acces rămân așa cum sunt. După resetare, tabloul de bord solicită conectarea și acceptă noua parolă, chiar dacă conectarea a fost dezactivată sau a permis doar cheile de acces.
+
+Dacă încă știți parola și doriți doar să o schimbați, utilizați** Setări** →** Securitate** în tabloul de bord.
+
+Rulați comanda pentru instalare și introduceți noua parolă de două ori. Câteva secunde mai târziu, vă puteți conecta cu acesta. De obicei, nu trebuie să reporniți OmniRoute, deși comanda sugerează acest lucru. Dacă pe pagina de conectare apare „Prea multe încercări eșuate”, așteptați 15 minute sau reporniți OmniRoute, apoi conectați-vă. Dacă refuză noua parolă, consultați [Noua parolă nu funcționează](#the-new-password-does-not-work).
+
+### npm sau sursă
+
+Rulați acest lucru pe computerul pe care este instalat OmniRoute :
+
+```bash
+npx omniroute reset-password
+```
+
+### Docker
+
+Cu containerul în funcțiune, rulați acest lucru pe computerul care îl găzduiește. Înlocuiți `omniroute` dacă containerul dvs. are alt nume:
+
+```bash
+docker exec -it omniroute node bin/reset-password.mjs
+```
+
+Imaginea include această comandă începând cu v3.8.57. Dacă vedeți `Cannot find module`, imaginea dvs. este mai veche: actualizați-o, apoi executați din nou comanda.
+
+### Aplicație desktop
+
+Aplicația nu instalează comanda `omniroute`, așa că npx o descarcă. Aveți nevoie de o [versiune Node.js acceptată](#nodejs-compatibility) pe același computer, iar prima descărcare poate dura câteva minute. Rulați acest lucru într-un terminal și răspundeți `y` dacă npx vă cere să instalați pachetul:
+
+```bash
+npx omniroute reset-password
+```
+
+### „Baza de date nu a fost găsită”
+
+Comanda apare în același folder de date ca serverul și aplicația desktop, iar mesajul arată care dintre ele. Dacă porniți OmniRoute cu un `DATA_DIR` personalizat, setați același `DATA_DIR` în terminal înainte de a rula comanda. În aplicația desktop,** Aţi uitat parola?** pagina arată folderul pe care îl folosește.
+
+### Noua parolă nu funcționează
+
+- Dacă tabloul de bord acceptă numai conectarea OIDC, o nouă parolă nu schimbă acest lucru. Conectați-vă cu OIDC.
+- Dacă jurnalul de pornire OmniRoute arată `Driver: sql.js`, opriți OmniRoute, executați din nou comanda, apoi porniți OmniRoute. Cu acest driver, serverul care rulează păstrează baza de date în memorie și poate scrie înapoi vechea parolă.
+
+---
+
 <a id="gemini-web-and-playwright-chromium"></a>
 
 ## Gemini Web și Playwright Chromium
 
-Dacă o solicitare Gemini Web returnează `503` cu un mesaj care indică faptul că Playwright Chromium
-nu este instalat, pachetul npm este prezent, dar binarul browserului lipsește.
-Playwright păstrează în mod intenționat descărcările browserelor separat de instalarea
-pachetului npm, astfel încât acest răspuns este de așteptat până când browserul este instalat.
+Pentru `gemini-web` și `gweb`, OmniRoute mapează un efort de raționament eficient al `xhigh` sau `max` la `high` după aplicarea bugetului de gândire și a regulilor de sarcină utilă. Dacă aceste setări scad sau înlătură efortul, acea alegere are în continuare prioritate. Alte controale neacceptate pot produce în continuare `400 unsupported_control_for_provider`.
 
-Pentru o instalare globală npm, instalați Chromium din directorul pachetului
-OmniRoute, astfel încât memoria cache a browserului să aparțină aceleiași instalări Playwright:
+Dacă o solicitare Gemini Web returnează `503` cu un mesaj că Playwright Chromium nu este instalat, pachetul npm este prezent, dar binarul browserului lipsește. Playwright păstrează în mod deliberat descărcările browserului separat de instalarea pachetului npm, astfel încât acest răspuns este așteptat până când browserul este instalat.
+
+Pentru o instalare globală npm, instalați Chromium din directorul pachetului OmniRoute, astfel încât memoria cache a browserului să aparțină aceleiași instalări Playwright :
 
 ```bash
 cd "$(npm root -g)/omniroute"
 npx playwright install chromium
 ```
 
-Reporniți OmniRoute după instalare, apoi reîncercați solicitarea Gemini Web. Dacă
-rulați OmniRoute dintr-o imagine Docker, utilizați imaginea `-web` (sau ținta de compilare
-`runner-web`), care include Chromium și dependențele sale; imaginea de bază nu
-le include.
+Reporniți OmniRoute după instalare, apoi reîncercați solicitarea Gemini Web. Dacă rulați OmniRoute dintr-o imagine Docker, utilizați imaginea `-web` (sau ținta build `runner-web` ), care include Chromium și dependențele sale; imaginea de bază nu.
 
 ---
 
@@ -221,12 +288,15 @@ Fișierele pe care le semnalează sunt părți stoc ale dependențelor declarate
 **Ce să fac:**
 
 1. **Verificați mai întâi descărcarea** (exclude un fișier falsificat). Fiecare versiune publică `latest.yml`, al cărui câmp `sha512` (base64) acoperă programul de instalare `OmniRoute.Setup.<version>.exe`. În PowerShell, din folderul care conține programul de instalare:
+
    ```powershell
    $b = [System.Security.Cryptography.SHA512]::Create().ComputeHash(
      [System.IO.File]::ReadAllBytes("$PWD\OmniRoute.Setup.<version>.exe"))
    [Convert]::ToBase64String($b)
    ```
+
    Ieșirea trebuie să se potrivească `latest.yml` → `sha512`. Dacă nu, ștergeți fișierul și re-descărcați numai de pe [pagina versiuni GitHub](https://github.com/cheaper-inference/OmniRoute/releases).
+
 2. **Restaurare + exclude** — restabilește elementele anulate din carantină și adaugă o excludere pentru `%LOCALAPPDATA%\Programs\OmniRoute` (Setări Kaspersky → → Amenințări și excluderi), apoi reinstalează.
 3. **Raportați fals pozitiv** — <https://opentip.kaspersky.com/>. Rapoartele FP trimise de utilizatori accelerează cu adevărat listarea permisă.
 
@@ -249,12 +319,14 @@ Fișierele pe care le semnalează sunt părți stoc ale dependențelor declarate
 **Remediere:**
 
 1. Instalați o versiune Node.js LTS acceptată (recomandat: Node.js 24.x):
+
    ```bash
    nvm install 24
    nvm use 24
    ```
+
 2. Verificați-vă versiunea: `node --version` ar trebui să arate `v24.0.0` sau mai recent pe linia 24.x LTS
-3. Reinstalați OmniRoute: `npm install -g omniroute`
+3. Reinstalați OmniRoute: `npm install -g --ignore-scripts --include=optional omniroute`
 4. Reporniți: `omniroute`
 
 > **Versiuni securizate acceptate:** `>=22.22.2 <23` sau `>=24.0.0 <27`. Node.js 24.x LTS (Krypton) și Node.js 26 sunt complet acceptate.
@@ -394,36 +466,38 @@ consultați [`docs/guides/KIRO_SETUP.md`](./KIRO_SETUP.md).
 
 ---
 
-## Probleme cu Docker
+## Docker Probleme
 
-### IPv6 Docker / Resetarea conexiunii
+### Docker IPv6 / Resetare conexiune
 
 <a name="docker-ipv6"></a>
 
-**Simptome:** `curl http://localhost:20128/v1/models` returnează `curl: (56) Recv failure: Connection reset by peer`. Panoul de control și endpointurile neautentificate funcționează, dar endpointurile autentificate eșuează — pare a fi o problemă de autentificare, dar nu este.
+**Simptome:** `curl http://localhost:20128/v1/models` returnează `curl: (56) Recv failure: Connection reset by peer`. Tabloul de bord și punctele finale neautentificate funcționează, dar punctele finale autentificate nu reușesc — pare o problemă de autentificare, dar nu este.
 
-**Cauză:** `docker run -p 20128:20128` publică atât pe `0.0.0.0` (IPv4), cât și pe `::` (IPv6), dar procesul din container ascultă numai pe IPv4. Pe gazdele unde `localhost` se rezolvă mai întâi la `::1`, conexiunea ajunge la portul IPv6 publicat, fără un serviciu care să asculte în spatele acestuia → conexiunea este resetată.
+**Cauza:** `docker run -p 20128:20128` publică atât pe `0.0.0.0` (IPv4) cât și `::` (IPv6), dar procesul din interiorul containerului ascultă numai pe IPv4. Pe gazdele în care `localhost` se rezolvă mai întâi la `::1`, conexiunea aterizează pe portul publicat IPv6 fără niciun ascultător în spatele acestuia, resetarea conexiunii →.
 
 **Remediere:**
 
-1. **Diagnostic rapid:** Rulați `curl -4 http://localhost:20128/v1/models`. Dacă funcționează cu `-4`, dar eșuează fără acesta, există o nepotrivire de asociere IPv6.
-2. **Remediere permanentă:** Asociați explicit adresa IPv4 utilizând `-p 127.0.0.1:20128:20128` în comanda `docker run`:
+1. **Diagnosticare rapida:** Rulați `curl -4 http://localhost:20128/v1/models`. Dacă funcționează cu `-4`, dar nu reușește fără, aveți o nepotrivire IPv6 bind.
+2. **Remediere permanentă:** Leagă la IPv4 în mod explicit folosind `-p 127.0.0.1:20128:20128` în comanda ta `docker run` :
+
    ```bash
    docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 \
      -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
    ```
-   Aceasta forțează asocierea IPv4 și evită, de asemenea, expunerea proxy-ului pe toate interfețele gazdei.
+
+   Acest lucru forțează legarea IPv4 și, de asemenea, evită expunerea proxy-ului pe toate interfețele gazdă.
 
 ---
 
-### Instrumentul CLI apare ca neinstalat
+### Instrumentul CLI arată că nu este instalat
 
-1. Verificați câmpurile mediului de execuție: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
-2. Pentru modul portabil: utilizați ținta de imagine `runner-cli` (CLI-uri incluse)
-3. Pentru modul de montare de pe gazdă: setați `CLI_EXTRA_PATHS` și montați directorul binar al gazdei doar pentru citire
-4. Dacă `installed=true` și `runnable=false`: binarul a fost găsit, dar verificarea stării de funcționare a eșuat
+1. Verificați câmpurile de rulare: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
+2. Pentru modul portabil: utilizați imaginea țintă `runner-cli` ( CLIs inclus)
+3. Pentru modul de montare gazdă: setați `CLI_EXTRA_PATHS` și montați directorul bin gazdă ca doar pentru citire
+4. Dacă `installed=true` și `runnable=false`: binar a fost găsit, dar nu a reușit verificarea de sănătate
 
-### Validare rapidă a mediului de execuție
+### Validare rapidă a timpului de rulare
 
 ```bash
 curl -s http://localhost:20128/api/cli-tools/codex-settings | jq '{installed,runnable,commandPath,runtimeMode,reason}'
@@ -502,16 +576,16 @@ Dacă un furnizor intră în mod repetat în starea OPEN:
 
 ## Probleme cu transcrierea audio
 
-### Eroarea „Model neacceptat”
+### Eroare „Model neacceptat”.
 
-- Utilizați un ID de model al cărui prim segment este un furnizor pentru care aveți date de autentificare (`openai/whisper-1`, `openrouter/deepgram/nova-3`). Valoarea simplă `deepgram/nova-3` necesită o cheie Deepgram nativă.
-- Verificați dacă furnizorul este conectat în **Tablou de bord → Furnizori**
+- Utilizați un ID de model al cărui prim segment este un furnizor pentru care aveți acreditări (`openai/gpt-transcribe`, `openrouter/deepgram/nova-3`) sau unul pe care îl listează și un alt furnizor conectat.
+- Verificați că furnizorul este conectat** Tabloul de bord → Furnizori**
 
-### Transcrierea este goală sau eșuează
+### Transcrierea revine goală sau eșuează
 
 - Verificați formatele audio acceptate: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
-- Verificați dacă dimensiunea fișierului se încadrează în limitele furnizorului (de obicei < 25MB)
-- Verificați validitatea cheii API a furnizorului în cardul acestuia
+- Verificați că dimensiunea fișierului este în limitele furnizorului (de obicei < 25 MB)
+- Verificați valabilitatea cheii API a furnizorului în cardul furnizorului
 
 ---
 

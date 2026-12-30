@@ -24,7 +24,7 @@ Ketersediaan VSX terbuka tidak dengan sendirinya menciptakan kompatibilitas deng
 
 ## Pengaturan
 
-1. **Jalankan OmniRoute** — `npm install -g omniroute && omniroute` (dasbor di `http://localhost:20128`).
+1. **Jalankan OmniRoute** : instal dengan `npm install -g --ignore-scripts --include=optional omniroute`, lalu jalankan `omniroute` (dasbor di `http://localhost:20128`).
 2. **Instal ekstensi** — cari "OmniRoute" di tampilan Ekstensi.
 3. **Menghubungkan** — pertahankan `http://localhost:20128` default atau setel URL dan kunci API server Anda**OmniRoute: Kelola Koneksi** .
 4. **Pilih model** — Copilot Obrolan → pemilih model →** Kelola Model…** →**OmniRoute** , lalu centang yang Anda inginkan.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Bagaimana Anda menginstal  | Bisakah Anda mengaktifkan penyematan?                                                                                                        |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dari sumber                | Atur variabel pada perintah build, seperti di atas                                                                                           |
-| `npm install -g omniroute` | Paket yang diterbitkan mengirimkan bundel — yang dibuat sebelumnya dari sumber                                                               |
-| gambar Docker              | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — gambar bawaan di Docker Hub tidak diaktifkan untuk disematkan |
+| Bagaimana Anda menginstal | Bisakah Anda mengaktifkan penyematan?                                                                                                        |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dari sumber               | Atur variabel pada perintah build, seperti di atas                                                                                           |
+| instalasi global npm      | Paket yang diterbitkan mengirimkan bundel — yang dibuat sebelumnya dari sumber                                                               |
+| gambar Docker             | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — gambar bawaan di Docker Hub tidak diaktifkan untuk disematkan |
 
 Tanpa build yang diaktifkan penyematan, halaman menolak untuk dibingkai, ekstensi mendeteksi bahwa dari header respons dan kembali ke browser eksternal — tidak ada yang rusak, dan dikatakan demikian sekali. Lihat [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) dan terbitkan [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

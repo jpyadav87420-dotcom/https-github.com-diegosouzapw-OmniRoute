@@ -24,7 +24,7 @@ Open VSX mavjudligi o'z-o'zidan ushbu registrdan foydalanadigan har bir muharrir
 
 ## Sozlash; o'rnatish
 
-1. **OmniRoute ishga tushiring** — `npm install -g omniroute && omniroute` ( `http://localhost:20128` dagi asboblar paneli).
+1. **OmniRoute ishga tushiring** : uni `npm install -g --ignore-scripts --include=optional omniroute` bilan o'rnating, so'ngra `omniroute` ishga tushiring ( `http://localhost:20128` da boshqaruv paneli).
 2. **Kengaytmani o'rnating** — "Kengaytmalar" ko'rinishida "OmniRoute" ni qidiring.
 3. **Ulanish** — standart `http://localhost:20128` saqlang yoki serveringiz URL va API kalitlarini o'rnating**OmniRoute: Ulanishni boshqarish** .
 4. **Modelni tanlang** — Copilot Chat → model tanlash →** Modellarni boshqarish…** →**OmniRoute** , keyin xohlagan narsani belgilang.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Siz qanday o'rnatdingiz    | Oʻrnatishni faollashtira olasizmi?                                                                                                              |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Manbadan                   | O'zgaruvchini yuqoridagi kabi qurish buyrug'iga o'rnating                                                                                       |
-| `npm install -g omniroute` | Nashr qilingan paket o'rniga manbadan oldindan tuzilgan — to'plamini jo'natadi                                                                  |
-| Docker tasviri             | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — Docker Hub-da oldindan o‘rnatilgan tasvirni o‘rnatish yoqilmagan |
+| Siz qanday o'rnatdingiz | Oʻrnatishni faollashtira olasizmi?                                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Manbadan                | O'zgaruvchini yuqoridagi kabi qurish buyrug'iga o'rnating                                                                                       |
+| npm global o'rnatish    | Nashr qilingan paket o'rniga manbadan oldindan tuzilgan — to'plamini jo'natadi                                                                  |
+| Docker tasviri          | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — Docker Hub-da oldindan o‘rnatilgan tasvirni o‘rnatish yoqilmagan |
 
 O'rnatilgan qurilmasiz sahifani ramkalashdan bosh tortsa, kengaytma javob sarlavhalaridan — tashqi brauzerga qaytganini aniqlaydi va hech narsa buzilmaydi va u bir marta aytadi. [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) ga qarang va [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273) chiqaring.
 

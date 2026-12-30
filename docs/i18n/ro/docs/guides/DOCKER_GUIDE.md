@@ -15,6 +15,7 @@
 - [Întărirea recipientului](#container-hardening)
 - [Configurarea instrumentelor gazdă CLI când OmniRoute rulează în Docker](#configuring-host-cli-tools-when-omniroute-runs-in-docker)
 - [Redis Sidecar](#redis-sidecar)
+- [Qdrant Sidecar](#qdrant-sidecar)
 - [Producție Compoziție](#production-compose)
 - [Etapele Dockerfile](#dockerfile-stages)
 - [Variabile critice de mediu](#critical-environment-variables)
@@ -115,39 +116,29 @@ docker compose --profile base up -d
 
 Suportul `/app/data` existent rămâne inscriptibil. Testați-vă sarcina de lucru înainte de a utiliza această înlocuire în producție, deoarece poate fi necesar să scrie pe alte căi.
 
-## Configurarea instrumentelor CLI de pe gazdă când OmniRoute rulează în Docker
+## Configurarea instrumentelor gazdă CLI când OmniRoute rulează în Docker
 
-`omniroute setup-codex`, `setup-claude`, `config set <tool>` și butonul
-**Salvează configurația** din panoul de control scriu fișiere precum `~/.codex/*.config.toml`. Aceste căi
-au sens numai pe mașina pe care rulează efectiv CLI-ul. Dacă le rulați în
-container, scrierea ajunge în directorul home propriu al containerului (`/home/node` —
-imaginea rulează cu `USER node`), de unde niciun CLI de pe gazdă nu le va citi vreodată și unde sunt
-șterse în momentul în care containerul este recreat.
+`omniroute setup-codex`, `setup-claude`, `config set <tool>` și tabloul de bord** Salvați configurația** buton toate scrieți fișierele ca `~/.codex/*.config.toml`. Aceste căi înseamnă doar ceva pe mașina în care rulează de fapt CLI. Rulați-le în interiorul containerului și scrierea aterizează în propria casă a containerului (`/home/node` — imaginea rulează `USER node`), unde nicio gazdă CLI nu o va citi vreodată și unde este aruncată în momentul în care containerul este recreat.
 
-OmniRoute detectează această situație și refuză scrierea, oferind în schimb instrucțiuni,
-în loc să raporteze un succes pe care nu îl puteți folosi: CLI-ul se încheie cu codul `2`, iar API-ul răspunde cu `422`
-și `containerEphemeralTarget: true`.
+OmniRoute detectează acest lucru și refuză scrierea cu instrucțiuni în loc să raporteze un succes pe care nu îl puteți utiliza: CLI iese din `2`, iar API răspunde `422` cu `containerEphemeralTarget: true`.
 
-### Recomandat: rulați CLI-ul pe gazdă și OmniRoute în Docker
+### Recomandat: rulați CLI pe gazdă, OmniRoute în Docker
 
-Containerul furnizează API-ul; CLI-ul configurează instrumentele de pe gazdă.
+Recipientul servește API; CLI vă configurează instrumentele gazdă.
 
 ```bash
 docker compose --profile base up -d
 
-npm install -g omniroute
-omniroute connect http://localhost:20128   # direcționează CLI-ul către container
-omniroute setup-codex                      # scrie în directorul real ~/.codex de pe gazdă
+npm install -g --ignore-scripts --include=optional omniroute
+omniroute connect http://localhost:20128   # point the CLI at the container
+omniroute setup-codex                      # writes the real ~/.codex on your host
 ```
 
-Aceasta este alegerea potrivită atunci când Codex, Claude Code, Cursor sau instrumente similare rulează pe
-laptopul dvs. — aceasta fiind configurația obișnuită.
+Aceasta este alegerea potrivită atunci când Codex, Claude Code, Cursor sau similar rulează pe laptopul tău — care este configurația obișnuită.
 
-### Alternativă: montați prin bind directoarele de configurare ale gazdei (profilul `host`)
+### Alternativă: bind-mount dir-urile de configurare a gazdei (profil `host` )
 
-Dacă doriți ca însuși containerul să scrie configurația de pe gazdă, montați
-directoarele în container și setați `CLI_CONFIG_HOME` la rădăcina montării. Profilul `host`
-face deja acest lucru:
+Dacă doriți ca containerul în sine să scrie configurația gazdei dvs., montați directoarele și indicați `CLI_CONFIG_HOME` la rădăcina de montare. Profilul `host` face deja acest lucru:
 
 ```yaml
 environment:
@@ -158,44 +149,19 @@ volumes:
   - ~/.claude:/host-home/.claude:rw
 ```
 
-Montarea prin bind este cea care face calea demnă de încredere: OmniRoute citește
-`/proc/self/mountinfo` și permite scrierea în căile montate (și în directoarele
-ai căror copii sunt puncte de montare, exact ca în structura `/host-home` de mai sus), refuzând
-în continuare scrierea în cele nemontate.
+O montare legată este ceea ce face calea demnă de încredere: OmniRoute citește `/proc/self/mountinfo` și permite scrierile în căile montate (și în directoare ale căror copii sunt monturi, care este exact forma `/host-home` de mai sus) în timp ce le refuză pe cele nemontate.
 
-### Soluție de rezervă: configurați CLI-urile proprii ale containerului (utilizați cu moderație)
+### Trapa de evacuare: configurați propriul CLIs al containerului (utilizați cu moderație)
 
-Atunci când CLI-urile se află efectiv în interiorul containerului (profilul `cli`), scrierea
-este intenționată. Transmiteți `--allow-container-write` oricărei comenzi `setup-*` sau setați
-`OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` pentru server. Scrierea continuă
-cu un avertisment că datele nu vor supraviețui containerului.
+Când CLIs trăiește cu adevărat în interiorul containerului (profilul `cli` ), scrierea este intenționată. Transmiteți `--allow-container-write` la orice comandă `setup-*` sau setați `OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` pentru server. Scrierea continuă cu un avertisment că nu va supraviețui containerului.
 
-> **Avertisment de securitate — profilul `cli` + montarea `docker.sock`.**
-> Profilul `cli` montează prin bind `/var/run/docker.sock`, astfel încât mecanismul de
-> actualizare automată din container să poată recrea stiva folosind daemonul gazdei
-> (`src/lib/system/autoUpdate.ts` verifică existența acelui socket și omite
-> calea Docker atunci când acesta lipsește). Acel socket este **o limită de încredere
-> echivalentă cu accesul root pe gazdă**: orice poate să îl acceseze controlează daemonul Docker al gazdei ca
-> root — poate crea, inspecta, opri și elimina orice container de pe gazdă.
-> Implicații:
+> **Avertisment de securitate — `cli` profile + `docker.sock` mount.** Profilul `cli` bind-mounts `/var/run/docker.sock`, astfel încât actualizatorul automat din container să poată recrea stiva de la demonul gazdă (sonde `src/lib/system/autoUpdate.ts` pentru acel soclu și omite calea Docker atunci când este absent). Priza aceea este** o graniță de încredere gazdă-rădăcină** : orice poate ajunge la el conduce demonul Docker gazdă ca root — acesta poate crea, inspecta, opri și elimina orice container de pe gazdă. Implicații:
 >
-> 1. **Nu expuneți niciodată portul profilului `cli` în rețea.** Publicați-l
->    pe `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`)
->    — un profil `cli` accesibil din LAN transformă orice RCE la nivelul panoului de control în
->    compromiterea completă a gazdei.
-> 2. **Nu montați prin bind directoare suplimentare ale gazdei în profilul `cli`.**
->    Socketul Docker împreună cu orice montare suplimentară oferă containerului acces complet de
->    citire/scriere la sistemul dvs. de fișiere și la configurația gazdei. Dacă un instrument trebuie să
->    acceseze un proiect, rulați-l local folosind binarul CLI — nu îl montați
->    în containerul `cli`.
+> 1. **Nu expuneți niciodată portul profilului `cli` la rețea.** Publicați-l pe `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`) — un profil `cli` accesibil prin LAN transformă orice RCE la nivel de tablou de bord într-un compromis complet de gazdă. 2.** Nu legați niciun director gazdă suplimentar în profilul `cli`.** Socket-ul Docker plus orice montare suplimentară oferă containerului read/write complet sistemului de fișiere și configurației gazdei. Dacă aveți nevoie de un instrument pentru a vedea un proiect, rulați-l local cu binarul CLI — nu îl montați în containerul `cli`.
 >
-> Dacă nu aveți nevoie de actualizare automată din container, nu activați profilul `cli`
-> (`COMPOSE_PROFILES=core,redis` sau o variantă mai scurtă). Celelalte profiluri nu
-> montează socketul Docker.
+> Dacă nu aveți nevoie de actualizarea automată în container, lăsați profilul `cli` dezactivat (`COMPOSE_PROFILES=core,redis` sau mai scurt). Celelalte profile nu monteaza priza Docker.
 >
-> Consultați `docs/security/MITM-TPROXY-DECRYPT.md` (git; necompilat în `/docs`) pentru modelul de amenințări asociat
-> atacurilor MITM și `docs/security/SUPPLY_CHAIN.md` pentru
-> lanțul de proveniență al binarelor `codex`/`claude-code`/`droid`/`openclaw`.
+> Consultați `docs/security/MITM-TPROXY-DECRYPT.md` (git; necompilat în `/docs`) pentru modelul de amenințare asociat în jurul MITM și `docs/security/SUPPLY_CHAIN.md` pentru lanțul binar de proveniență `codex`/`claude-code`/`droid`/`openclaw`.
 
 ## Sidecar Redis
 
@@ -229,9 +195,52 @@ Variabile de mediu asociate:
 docker compose up -d --scale redis=0
 ```
 
-## Producția Compoziție
+## Qdrant Sidecar
 
-Pentru un instantaneu de producție izolat care rulează împreună cu dev, utilizați `docker-compose.prod.yml`.
+Profilul `memory` rulează Qdrant ca magazin de vectori opțional. Consultați [Sistemul de memorie](../frameworks/MEMORY.md) pentru a afla când să îl utilizați.
+
+O nouă instalare nu necesită pas suplimentar: `docker compose --profile memory up -d` creează un volum gol.
+
+### Actualizarea unui volum Qdrant existent
+
+Qdrant nu acceptă sărirea versiunilor minore pe un singur nod: fiecare pornire migrează stocarea de la minorul anterior. Pornirea imaginii curente pe un volum mai vechi se poate opri la pornirea cu `Failed to read segment state`. Treceți volumul `omniroute-qdrant-data` prin cel mai recent patch al fiecărui minor înainte de a începe noul fișier de compunere.
+
+1. Opriți sidecar-ul și salvați o copie a volumului în directorul curent:
+
+   ```bash
+   docker compose --profile memory rm --stop --force qdrant
+   docker run --rm --entrypoint tar \
+     -v omniroute-qdrant-data:/qdrant/storage:ro -v "$PWD:/backup" \
+     docker.io/qdrant/qdrant:v1.17.1 czf /backup/qdrant-storage.tgz -C /qdrant/storage .
+   ```
+
+2. Începeți fiecare versiune o dată, în ordine. Bucla se oprește la prima versiune care nu pornește sau nu devine gata:
+
+   ```bash
+   for version in v1.17.1 v1.18.3 v1.19.2 v1.20.4; do
+     if ! docker run -d --name qdrant-upgrade -p 127.0.0.1:6333:6333 \
+       -v omniroute-qdrant-data:/qdrant/storage "docker.io/qdrant/qdrant:$version"; then
+       echo "Qdrant $version did not start. Free port 6333 and remove any leftover qdrant-upgrade container."
+       break
+     fi
+     if ! timeout 300 bash -c 'until curl -fs -o /dev/null http://127.0.0.1:6333/readyz; do sleep 2; done'; then
+       docker logs --tail 50 qdrant-upgrade
+       echo "Qdrant $version did not become ready"
+       break
+     fi
+     docker stop qdrant-upgrade && docker rm qdrant-upgrade
+   done
+   ```
+
+3. Porniți din nou sidecar: `docker compose --profile memory up -d`.
+
+Omite versiunile pe care volumul tău a rulat deja. OmniRoute v3.8.55 și anterioare livrate Qdrant v1.12.4 și v3.8.56 livrate v1.17.1; bucla începe la v1.17.1 deoarece deschide spațiul de stocare scris de v1.12.4.
+
+Dacă un pas nu reușește, scoateți containerul `qdrant-upgrade` și restaurați `qdrant-storage.tgz` în volum înainte de a încerca din nou. OmniRoute continuă să funcționeze între timp: recuperarea revine la magazinul local când Qdrant nu este accesibil.
+
+## Producție Compoziție
+
+Pentru un instantaneu de producție izolat care rulează alături de dev, utilizați `docker-compose.prod.yml`.
 
 | Detaliu                              | Valoare                                                                          |
 | ------------------------------------ | -------------------------------------------------------------------------------- |
@@ -239,7 +248,7 @@ Pentru un instantaneu de producție izolat care rulează împreună cu dev, util
 | Port implicit pentru tabloul de bord | `PROD_DASHBOARD_PORT=20130` (mapată la `${DASHBOARD_PORT:-20128}` intern)        |
 | Port API implicit                    | `PROD_API_PORT=20131`                                                            |
 | Imagine                              | `omniroute:prod` (construit din ținta `runner-cli` )                             |
-| container Redis                      | `omniroute-redis-prod` (`redis:8.8.5`, volum dedicat `redis-prod-data` )         |
+| container Redis                      | `omniroute-redis-prod` (`redis:8.8.6`, volum dedicat `redis-prod-data` )         |
 | Volumul datelor                      | `omniroute-prod-data` (numit, a persistat pe parcursul reconstruirilor)          |
 | Controale de sănătate                | `node healthcheck.mjs` + `redis-cli ping`, cu `depends_on` gated on Redis health |
 
@@ -276,6 +285,19 @@ docker build --target runner-base -t omniroute:base .
 docker build --target runner-cli  -t omniroute:cli  .
 docker build --target runner-web  -t omniroute:web  .
 ```
+
+### Varianta călită (DHI).
+
+`Dockerfile.hardened` este o imagine de înscriere pentru implementări numai proxy. Copiază aplicația OmniRoute dintr-o imagine `runner-base` într-un timp de rulare al nodului Docker Hardened Images (DHI) fixat în digest și rulează ca UID/GID `1000:1000`. Varianta nu are încă nicio etichetă publicată. Creați-l local după conectarea la `dhi.io`.
+
+```bash
+docker login dhi.io
+docker build -f Dockerfile.hardened \
+  --build-arg OMNIROUTE_IMAGE=ghcr.io/cheaper-inference/omniroute:next \
+  -t omniroute:hardened .
+```
+
+Runtime-ul este livrat fără un shell, npm, libsecret sau furnizor CLIs. Caracteristicile care lansează acele CLIs, instalează servicii încorporate prin npm, citesc brelocul Linux prin libsecret sau rulează comenzi prin `sh` nu sunt disponibile. Reconstruiți și redistribuiți de la gazdă pentru a actualiza imaginea. Tabloul de bord nu îl poate actualiza în loc. Imaginea omite `check-permissions.sh`, deci nu avertizează cu privire la un volum de date nescris și nici nu aplică modificări ale căii de bază ale timpului de execuție.
 
 ### Resurse în timpul construirii
 
@@ -315,8 +337,8 @@ Comportamentul memoriei în Docker:
 
 - Imaginea setează `OMNIROUTE_MEMORY_MB=1024` și derivă `NODE_OPTIONS=--max-old-space-size=1024` din aceasta.
 - Procesul propriu-zis al serverului este pornit de lansatorul autonom, care citește `OMNIROUTE_MEMORY_MB` și adaugă `--max-old-space-size=<OMNIROUTE_MEMORY_MB>`.
-- Nodul folosește ultima valoare `--max-old-space-size` repetată, astfel încât setarea `OMNIROUTE_MEMORY_MB` controlează limita efectivă a heap Docker.
-- Deoarece imaginea o stabilește întotdeauna, funcția de rezervă calibrată de RAM propriu al lansatorului nu se aplică niciodată sub Docker. Creșteți-l în mod explicit pentru volumul de muncă (tabelul de mai jos). `2048` este încă prea mic pentru agentul de codificare `/v1/responses`.
+- Nodul folosește ultima valoare `--max-old-space-size` repetată, astfel încât setarea `OMNIROUTE_MEMORY_MB` controlează limita efectivă de heap Docker.
+- Deoarece imaginea o stabilește întotdeauna, funcția de rezervă calibrată cu RAM propriu al lansatorului nu se aplică niciodată sub Docker. Creșteți-l în mod explicit pentru volumul de muncă (tabelul de mai jos). `2048` este încă prea mic pentru agentul de codificare `/v1/responses`.
 
 <a id="runtime-ram-for-coding-agents"></a>
 

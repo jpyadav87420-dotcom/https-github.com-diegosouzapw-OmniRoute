@@ -15,6 +15,7 @@
 - [Ebusija tal-kontenitur](#container-hardening)
 - [Konfigurazzjoni tal-għodda CLI tal-host meta OmniRoute jaħdem Docker](#configuring-host-cli-tools-when-omniroute-runs-in-docker)
 - [Redis Sidecar](#redis-sidecar)
+- [Qdrant Sidecar](#qdrant-sidecar)
 - [Produzzjoni Ikkomponu](#production-compose)
 - [Stadji Dockerfile](#dockerfile-stages)
 - [Varjabbli Kritiċi tal-Ambjent](#critical-environment-variables)
@@ -115,39 +116,29 @@ docker compose --profile base up -d
 
 Il-muntatura eżistenti `/app/data` tibqa’ writable. Ittestja l-ammont tax-xogħol tiegħek qabel tuża din l-override fil-produzzjoni, peress li jista 'jkollha bżonn tikteb f'mogħdijiet oħra.
 
-## Konfigurazzjoni tal-għodod CLI tal-host meta OmniRoute jaħdem f'Docker
+## Konfigurazzjoni tal-għodda CLI tal-host meta OmniRoute jaħdem Docker
 
-`omniroute setup-codex`, `setup-claude`, `config set <tool>` u l-buttuna
-**Issejvja l-konfigurazzjoni** tad-dashboard kollha jiktbu fajls bħal `~/.codex/*.config.toml`. Dawk il-mogħdijiet
-għandhom tifsira biss fuq il-magna fejn fil-fatt jaħdem is-CLI. Jekk tħaddimhom ġewwa
-l-container, il-kitba tispiċċa fid-direttorju home tal-container stess (`/home/node` —
-l-image taħdem b'`USER node`), fejn l-ebda CLI tal-host qatt mhu se jaqraha u fejn
-titħassar mal-ewwel rikreazzjoni tal-container.
+`omniroute setup-codex`, `setup-claude`, `config set <tool>` u d-dashboard's** Issejvja l-konfigurazzjoni** buttuna kollha tikteb fajls bħal `~/.codex/*.config.toml`. Dawk il-mogħdijiet ifissru biss xi ħaġa fuq il-magna fejn il- CLI attwalment taħdem. Mexxihom ġewwa l-kontenitur u l-kitba tinżel fid-dar tal-kontenitur stess (`/home/node` — the image runs `USER node`), fejn l-ebda host CLI qatt ma jaqrah u fejn jintrema fil-mument li l-kontenitur jiġi rikrejat.
 
-OmniRoute jinduna b'dan u jirrifjuta l-kitba filwaqt li jipprovdi struzzjonijiet minflok
-jirrapporta suċċess li ma tistax tuża: is-CLI joħroġ b'`2`, u l-API twieġeb b'`422`
-bi `containerEphemeralTarget: true`.
+OmniRoute jiskopri dan u jirrifjuta l-kitba bl-istruzzjonijiet minflok ma tirrapporta suċċess li ma tistax tuża: iż- CLI joħroġ minn `2`, u ż- API iwieġeb `422` bi `containerEphemeralTarget: true`.
 
-### Rakkomandat: ħaddem is-CLI fuq il-host, u OmniRoute f'Docker
+### Rakkomandat: mexxi CLI fuq il-host, OmniRoute Docker
 
-Il-container jipprovdi l-API; is-CLI jikkonfigura l-għodod tal-host tiegħek.
+Il-kontenitur iservi API; l- CLI jikkonfigura l-għodod ospitanti tiegħek.
 
 ```bash
 docker compose --profile base up -d
 
-npm install -g omniroute
-omniroute connect http://localhost:20128   # ipponta s-CLI lejn il-container
-omniroute setup-codex                      # jikteb il-~/.codex reali fuq il-host tiegħek
+npm install -g --ignore-scripts --include=optional omniroute
+omniroute connect http://localhost:20128   # point the CLI at the container
+omniroute setup-codex                      # writes the real ~/.codex on your host
 ```
 
-Din hija l-għażla t-tajba meta Codex, Claude Code, Cursor jew għodod simili jaħdmu fuq
-il-laptop tiegħek — li hija l-konfigurazzjoni tas-soltu.
+Din hija l-għażla t-tajba meta Codex, Claude Code, Cursor jew simili jimxu fuq il-laptop tiegħek — li hija s-setup tas-soltu.
 
-### Alternattiva: immonta d-direttorji tal-konfigurazzjoni tal-host b'bind mount (profil `host`)
+### Alternattiva: bind-mount id-dirs tal-konfigurazzjoni tal-host (profil `host` )
 
-Jekk trid li l-container innifsu jikteb il-konfigurazzjoni tal-host tiegħek, immonta
-d-direttorji fih u pponta `CLI_CONFIG_HOME` lejn l-għerq tal-mount. Il-profil `host`
-diġà jagħmel dan:
+Jekk trid li l-kontenitur innifsu jikteb il-konfigurazzjoni tal-host tiegħek, mmunta d-direttorji u poġġi `CLI_CONFIG_HOME` fl-għerq tal-muntatura. Il-profil `host` diġà jagħmel dan:
 
 ```yaml
 environment:
@@ -158,44 +149,19 @@ volumes:
   - ~/.claude:/host-home/.claude:rw
 ```
 
-Bind mount huwa dak li jagħmel il-mogħdija affidabbli: OmniRoute jaqra
-`/proc/self/mountinfo` u jippermetti kitbiet f'mogħdijiet immuntati (u f'direttorji
-li t-tfal tagħhom huma mounts, li hija eżattament l-istruttura ta' `/host-home` hawn fuq) filwaqt li
-xorta jirrifjuta dawk mhux immuntati.
+Bind mount huwa dak li jagħmel il-mogħdija affidabbli: OmniRoute jaqra `/proc/self/mountinfo` u jippermetti jikteb fuq mogħdijiet immuntati (u għal direttorji li t-tfal tagħhom huma mounts, li hija eżattament il-forma `/host-home` hawn fuq) filwaqt li xorta tirrifjuta dawk mhux immuntati.
 
-### Soluzzjoni ta' emerġenza: ikkonfigura s-CLIs tal-container stess (uża b'kawtela)
+### Bokkaport tal-ħarba: ikkonfigura CLIs tal-kontenitur stess (uża ftit)
 
-Meta s-CLIs ikunu ġenwinament jinsabu ġewwa l-container (il-profil `cli`), il-kitba
-tkun intenzjonata. Għaddi `--allow-container-write` lil kwalunkwe kmand `setup-*`, jew issettja
-`OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` għas-server. Il-kitba titwettaq
-bi twissija li mhix se tibqa' teżisti wara l-container.
+Meta l- CLIs ġenwinament jgħixu ġewwa l-kontenitur (il-profil `cli` ), il-kitba hija intenzjonali. Għaddi `--allow-container-write` lil kwalunkwe kmand `setup-*`, jew issettja `OMNIROUTE_ALLOW_CONTAINER_CONFIG_WRITE=true` għas-server. Il-kitba tipproċedi bi twissija li mhux se tibqa' ħaj mill-kontenitur.
 
-> **Twissija ta' sigurtà — profil `cli` + mount ta' `docker.sock`.**
-> Il-profil `cli` jagħmel bind mount ta' `/var/run/docker.sock` sabiex l-aġġornatur
-> awtomatiku fil-container ikun jista' jirrikrea l-istack mid-daemon tal-host
-> (`src/lib/system/autoUpdate.ts` jiċċekkja jekk dak is-socket jeżistix u jaqbeż il-mogħdija
-> ta' Docker meta ma jkunx preżenti). Dak is-socket huwa **konfini ta' fiduċja b'livell root
-> fuq il-host**: kull ħaġa li tista' taċċessah tikkontrolla d-daemon ta' Docker tal-host bħala
-> root — tista' toħloq, tispezzjona, twaqqaf u tneħħi kwalunkwe container fuq il-host.
-> Implikazzjonijiet:
+> **Twissija tas-sigurtà — `cli` profile + `docker.sock` mount.** Il-profil `cli` bind-mounts `/var/run/docker.sock` sabiex l-awto-updater fil-kontenitur ikun jista' jerġa' joħloq il-munzell mid-daemon ospitanti (sondi `src/lib/system/autoUpdate.ts` għal dak is-sokit u jaqbeż il-mogħdija Docker meta tkun assenti). Dak is-sokit hu** fruntiera ta' fiduċja host-root** : kull ħaġa li tista' tilħaqha tmexxi l-host Docker daemon bħala root — jista' joħloq, jispezzjona, iwaqqaf u jneħħi kwalunkwe kontenitur fuq l-host. Implikazzjonijiet:
 >
-> 1. **Qatt tesponi l-port tal-profil `cli` għan-network.** Ippubblikah
->    fuq `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`)
->    — profil `cli` aċċessibbli mil-LAN ibiddel kwalunkwe RCE fil-livell tad-dashboard fi
->    kompromess sħiħ tal-host.
-> 2. **Tagħmilx bind mount ta' direttorji addizzjonali tal-host fil-profil `cli`.**
->    Is-socket ta' Docker flimkien ma' kwalunkwe mount ieħor jagħti lill-container aċċess sħiħ
->    ta' qari/kitba għas-sistema tal-fajls u l-konfigurazzjoni tal-host tiegħek. Jekk teħtieġ li għodda
->    tara proġett, ħaddimha lokalment bil-binarju tas-CLI — timmontahiex
->    fil-container `cli`.
+> 1. **Qatt ma tesponi l-port tal-profil `cli` għan-netwerk.** Ippubblikaha fuq `127.0.0.1` (`ports: "127.0.0.1:${DASHBOARD_PORT:-20128}:..."`) — profil `cli` li jista' jintlaħaq minn LAN jibdel kwalunkwe RCE fil-livell tad-dashboard f'kompromess sħiħ tal-host. 2.** Tgħaqqadx direttorji ta' l-ospitanti żejda fil-profil `cli`.** Is-sokit Docker flimkien ma 'kwalunkwe muntatura oħra tagħti l-kontenitur read/write sħiħ lis-sistema tal-fajls u l-konfigurazzjoni tal-host tiegħek. Jekk għandek bżonn għodda biex tara proġett, mexxih lokalment maż- CLI binary — immuntahx fil-kontenitur `cli`.
 >
-> Jekk m'għandekx bżonn aġġornament awtomatiku fil-container, tixgħelx il-profil `cli`
-> (`COMPOSE_PROFILES=core,redis` jew iqsar). Il-profili l-oħra ma
-> jimmontawx is-socket ta' Docker.
+> Jekk m'għandekx bżonn aġġornament awtomatiku fil-kontenitur, ħalli l-profil `cli` off (`COMPOSE_PROFILES=core,redis` jew iqsar). Il-profili l-oħra ma jintramawx is-sokit Docker.
 >
-> Ara `docs/security/MITM-TPROXY-DECRYPT.md` (git; mhux ikkompilat f'`/docs`) għall-mudell relatat tat-theddid
-> madwar MITM, u `docs/security/SUPPLY_CHAIN.md` għall-katina tal-provenjenza tal-binarji
-> `codex`/`claude-code`/`droid`/`openclaw`.
+> Ara `docs/security/MITM-TPROXY-DECRYPT.md` (git; mhux miġbura `/docs`) għall-mudell ta' theddid relatat madwar MITM, u `docs/security/SUPPLY_CHAIN.md` għall-katina ta' provenjenza binarja `codex`/`claude-code`/`droid`/`openclaw`.
 
 ## Sidecar ta’ Redis
 
@@ -229,6 +195,49 @@ Varjabbli tal-ambjent relatati:
 docker compose up -d --scale redis=0
 ```
 
+## Qdrant Sidecar
+
+Il-profil `memory` jmexxi Qdrant bħala maħżen tal-vettur fakultattiv. Ara [Sistema tal-memorja](../frameworks/MEMORY.md) għal meta tużaha.
+
+Installazzjoni ġdida ma teħtieġ l-ebda pass żejjed: `docker compose --profile memory up -d` joħloq volum vojt.
+
+### Aġġornament ta 'volum Qdrant eżistenti
+
+Qdrant ma jappoġġjax taqbeż verżjonijiet minuri fuq nodu wieħed: kull bidu jemigra l-ħażna mill-minuri preċedenti. Il-bidu tal-immaġni kurrenti fuq volum anzjani jista 'jieqaf mal-istartjar `Failed to read segment state`. Pass il-volum `omniroute-qdrant-data` permezz ta 'l-aħħar garża ta' kull minuri qabel tibda l-fajl kompost ġdid.
+
+1. Waqqaf is-sidecar u ssejvja kopja tal-volum fid-direttorju kurrenti:
+
+   ```bash
+   docker compose --profile memory rm --stop --force qdrant
+   docker run --rm --entrypoint tar \
+     -v omniroute-qdrant-data:/qdrant/storage:ro -v "$PWD:/backup" \
+     docker.io/qdrant/qdrant:v1.17.1 czf /backup/qdrant-storage.tgz -C /qdrant/storage .
+   ```
+
+2. Ibda kull verżjoni darba, fl-ordni. Il-linja tieqaf fl-ewwel verżjoni li ma tibdax jew ma ssirx lesta:
+
+   ```bash
+   for version in v1.17.1 v1.18.3 v1.19.2 v1.20.4; do
+     if ! docker run -d --name qdrant-upgrade -p 127.0.0.1:6333:6333 \
+       -v omniroute-qdrant-data:/qdrant/storage "docker.io/qdrant/qdrant:$version"; then
+       echo "Qdrant $version did not start. Free port 6333 and remove any leftover qdrant-upgrade container."
+       break
+     fi
+     if ! timeout 300 bash -c 'until curl -fs -o /dev/null http://127.0.0.1:6333/readyz; do sleep 2; done'; then
+       docker logs --tail 50 qdrant-upgrade
+       echo "Qdrant $version did not become ready"
+       break
+     fi
+     docker stop qdrant-upgrade && docker rm qdrant-upgrade
+   done
+   ```
+
+3. Erġa ibda s-sidecar: `docker compose --profile memory up -d`.
+
+Aqbeż il-verżjonijiet li l-volum tiegħek diġà mexa fuqhom. OmniRoute v3.8.55 u preċedenti mibgħuta Qdrant v1.12.4, u v3.8.56 mibgħuta v1.17.1; il-linja tibda f'v1.17.1 minħabba li tiftaħ il-ħażna miktuba minn v1.12.4.
+
+Jekk pass ifalli, neħħi l-kontenitur `qdrant-upgrade` u restawra `qdrant-storage.tgz` fil-volum qabel ma terġa' tipprova. OmniRoute jibqa' jaħdem sadattant: l-irkupru jaqa' lura fil-maħżen lokali meta Qdrant ma jkunx jista' jintlaħaq.
+
 ## Produzzjoni Ikkomponu
 
 Għal stampa ta' produzzjoni iżolata li taħdem flimkien ma' dev, uża `docker-compose.prod.yml`.
@@ -239,7 +248,7 @@ Għal stampa ta' produzzjoni iżolata li taħdem flimkien ma' dev, uża `docker-
 | Port tad-dashboard default | `PROD_DASHBOARD_PORT=20130` (mappat għal `${DASHBOARD_PORT:-20128}` intern)      |
 | Default API port           | `PROD_API_PORT=20131`                                                            |
 | Immaġni                    | `omniroute:prod` (mibnija minn `runner-cli` target)                              |
-| Redis container            | `omniroute-redis-prod` (`redis:8.8.5`, volum dedikat `redis-prod-data` )         |
+| Redis container            | `omniroute-redis-prod` (`redis:8.8.6`, volum dedikat `redis-prod-data` )         |
 | Volum tad-dejta            | `omniroute-prod-data` (imsemmi, ippersisti matul il-bini mill-ġdid)              |
 | Kontrolli tas-saħħa        | `node healthcheck.mjs` + `redis-cli ping`, bi `depends_on` gated on Redis health |
 
@@ -276,6 +285,19 @@ docker build --target runner-base -t omniroute:base .
 docker build --target runner-cli  -t omniroute:cli  .
 docker build --target runner-web  -t omniroute:web  .
 ```
+
+### Varjant imwebbes (DHI).
+
+`Dockerfile.hardened` hija immaġni opt-in għal skjeramenti ta' prokura biss. Tikkopja l-applikazzjoni OmniRoute minn immaġni `runner-base` f'runtime ta' Node Docker imwebbes immaġini mwebbsa b'diġest-pinned (DHI) u taħdem bħala UID/GID `1000:1000`. Il-varjant għadu m'għandux tikketta ppubblikata. Ibniha lokalment wara li tidħol `dhi.io`.
+
+```bash
+docker login dhi.io
+docker build -f Dockerfile.hardened \
+  --build-arg OMNIROUTE_IMAGE=ghcr.io/cheaper-inference/omniroute:next \
+  -t omniroute:hardened .
+```
+
+Ir-runtime vapuri mingħajr shell, npm, libsecret, jew bundled provider CLIs. Il-karatteristiċi li jniedu dawk CLIs, jinstallaw servizzi inkorporati permezz ta' npm, jaqraw il-keychain Linux permezz ta' libsecret, jew imexxu kmandi permezz `sh` mhumiex disponibbli. Ibni mill-ġdid u skjeta mill-ġdid mill-host biex taġġorna l-immaġni. Id-dashboard ma jistax jaġġornah f'postu. L-immaġni taqbeż `check-permissions.sh`, u għalhekk ma twissix dwar volum ta' dejta li ma tistax tinkiteb jew tapplika bidliet fil-mogħdija bażi tar-runtime.
 
 ### Riżorsi fil-ħin tal-bini
 

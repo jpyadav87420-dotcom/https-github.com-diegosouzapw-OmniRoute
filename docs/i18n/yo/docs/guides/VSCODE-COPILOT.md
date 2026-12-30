@@ -24,7 +24,7 @@ Fi aworan pamọ sori** 2026-12-02 (13:25 UTC)** , itusilẹ lọwọlọwọ:**
 
 ## Ṣeto
 
-1. **Ṣiṣe OmniRoute** — `npm install -g omniroute && omniroute` (dasibodu lori `http://localhost:20128`).
+1. **Ṣiṣe OmniRoute** : fi sori ẹrọ pẹlu `npm install -g --ignore-scripts --include=optional omniroute`, lẹhinna ṣiṣe `omniroute` (dashboard lori `http://localhost:20128`).
 2. **Fi itẹsiwaju sii** — search "OmniRoute" ni wiwo awọn amugbooro.
 3. **Sopọ** — tọju `http://localhost:20128` aiyipada tabi ṣeto URL olupin rẹ ati bọtini API nipasẹ**OmniRoute: Ṣakoso awọn Asopọmọra** .
 4. **Yan awoṣe kan** — Copilot Awo → awoṣe picker →** Ṣakoso Awọn awoṣe…** →**OmniRoute** , lẹhinna fi ami si ohun ti o fẹ.
@@ -76,7 +76,7 @@ Katalogi ti o han tẹle awọn isopọ atunto olupin rẹ, awọn olupese ti ko
 
 `omnicopilot.dashboardOpen: "editor"` ṣe dasibodu OmniRoute ni taabu olootu nipasẹ Ẹrọ aṣawakiri Rọrun dipo aṣawakiri ita. Ifibọ jẹ** jáde-ni lori olupin** nipasẹ `DASHBOARD_ALLOW_EMBED=vscode`, eyiti o nṣe iranṣẹ awọn oju-iwe HTML pẹlu `frame-ancestors 'self' vscode-webview:` dipo `frame-ancestors 'none'` + `X-Frame-Options: DENY` aiyipada. Ilẹ API (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) tọju awọn akọle ti o muna ni ọna boya.
 
-> **Ifibọ nilo asia akoko-kiko.** Next.js ṣe akopọ `headers()` sinu ifihan ipa ọna, nitorinaa `next.config.mjs` ka oniyipada lakoko ti a ti kọ lapapo (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). Gbigbe okeere ni iwaju olupin ti a ti kọ tẹlẹ ko yipada ohunkohun — awọn akọle ti wa ni ndin.
+> **Ifibọ nbeere asia akoko-kikọ.** Next.js ṣe akopọ `headers()` sinu ifihan ipa ọna, nitorinaa `next.config.mjs` ka oniyipada lakoko ti a ti kọ lapapo (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). Gbigbe okeere ni iwaju olupin ti a ti kọ tẹlẹ ko yipada ohunkohun — awọn akọle ti wa ni ndin.
 
 ```bash
 # the variable has to be present on the BUILD command
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Bii o ti fi sori ẹrọ       | Ṣe o le mu ifibọ ṣiṣẹ?                                                                                                                 |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Lati orisun                | Ṣeto oniyipada lori aṣẹ kikọ, bi loke                                                                                                  |
-| `npm install -g omniroute` | Apopọ ti a tẹjade n gbe lapapo — ti a ti kọ tẹlẹ lati orisun dipo                                                                      |
-| aworan Docker              | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — aworan ti a ti kọ tẹlẹ lori Docker Hub ko ṣiṣẹ ni ifibọ |
+| Bii o ti fi sori ẹrọ   | Ṣe o le mu ifibọ ṣiṣẹ?                                                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Lati orisun            | Ṣeto oniyipada lori aṣẹ kikọ, bi loke                                                                                                  |
+| npm agbaye fi sori ẹrọ | Apopọ ti a tẹjade n gbe lapapo — ti a ti kọ tẹlẹ lati orisun dipo                                                                      |
+| aworan Docker          | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — aworan ti a ti kọ tẹlẹ lori Docker Hub ko ṣiṣẹ ni ifibọ |
 
 Laisi ifibọ-ṣiṣẹ kikọ oju-iwe naa kọ lati ṣe fireemu, ifaagun ṣe iwari pe lati awọn akọle idahun ati ṣubu pada si aṣawakiri ita — ko si ohun ti o fọ, ati pe o sọ bẹ lẹẹkan. Wo [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) ati atejade [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

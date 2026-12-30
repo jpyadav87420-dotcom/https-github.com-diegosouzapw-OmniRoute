@@ -12,24 +12,25 @@ Běžné problémy a jejich řešení pro OmniRoute.
 
 ---
 
-## Rychlý přehled
+## Rychlá reference
 
-**Používáte OmniRoute poprvé?** Začněte zde — tímto vyřešíte 90 % problémů:
+**Jste v OmniRoute noví?** Začněte zde — tyto řeší 90 % problémů:
 
-| Zobrazuje se mi                 | Co to znamená                                                | Co udělat                                                                                                    |
-| ------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| „Nelze se připojit“             | OmniRoute není spuštěný                                      | Spusťte `omniroute` nebo `docker restart omniroute`                                                          |
-| „Neplatný klíč API“             | Váš klíč je nesprávný nebo vypršel                           | Znovu zkopírujte klíč z webu poskytovatele                                                                   |
-| „Překročen limit požadavků“     | Odesíláte příliš mnoho požadavků                             | Počkejte 1 minutu nebo použijte `model: "auto"` pro automatické záložní řešení                               |
-| „Překročena kvóta“              | Vyčerpali jste bezplatnou/placenou kvótu                     | Připojte další poskytovatele nebo použijte bezplatné poskytovatele (Kiro, Pollinations)                      |
-| „Pomalé odpovědi“               | Poskytovatel je vytížený nebo příliš vzdálený                | Použijte `model: "auto/fast"` nebo připojte rychlejšího poskytovatele (Groq, Cerebras)                       |
-| „Použit nesprávný poskytovatel“ | `auto` vybralo jiného poskytovatele                          | To je normální! `auto` vybírá nejlepšího. Konkrétního poskytovatele vynutíte pomocí `model: "openai/gpt-4o"` |
-| „502 Chybná brána“              | Poskytovatel je mimo provoz                                  | Počkejte a zkuste to znovu nebo použijte `model: "auto"` pro přepnutí poskytovatele                          |
-| „401 Neautorizováno“            | Vaše přihlašovací údaje jsou nesprávné                       | Zkontrolujte svůj klíč API nebo se znovu ověřte pomocí OAuth                                                 |
-| „omniroute nebyl rozpoznán“     | V proměnné PATH systému Windows chybějí globální moduly node | Přidejte globální prefix npm do proměnné PATH systému Windows. Zjistíte jej pomocí `npm config get prefix`.  |
-| „429 Příliš mnoho požadavků“    | Byl překročen limit požadavků                                | Počkejte 1 minutu nebo připojte další poskytovatele                                                          |
+| Já to vidím                        | Co to znamená                               | co dělat                                                                                                     |
+| ---------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| "Nelze se připojit"                | OmniRoute neběží                            | Spusťte `omniroute` nebo `docker restart omniroute`                                                          |
+| "Neplatný klíč API "               | Váš klíč je chybný nebo vypršela platnost   | Znovu zkopírujte klíč z webu poskytovatele                                                                   |
+| "Překročen limit sazby"            | Posíláte příliš mnoho požadavků             | Počkejte 1 minutu, nebo použijte `model: "auto"` pro automatický přechod                                     |
+| "Kvóta překročena"                 | Vyčerpali jste svou kvótu free/paid         | Připojte více poskytovatelů nebo použijte bezplatné poskytovatele (Kiro, Pollinations)                       |
+| "Pomalé reakce"                    | Poskytovatel je zaneprázdněn nebo je daleko | Použijte `model: "auto/fast"` nebo připojte rychlejšího poskytovatele (Groq, Cerebras)                       |
+| "Použil nesprávný poskytovatel"    | `auto` vybral jiného poskytovatele          | To je normální! `auto` vybere tu nejlepší. Vynutit konkrétního poskytovatele pomocí `model: "openai/gpt-4o"` |
+| "502 Bad Gateway"                  | Poskytovatel je mimo provoz                 | Počkejte a zkuste to znovu, nebo použijte `model: "auto"` k přepnutí poskytovatele                           |
+| "401 neoprávněné"                  | Vaše přihlašovací údaje jsou špatné         | Zkontrolujte svůj klíč API nebo se znovu ověřte pomocí OAuth                                                 |
+| "omniroute není rozpoznán"         | Windows PATH chybí globální složka npm      | Přidejte tuto složku do PATH. Viz [kroky](#windows-omniroute-is-not-recognized).                             |
+| Zapomněli jste heslo palubní desky | Heslo nelze přečíst zpět                    | Nastavte nový z terminálu. Viz [kroky](#forgot-the-dashboard-password).                                      |
+| "429 příliš mnoho požadavků"       | Sazba omezená                               | Počkejte 1 minutu nebo připojte více poskytovatelů                                                           |
 
-**Stále máte potíže?** Níže si přečtěte [podrobné řešení problémů](#podrobné-řešení-problémů) nebo se zeptejte na [Discordu](https://discord.gg/U47eFqAXCn).
+**Stále zaseknutý?** Podívejte se na [podrobné odstraňování problémů](#detailed-troubleshooting) níže nebo se zeptejte na [Discord](https://discord.gg/U47eFqAXCn).
 
 ---
 
@@ -77,26 +78,24 @@ Chcete-li limit zvýšit, uložte vyšší hodnotu na `/dashboard/settings/advan
 
 <a id="npm-install-warnings-eresolve--peer--deprecated"></a>
 
-## Varování při npm install (ERESOLVE / peer / deprecated)
+## Varování instalace npm (ERESOLVE / peer / zastaralé)
 
-Při spuštění `npm install -g omniroute` se může zobrazit velké množství varování, například `npm warn ERESOLVE`, upozornění na partnerské závislosti a zprávy `deprecated`. **Tato varování jsou očekávaná a neškodná.** Instalace proběhla úspěšně, pokud se ve výstupu zobrazí `added <N> packages`.
+Když nainstalujete OmniRoute pomocí npm, můžete vidět zeď s varováními, jako je `npm warn ERESOLVE`, upozornění na vzájemnou závislost a zprávy `deprecated`.** Ty jsou očekávané a neškodné.** Vaše instalace byla úspěšná, pokud ve výstupu vidíte `added <N> packages`.
 
-Chcete-li potlačit varování týkající se řešení partnerských závislostí, použijte podporovaný způsob instalace OmniRoute:
+Chcete-li potlačit upozornění na rozlišení vzájemné závislosti, přidejte `--legacy-peer-deps` do příkazu install:
 
 ```bash
-npm install -g omniroute --legacy-peer-deps
+npm install -g --ignore-scripts --include=optional --legacy-peer-deps omniroute
 ```
 
-`--legacy-peer-deps` potlačí pouze `ERESOLVE` a upozornění na partnerské závislosti. Upozornění na zastaralé balíčky zůstanou viditelná, protože pocházejí z tranzitivních balíčků třetích stran; neznamenají, že instalace selhala.
+`--legacy-peer-deps` potlačí pouze upozornění `ERESOLVE` a peer-dependence. Oznámení o ukončení podpory zůstávají viditelná, protože pocházejí z přechodných balíčků třetích stran; neznamenají, že se instalace nezdařila.
 
-Varování pocházejí ze zastaralých rozsahů partnerských závislostí v balíčcích třetích stran, které OmniRoute nemůže ovlivnit:
+Varování pocházejí ze zastaralých rozsahů závislosti na peer-dependence v balíčcích třetích stran OmniRoute nekontroluje:
 
-1. **`marked-terminal` vyžaduje `marked >=1 <16`, nalezeno `marked@18`** — v praxi funguje správně; nadřazený rozsah partnerské závislosti je pouze zastaralý.
-2. **`deprecated prebuild-install@7.1.3`** — tranzitivní pomocný nástroj pro stahování nativních binárních souborů. Nepoužívá se
-   k instalaci připnuté transportní vazby `wreq-js` a neznamená, že nastavení transportu poskytovatele webových souborů cookie
-   selhalo.
+1. **`marked-terminal` chce `marked >=1 <16`, našel `marked@18`** — funguje v praxi dobře; upstream peer range je prostě zastaralý.
+2. **`deprecated prebuild-install@7.1.3`** — tranzitivní pomocník pro nativní binární načítání. Nepoužívá se k instalaci připnuté vazby přenosu `wreq-js` a neindikuje, že nastavení přenosu poskytovatele webových souborů cookie selhalo.
 
-**Není nutná žádná akce** — varování nelze zcela potlačit bez vytvoření vlastních verzí nadřazených balíčků.
+**Není potřeba žádná akce** — varování nelze úplně umlčet bez rozvětvení upstream balíčků.
 
 ---
 
@@ -144,27 +143,95 @@ Pokladna ve výchozím nastavení blokuje háky životního cyklu. `setup:dev` p
 
 ---
 
+## Windows: `omniroute` není rozpoznáno
+
+Instalace skončila, ale Windows se nepodívá do složky, kam npm vkládá globální příkazy.
+
+1. Ukaž tu složku:
+
+   ```bash
+   npm config get prefix
+   ```
+
+   Obvykle je to `C:\Users\<you>\AppData\Roaming\npm`.
+
+2. Otevřete nabídku Start a vyhledejte** Upravte proměnné prostředí pro svůj účet** . Vyberte `Path` →** Upravit** →** Nový** , vložte složku a potvrďte.
+3. Otevřete nový terminál. Terminály, které již byly otevřené, si ponechávají staré `PATH`. Pokud používáte terminál VS Code, zcela zavřete VS Code a znovu jej otevřete.
+4. Zkontrolujte to:
+
+   ```bash
+   omniroute --version
+   ```
+
+Pokud stále není nalezen, spusťte `npm list -g omniroute`. Prázdný seznam znamená, že instalace nebyla dokončena, takže spusťte [příkaz install](#npm-install-scripts-blocked-warning-global-install) znovu.
+
+### PowerShell říká "spouštění skriptů je v tomto systému zakázáno"
+
+npm a `omniroute` začínají přes soubory skriptů v PowerShell a Windows PowerShell ve výchozím nastavení blokuje soubory skriptů. Místo toho spusťte stejné příkazy v příkazovém řádku: otevřete nabídku Start, zadejte `cmd` a stiskněte klávesu Enter. Nemusíte měnit bezpečnostní politiku.
+
+---
+
+## Zapomněli jste heslo řídicího panelu
+
+OmniRoute ukládá do své databáze pouze hash hesla, takže staré heslo nemůžete přečíst. Můžete nastavit nový s alespoň 8 znaky. Vaši poskytovatelé, API klíče a přístupové klíče zůstanou tak, jak jsou. Po resetování si řídicí panel vyžádá přihlášení a přijme nové heslo, i když bylo přihlášení vypnuto nebo povoleno pouze přístupové klíče.
+
+Pokud stále znáte heslo a chcete jej pouze změnit, použijte** Nastavení** →** Zabezpečení** v palubní desce.
+
+Spusťte příkaz pro instalaci a dvakrát zadejte nové heslo. O několik sekund později se s ním můžete přihlásit. Obvykle není nutné restartovat OmniRoute, ačkoli to příkaz navrhuje. Pokud je na přihlašovací stránce uvedeno „Příliš mnoho neúspěšných pokusů“, počkejte 15 minut nebo restartujte OmniRoute a poté se přihlaste. Pokud nové heslo odmítne, přečtěte si téma [Nové heslo nefunguje](#the-new-password-does-not-work).
+
+### npm nebo zdroj
+
+Spusťte to na počítači, kde je nainstalován OmniRoute :
+
+```bash
+npx omniroute reset-password
+```
+
+### Docker
+
+Se spuštěným kontejnerem to spusťte na počítači, který jej hostí. Nahraďte `omniroute` pokud má váš kontejner jiný název:
+
+```bash
+docker exec -it omniroute node bin/reset-password.mjs
+```
+
+Obrázek obsahuje tento příkaz od verze 3.8.57. Pokud vidíte `Cannot find module`, váš obrázek je starší: aktualizujte jej a poté spusťte příkaz znovu.
+
+### Desktopová aplikace
+
+Aplikace neinstaluje příkaz `omniroute`, takže jej npx stáhne. Potřebujete [podporovanou verzi Node.js](#nodejs-compatibility) na stejném počítači a první stažení může trvat několik minut. Spusťte to v terminálu a odpovězte `y` pokud npx požádá o instalaci balíčku:
+
+```bash
+npx omniroute reset-password
+```
+
+### "Databáze nenalezena"
+
+Příkaz hledá ve stejné datové složce jako server a desktopová aplikace a zpráva ukazuje, která z nich. Pokud spustíte OmniRoute s vlastním `DATA_DIR`, nastavte stejné `DATA_DIR` v terminálu před spuštěním příkazu. V aplikaci pro stolní počítače je** Zapomněli jste heslo?** stránka zobrazuje složku, kterou používá.
+
+### Nové heslo nefunguje
+
+- Pokud váš řídicí panel přijímá pouze přihlášení OIDC, nové heslo to nezmění. Přihlaste se pomocí OIDC.
+- Pokud spouštěcí protokol OmniRoute zobrazuje `Driver: sql.js`, zastavte OmniRoute, spusťte příkaz znovu a poté spusťte OmniRoute. S tímto ovladačem běžící server udržuje databázi v paměti a může zapsat staré heslo zpět.
+
+---
+
 <a id="gemini-web-and-playwright-chromium"></a>
 
 ## Gemini Web a Playwright Chromium
 
-Pokud požadavek Gemini Web vrátí stav `503` se zprávou, že Playwright Chromium
-není nainstalován, balíček npm je přítomen, ale chybí binární soubor prohlížeče.
-Playwright záměrně odděluje stahování prohlížečů od instalace balíčku npm,
-takže tato odpověď je očekávaná, dokud prohlížeč nenainstalujete.
+Pro `gemini-web` a `gweb` mapuje OmniRoute efektivní uvažování `xhigh` nebo `max` na `high` po aplikaci pravidel pro rozpočet a užitečné zatížení. Pokud tato nastavení sníží nebo odstraní úsilí, má tato volba stále přednost. Jiné nepodporované ovládací prvky mohou stále produkovat `400 unsupported_control_for_provider`.
 
-V případě globální instalace npm nainstalujte Chromium z adresáře balíčku
-OmniRoute, aby mezipaměť prohlížeče patřila ke stejné instalaci Playwright:
+Pokud webový požadavek Gemini vrátí `503` se zprávou, že Playwright Chromium není nainstalováno, je přítomen balíček npm, ale chybí binární soubor prohlížeče. Playwright záměrně udržuje stahování prohlížeče odděleně od instalace balíčku npm, takže tato odpověď se očekává, dokud nebude prohlížeč nainstalován.
+
+Pro globální instalaci npm nainstalujte Chromium z adresáře balíčku OmniRoute, aby mezipaměť prohlížeče patřila do stejné instalace Playwright :
 
 ```bash
 cd "$(npm root -g)/omniroute"
 npx playwright install chromium
 ```
 
-Po instalaci restartujte OmniRoute a poté požadavek Gemini Web zopakujte. Pokud
-OmniRoute spouštíte z obrazu Docker, použijte obraz `-web` (nebo cíl sestavení
-`runner-web`), který obsahuje Chromium a jeho závislosti; základní obraz je
-neobsahuje.
+Po instalaci restartujte OmniRoute a poté opakujte webový požadavek Gemini. Pokud spouštíte OmniRoute z obrazu Docker, použijte obraz `-web` (nebo cíl sestavení `runner-web` ), který sdružuje Chromium a jeho závislosti; základní obrázek ne.
 
 ---
 
@@ -194,7 +261,7 @@ neobsahuje.
 
 **Toto je falešně pozitivní. Nic není infikováno a není vyžadována žádná akce.**
 
-Avast a AVG spouštějí heuristiku, která označuje soubory plain-text/Markdown obsahující mnoho odkazů vypadajících jako požadavek HTTP. OmniRoute `README.md` se dodává uvnitř balíčku npm (je uveden v `package.json` → `files`), takže přistane na `node_modules/omniroute/README.md` na globální instalaci — a obsahuje příklady ~ 15 `http://localhost:20128/...` (koncové body MCP HTTP/SSE, úryvky A2A `.well-known` URL a `curl` ). Tato hustota odkazů je dostatečná k přerušení heuristiky.
+Avast a AVG spouštějí heuristiku, která označuje soubory plain-text/Markdown obsahující mnoho odkazů vypadajících jako požadavek HTTP. OmniRoute `README.md` se dodává uvnitř balíčku npm (je uveden v `package.json` → `files`), takže přistane na `node_modules/omniroute/README.md` na globální instalaci — a obsahuje příklady ~ 15 `http://localhost:20128/...` (koncové body MCP HTTP/SSE, úryvky A2A `.well-known` URL a `curl` ). Tato hustota odkazů je dostatečná k tomu, aby se heuristika narušila.
 
 Pokud to začalo teprve nedávno: soubor se nezměnil. README rozšířila svou tabulku koncových bodů (byly přidány MCP HTTP + SSE + A2A ) a další příklady `curl`, což ji posunulo za práh.
 
@@ -205,7 +272,7 @@ Soubor je inertní dokumentací s nulovým spustitelným obsahem. Můžete jej b
 1. **Zastavte oznámení** — vyloučí instalační adresář ve vašem antiviru (Avast: Nastavení → Exceptions), přidá vaši globální cestu `node_modules` and/or OmniRoute data dir (`~/.omniroute/`).
 2. **Nahlaste falešně pozitivní výsledek** — <https://www.avast.com/false-positive-file-form.php>, připojení `README.md` v karanténě . Toto je oprava, která pomáhá všem, protože se jedná o přehnanou heuristickou reakci dodavatele na textový soubor.
 
-**Proč to "neopravíme" na naší straně:** všechny příklady jsou `http://localhost` a localhost nemůže být `https` bez tření s vlastním podpisem. Manglování dokumentů, aby se vyhnulo heuristice jednoho dodavatele, by každému čtenáři uškodilo, kdyby uspokojil chybu skeneru.
+**Proč to "neopravíme" na naší straně:** všechny příklady jsou `http://localhost` a localhost nemůže být `https` bez tření s vlastním podpisem. Manglování dokumentů, aby se vyhnulo heuristice jednoho dodavatele, by každého čtenáře poškodilo, kdyby uspokojil chybu skeneru.
 
 ### Kaspersky označí desktopovou aplikaci jako `PDM:Trojan.Win32.Generic`
 
@@ -221,12 +288,15 @@ Soubory, které označí, jsou součástí deklarovaných závislostí s otevře
 **Co dělat:**
 
 1. **Nejprve ověřte stažení** (vylučuje zmanipulovaný soubor). Každé vydání publikuje `latest.yml`, jehož pole `sha512` (base64) pokrývá instalační program `OmniRoute.Setup.<version>.exe`. V PowerShell ze složky obsahující instalační program:
+
    ```powershell
    $b = [System.Security.Cryptography.SHA512]::Create().ComputeHash(
      [System.IO.File]::ReadAllBytes("$PWD\OmniRoute.Setup.<version>.exe"))
    [Convert]::ToBase64String($b)
    ```
+
    Výstup musí odpovídat `latest.yml` → `sha512`. Pokud se tak nestane, smažte soubor a znovu jej stáhněte pouze ze [stránky vydání GitHub](https://github.com/cheaper-inference/OmniRoute/releases).
+
 2. **Obnovit vyloučení +** — obnoví vrácené položky z karantény a přidá vyloučení pro `%LOCALAPPDATA%\Programs\OmniRoute` (Nastavení Kaspersky → → Hrozby a vyloučení), poté znovu nainstalujte.
 3. **Nahlaste falešně pozitivní výsledek** — <https://opentip.kaspersky.com/>. Zprávy FP odeslané uživateli skutečně urychlují zařazení na seznam povolených.
 
@@ -249,12 +319,14 @@ Soubory, které označí, jsou součástí deklarovaných závislostí s otevře
 **Opravit:**
 
 1. Nainstalujte podporované vydání Node.js LTS (doporučeno: Node.js 24.x):
+
    ```bash
    nvm install 24
    nvm use 24
    ```
+
 2. Ověřte svou verzi: `node --version` by měl ukazovat `v24.0.0` nebo novější na řádku 24.x LTS
-3. Přeinstalujte OmniRoute: `npm install -g omniroute`
+3. Přeinstalujte OmniRoute: `npm install -g --ignore-scripts --include=optional omniroute`
 4. Restart: `omniroute`
 
 > **Podporované zabezpečené verze:** `>=22.22.2 <23` nebo `>=24.0.0 <27`. Node.js 24.x LTS (Krypton) a Node.js 26 jsou plně podporovány.
@@ -394,36 +466,38 @@ najdete v souboru [`docs/guides/KIRO_SETUP.md`](./KIRO_SETUP.md).
 
 ---
 
-## Problémy s Dockerem
+## Problémy Docker
 
-### Docker IPv6 / resetování připojení
+### Docker IPv6 / Reset připojení
 
 <a name="docker-ipv6"></a>
 
-**Příznaky:** `curl http://localhost:20128/v1/models` vrátí `curl: (56) Recv failure: Connection reset by peer`. Řídicí panel a koncové body bez ověřování fungují, ale ověřované koncové body selhávají — vypadá to jako problém s ověřováním, ale není tomu tak.
+**Příznaky:** `curl http://localhost:20128/v1/models` vrátí `curl: (56) Recv failure: Connection reset by peer`. Řídicí panel a neověřené koncové body fungují, ale ověřené koncové body selžou — vypadá to jako problém s autentizací, ale není.
 
-**Příčina:** `docker run -p 20128:20128` publikuje na `0.0.0.0` (IPv4) i `::` (IPv6), ale proces uvnitř kontejneru naslouchá pouze na IPv4. Na hostitelích, kde se `localhost` nejprve přeloží na `::1`, připojení směřuje na publikovaný port IPv6, za kterým není žádný naslouchající proces → připojení je resetováno.
+**Příčina:** `docker run -p 20128:20128` publikuje na `0.0.0.0` (IPv4) i `::` (IPv6), ale proces uvnitř kontejneru naslouchá pouze na IPv4. Na hostitelích, kde se `localhost` nejprve převede na `::1`, připojení přistane na publikovaném portu IPv6 bez žádného posluchače za ním → spojení resetuje.
 
-**Oprava:**
+**Opravit:**
 
-1. **Rychlá diagnostika:** Spusťte `curl -4 http://localhost:20128/v1/models`. Pokud s `-4` funguje, ale bez něj selže, dochází k nesouladu vazby IPv6.
-2. **Trvalá oprava:** Navažte port explicitně na IPv4 pomocí `-p 127.0.0.1:20128:20128` v příkazu `docker run`:
+1. **Rychlá diagnostika:** Spustit `curl -4 http://localhost:20128/v1/models`. Pokud funguje se `-4`, ale selže bez něj, máte nesoulad vazby IPv6.
+2. **Trvalá oprava:** Navázání na IPv4 explicitně pomocí `-p 127.0.0.1:20128:20128` v příkazu `docker run` :
+
    ```bash
    docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 \
      -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
    ```
-   Tím vynutíte vazbu na IPv4 a zároveň zabráníte zpřístupnění proxy na všech rozhraních hostitele.
+
+   To vynutí vazbu IPv4 a také zabrání odhalení proxy na všech hostitelských rozhraních.
 
 ---
 
-### Nástroj CLI se zobrazuje jako nenainstalovaný
+### Nástroj CLI ukazuje, že není nainstalováno
 
-1. Zkontrolujte pole běhového prostředí: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
-2. Pro přenosný režim použijte cíl obrazu `runner-cli` (obsahuje nástroje CLI)
-3. Pro režim připojení hostitele nastavte `CLI_EXTRA_PATHS` a připojte adresář binárních souborů hostitele pouze pro čtení
-4. Pokud platí `installed=true` a `runnable=false`: binární soubor byl nalezen, ale neprošel kontrolou stavu
+1. Zkontrolujte pole runtime: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
+2. Pro přenosný režim: použijte cíl obrázku `runner-cli` (přibalený CLIs)
+3. Pro režim připojení hostitele: nastavte `CLI_EXTRA_PATHS` a adresář mount hostitele bin jako pouze pro čtení
+4. Pokud byly nalezeny binární soubory `installed=true` a `runnable=false`:, ale selhala kontrola stavu
 
-### Rychlé ověření běhového prostředí
+### Rychlé ověření za běhu
 
 ```bash
 curl -s http://localhost:20128/api/cli-tools/codex-settings | jq '{installed,runnable,commandPath,runtimeMode,reason}'
@@ -502,16 +576,16 @@ Pokud poskytovatel opakovaně přechází do stavu OPEN:
 
 ## Problémy s přepisem zvuku
 
-### Chyba „Nepodporovaný model“
+### Chyba "Nepodporovaný model".
 
-- Použijte ID modelu, jehož první segment odpovídá poskytovateli, pro kterého máte přihlašovací údaje (`openai/whisper-1`, `openrouter/deepgram/nova-3`). Samostatné `deepgram/nova-3` vyžaduje nativní klíč Deepgram.
-- Ověřte, že je poskytovatel připojen v části **Řídicí panel → Poskytovatelé**
+- Použijte ID modelu, jehož první segment je poskytovatel, pro kterého máte přihlašovací údaje (`openai/gpt-transcribe`, `openrouter/deepgram/nova-3`), nebo takový, který uvádí také jiný připojený poskytovatel.
+- Ověřte, zda je poskytovatel připojen** Poskytovatelé řídicího panelu →**
 
-### Přepis je prázdný nebo selže
+### Přepis se vrátí prázdný nebo selže
 
-- Zkontrolujte podporované formáty zvuku: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
-- Ověřte, že velikost souboru nepřekračuje limity poskytovatele (obvykle < 25MB)
-- Zkontrolujte platnost klíče API poskytovatele na kartě poskytovatele
+- Zkontrolujte podporované zvukové formáty: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
+- Ověřte, zda je velikost souboru v rámci limitů poskytovatele (obvykle < 25 MB)
+- Zkontrolujte platnost klíče poskytovatele API na kartě poskytovatele
 
 ---
 

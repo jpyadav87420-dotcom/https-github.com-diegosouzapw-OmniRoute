@@ -24,9 +24,9 @@ Buɗe samuwar VSX baya tabbatar da dacewa da kowane edita ta amfani da wannan ra
 
 ## Saita
 
-1. **Run OmniRoute** — `npm install -g omniroute && omniroute` (dashboard akan `http://localhost:20128`).
+1. **Run OmniRoute** : shigar da shi tare da `npm install -g --ignore-scripts --include=optional omniroute`, sa'an nan kuma gudanar da `omniroute` (dashboard akan `http://localhost:20128`).
 2. **Shigar da tsawo** bincike — "OmniRoute" a cikin duban Extensions.
-3. **Haɗa** — kiyaye tsohon `http://localhost:20128` ko saita uwar garken URL da maɓallin API ta hanyar**OmniRoute: Sarrafa Connection** .
+3. **Haɗa** — kiyaye tsohon `http://localhost:20128` ko saita URL uwar garken ku da maɓallin API ta hanyar**OmniRoute: Sarrafa Connection** .
 4. **Zaɓi samfurin** — Copilot Chat → samfurin picker →** Sarrafa Samfura…** →**OmniRoute** , sannan ka yiwa abin da kake so.
 
 Don saitunan haɗi, buɗe** icon OmniRoute a cikin Bar Aiki** (ko gudu `OmniRoute: Manage Connection`) kuma saita:
@@ -74,7 +74,7 @@ Katalojin da ake gani yana biye da daidaitawar haɗin gwiwar uwar garken ku, mas
 
 ## Dashboard a cikin VS Code tab
 
-`omnicopilot.dashboardOpen: "editor"` tana mayar da dashboard ɗin OmniRoute a cikin shafin edita ta hanyar Sauƙaƙan Browser maimakon mazurufcin waje. Saka shi ne** ficewa a kan uwar garke** ta hanyar `DASHBOARD_ALLOW_EMBED=vscode`, wanda ke hidimar shafukan HTML tare da `frame-ancestors 'self' vscode-webview:` maimakon tsohuwar `frame-ancestors 'none'` + `X-Frame-Options: DENY`. Wurin API (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) yana kiyaye tsattsauran kawuna ko ta yaya.
+`omnicopilot.dashboardOpen: "editor"` tana mayar da dashboard ɗin OmniRoute a cikin shafin edita ta hanyar Sauƙaƙen Browser maimakon mazurufcin waje. Shigar shine** ficewa a kan uwar garke** ta hanyar `DASHBOARD_ALLOW_EMBED=vscode`, wanda ke hidimar shafukan HTML tare da `frame-ancestors 'self' vscode-webview:` maimakon tsohuwar `frame-ancestors 'none'` + `X-Frame-Options: DENY`. Fuskar API (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) tana kiyaye tsattsauran kawuna ko ta yaya.
 
 > **Sakawa yana buƙatar tuta na lokacin ginawa.** Next.js yana tattara `headers()` cikin bayyani na hanya, don haka `next.config.mjs` yana karanta mabambanta yayin da aka gina guntu (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). Fitar da shi a gaban uwar garken da aka riga aka gina ba zai canza kome ba — ana toya masu kai.
 
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Yadda kuka shigar          | Za a iya kunna sakawa?                                                                                                                      |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Daga tushe                 | Saita m akan ginin ginin, kamar yadda yake sama                                                                                             |
-| `npm install -g omniroute` | Kunshin da aka buga yana jigilar dam ɗin — wanda aka riga aka gina daga tushe maimakon                                                      |
-| image Docker               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — hoton da aka riga aka gina akan Docker Hub ba a kunna shi ba |
+| Yadda kuka shigar | Za a iya kunna sakawa?                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Daga tushe        | Saita m akan ginin ginin, kamar yadda yake sama                                                                                             |
+| npm duniya shigar | Kunshin da aka buga yana jigilar dam ɗin — wanda aka riga aka gina daga tushe maimakon                                                      |
+| image Docker      | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — hoton da aka riga aka gina akan Docker Hub ba a kunna shi ba |
 
 Ba tare da ginanniyar kunna shafin ba ya ƙi tsarawa, tsawaita yana gano hakan daga kan masu amsan amsa kuma ya faɗi baya ga mai binciken — na waje babu abin da ya karye, kuma yana faɗin haka sau ɗaya. Duba [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) kuma fitar da [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

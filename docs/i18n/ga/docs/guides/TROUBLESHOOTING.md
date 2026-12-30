@@ -14,22 +14,23 @@ Fadhbanna coitianta agus réitigh do OmniRoute.
 
 ## Tagairt Thapa
 
-**An bhfuil tú nua d'OmniRoute?** Tosaigh anseo — réitíonn siad seo 90% de na fadhbanna:
+**Nua le OmniRoute?** Tosaigh anseo — réitíonn siad seo 90% de na fadhbanna:
 
-| Feicim é seo                      | Cad is brí leis                                     | Cad ba cheart a dhéanamh                                                                                             |
-| --------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| "Ní féidir ceangal"               | Níl OmniRoute ag rith                               | Rith `omniroute` nó `docker restart omniroute`                                                                       |
-| "Eochair API neamhbhailí"         | Tá d'eochair mícheart nó imithe in éag              | Cóipeáil an eochair arís ó shuíomh gréasáin an tsoláthraí                                                            |
-| "Sáraíodh an teorainn ráta"       | Tá an iomarca iarratas á seoladh agat               | Fan 1 nóiméad, nó úsáid `model: "auto"` le haghaidh cúltaca uathoibríoch                                             |
-| "Sáraíodh an cuóta"               | Tá do chuóta saor in aisce/íoctha ídithe agat       | Ceangail tuilleadh soláthraithe, nó úsáid soláthraithe saor in aisce (Kiro, Pollinations)                            |
-| "Freagraí malla"                  | Tá an soláthraí gnóthach nó i bhfad i gcéin         | Úsáid `model: "auto/fast"` nó ceangail soláthraí níos tapúla (Groq, Cerebras)                                        |
-| "Úsáideadh an soláthraí mícheart" | Roghnaigh `auto` soláthraí eile                     | Is gnách é sin! Roghnaíonn `auto` an ceann is fearr. Cuir iallach ar sholáthraí ar leith le `model: "openai/gpt-4o"` |
-| "502 Droch-gheata"                | Tá an soláthraí as feidhm                           | Fan agus bain triail eile as, nó úsáid `model: "auto"` chun soláthraí a athrú                                        |
-| "401 Neamhúdaraithe"              | Tá do dhintiúir mícheart                            | Seiceáil d'eochair API nó fíordheimhnigh arís le OAuth                                                               |
-| "ní aithnítear omniroute"         | Tá modúil dhomhanda node ar iarraidh ó PATH Windows | Cuir do réimír dhomhanda npm le PATH Windows. Aimsigh í le `npm config get prefix`.                                  |
-| "429 An Iomarca Iarratas"         | Cuireadh teorainn ráta i bhfeidhm                   | Fan 1 nóiméad, nó ceangail tuilleadh soláthraithe                                                                    |
+| Feicim seo                     | Cad a chiallaíonn sé                                | Cad atá le déanamh                                                                                              |
+| ------------------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| "Ní féidir ceangal"            | Níl OmniRoute ag rith                               | Rith `omniroute` nó `docker restart omniroute`                                                                  |
+| "Eochair neamhbhailí API "     | Tá d'eochair mícheart nó imithe in éag              | Déan an eochair a athchóipeáil ó shuíomh Gréasáin an tsoláthraí                                                 |
+| "Sáraíodh an teorainn ráta"    | Tá an iomarca iarratas á seoladh agat               | Fan 1 nóiméad, nó bain úsáid as `model: "auto"` chun cúltaca uathoibríoch a dhéanamh                            |
+| "Sáraíodh an cuóta"            | D'úsáid tú do chuóta free/paid                      | Ceangail níos mó soláthraithe, nó bain úsáid as soláthraithe saor in aisce (Kiro, Polinations)                  |
+| "freagraí malla"               | Tá an soláthraí gnóthach nó i bhfad ar shiúl        | Úsáid `model: "auto/fast"` nó ceangail soláthraí níos tapúla (Groq, Cerebras)                                   |
+| "Úsáidtear soláthraí mícheart" | roghnaigh `auto` soláthraí difriúil                 | Sin gnáth! Roghnaíonn `auto` an ceann is fearr. Cuir iallach ar sholáthraí ar leith le `model: "openai/gpt-4o"` |
+| "502 Droch Gheata"             | Tá an soláthraí síos                                | Fan agus bain triail eile as, nó úsáid `model: "auto"` chun soláthraithe a athrú                                |
+| "401 Neamhúdaraithe"           | Tá do dhintiúir mícheart                            | Seiceáil d'eochair API nó athfhíordheimhnigh le OAuth                                                           |
+| "Ní aithnítear omnioute"       | Tá fillteán domhanda npm in easnamh ar Windows PATH | Cuir an fillteán sin le PATH. Féach [ar na céimeanna](#windows-omniroute-is-not-recognized).                    |
+| Dearmad ar phasfhocal an deais | Ní féidir an pasfhocal a léamh ar ais               | Socraigh ceann nua ón teirminéal. Féach [ar na céimeanna](#forgot-the-dashboard-password).                      |
+| "429 An Iomarca Iarratas"      | Ráta teoranta                                       | Fan 1 nóiméad, nó ceangail níos mó soláthraithe                                                                 |
 
-**Fós i bhfostú?** Féach ar an [mionfhabhtcheartú](#detailed-troubleshooting) thíos, nó cuir ceist ar [Discord](https://discord.gg/U47eFqAXCn).
+**Fós bhfostú?** Féach ar an [bhfabhtcheartú mionsonraithe](#detailed-troubleshooting) thíos, nó fiafraigh ar [Discord](https://discord.gg/U47eFqAXCn).
 
 ---
 
@@ -77,26 +78,24 @@ Chun an teorainn a ardú, sábháil luach níos airde ag `/dashboard/settings/ad
 
 <a id="npm-install-warnings-eresolve--peer--deprecated"></a>
 
-## Rabhaidh npm install (ERESOLVE / piara / dímholta)
+## npm a shuiteáil Rabhaidh (ERESOLVE / piaraí / gan moladh)
 
-Nuair a ritheann tú `npm install -g omniroute`, d’fhéadfá carn mór rabhadh a fheiceáil, amhail `npm warn ERESOLVE`, fógraí faoi spleáchais phiara, agus teachtaireachtaí `deprecated`. **Tá coinne leis seo agus tá siad neamhdhíobhálach.** D’éirigh le do shuiteáil má fheiceann tú `added <N> packages` san aschur.
+Nuair a shuiteálann tú OmniRoute le npm, seans go bhfeicfidh tú balla rabhaidh mar `npm warn ERESOLVE`, fógraí spleáchais piaraí, agus teachtaireachtaí `deprecated`.** Tá siad seo ag súil agus neamhdhíobhálach.** D'éirigh le do shuiteáil má fheiceann tú `added <N> packages` san aschur.
 
-Chun na rabhaidh faoi réiteach spleáchas piara a cheilt, úsáid an fhoirm shuiteála a dtacaíonn OmniRoute léi:
+Chun na rabhaidh réitigh piarspleáchais a shochtadh, cuir `--legacy-peer-deps` leis an ordú suiteála:
 
 ```bash
-npm install -g omniroute --legacy-peer-deps
+npm install -g --ignore-scripts --include=optional --legacy-peer-deps omniroute
 ```
 
-Ní cheileann `--legacy-peer-deps` ach `ERESOLVE` agus fógraí faoi spleáchais phiara. Fanann fógraí dímholta infheicthe toisc go dtagann siad ó phacáistí trasdultacha tríú páirtí; ní thugann siad le fios gur theip ar an tsuiteáil.
+ní shochtann `--legacy-peer-deps` fógraí `ERESOLVE` agus piarspleáchas amháin. Fanann fógraí dímheasa le feiceáil toisc gur ó phacáistí tríú páirtí trasdula a thagann siad; ní thugann siad le fios gur theip ar an suiteáil.
 
-Tagann na rabhaidh ó raonta spleáchas piara atá as dáta i bpacáistí tríú páirtí nach bhfuil faoi smacht OmniRoute:
+Tagann na rabhaidh ó sheanraonta piar-spleáchais i bpacáistí tríú páirtí nach rialaíonn OmniRoute :
 
-1. **Teastaíonn `marked >=1 <16` ó `marked-terminal`, ach aimsíodh `marked@18`** — oibríonn sé gan fadhb go praiticiúil; níl ach an raon piara réamhtheachtach as dáta.
-2. **`deprecated prebuild-install@7.1.3`** — cúntóir trasdultach chun dénártha dúchasacha a fháil. Ní úsáidtear é
-   chun ceangal iompair pionnáilte `wreq-js` a shuiteáil agus ní thugann sé le fios gur theip ar shocrú iompair
-   an tsoláthraí fianán gréasáin.
+1. **ba mhaith le `marked-terminal` `marked >=1 <16`, fuair `marked@18`** oibríonn — go maith go praiticiúil; níl an raon piaraí in aghaidh an tsrutha ach sean.
+2. **`deprecated prebuild-install@7.1.3`** — cúntóir beir dúchasach-dénártha trasdultach. Ní úsáidtear é chun an ceangailteach iompair `wreq-js` pinned a shuiteáil agus ní thugann sé le fios gur theip ar shocrú iompair soláthraí fianán gréasáin.
 
-**Ní gá aon ghníomh a dhéanamh** — ní féidir na rabhaidh a cheilt go hiomlán gan forc a chruthú de na pacáistí réamhtheachtacha.
+**Níl gá le gníomh** — ní féidir na rabhaidh a chur ina dtost go hiomlán gan pacáistí in aghaidh an tsrutha a fhorghníomhú.
 
 ---
 
@@ -144,26 +143,95 @@ Blocann an tseiceáil amach crúcaí saolré de réir réamhshocraithe. Ullmhaí
 
 ---
 
+## Windows: ní aithnítear `omniroute`
+
+Chríochnaigh an suiteáil, ach ní fhéachann Windows san fhillteán ina gcuireann npm orduithe domhanda.
+
+1. Taispeáin an fillteán sin:
+
+   ```bash
+   npm config get prefix
+   ```
+
+   De ghnáth is `C:\Users\<you>\AppData\Roaming\npm`.
+
+2. Oscail an roghchlár Tosaigh agus cuardach le haghaidh** Cuir athróga timpeallachta do do chuntais in eagar** . Roghnaigh `Path` →** Cuir in eagar** →** Nua** , greamaigh an fillteán agus deimhnigh.
+3. Oscail teirminéal nua. Coinníonn teirminéil a bhí oscailte cheana an sean- `PATH`. Má úsáideann tú an críochfort Cód VS, dún Cód VS go hiomlán agus é a oscailt arís.
+4. Seiceáil é:
+
+   ```bash
+   omniroute --version
+   ```
+
+Mura bhfuarthas é fós, rith `npm list -g omniroute`. Ciallaíonn liosta folamh nár chríochnaigh an tsuiteáil, mar sin reáchtáil an [t-ordú suiteála](#npm-install-scripts-blocked-warning-global-install) arís.
+
+### deir PowerShell "tá rith scripteanna díchumasaithe ar an gcóras seo"
+
+Tosaíonn npm agus `omniroute` trí chomhaid scripte i PowerShell, agus bloic Windows PowerShell comhaid script de réir réamhshocraithe. Rith na horduithe céanna in Command Prompt ina ionad sin: oscail an roghchlár Tosaigh, cineál `cmd` agus brúigh Iontráil. Ní gá duit an polasaí slándála a athrú.
+
+---
+
+## Dearmad ar an bPasfhocal Deais
+
+Ní stórálann OmniRoute ach hash den fhocal faire ina bhunachar sonraí, mar sin ní féidir leat an seancheann a léamh. Is féidir leat ceann nua a shocrú le 8 gcarachtar ar a laghad. Fanann do sholáthraithe, eochracha API agus pasfhocail mar atá siad. Tar éis an athshocrú, iarrann an painéal síniú isteach agus glacann sé leis an bpasfhocal nua, fiú amháin más rud é gur múchadh an síniú isteach nó nach gceadaítear ach pasfhocail.
+
+Má tá an focal faire fós ar eolas agat agus gan ach tú ag iarraidh é a athrú, bain úsáid as** Socruithe** →** Slándáil** sa deais.
+
+Rith an t-ordú do do shuiteáil agus clóscríobh an focal faire nua faoi dhó. Cúpla soicind ina dhiaidh sin is féidir leat síniú isteach leis. De ghnáth ní gá duit OmniRoute a atosú, cé go molann an t-ordú é. Má deir an leathanach sínithe isteach "An iomarca iarrachtaí ar theip orthu", fan 15 nóiméad nó atosaigh OmniRoute, ansin sínigh isteach. Má dhiúltaíonn sé don phasfhocal nua, féach [Ní oibríonn an focal faire nua](#the-new-password-does-not-work).
+
+### npm nó foinse
+
+Rith é seo ar an ríomhaire ina bhfuil OmniRoute suiteáilte:
+
+```bash
+npx omniroute reset-password
+```
+
+### Docker
+
+Agus an coimeádán ar siúl, rith é seo ar an ríomhaire a dhéanann é a óstáil. Ionadaigh `omniroute` má tá ainm eile ar do choimeádán:
+
+```bash
+docker exec -it omniroute node bin/reset-password.mjs
+```
+
+Áiríonn an íomhá an t-ordú seo ó v3.8.57 ar aghaidh. Má fheiceann tú `Cannot find module`, tá d'íomhá níos sine: nuashonraigh í, ansin rith an t-ordú arís.
+
+### Aip deisce
+
+Ní shuiteáil an app an t-ordú `omniroute`, mar sin íoslódálann npx é. Tá [leagan Node.js tacaithe](#nodejs-compatibility) uait ar an ríomhaire céanna, agus féadfaidh an chéad íoslódáil roinnt nóiméad a ghlacadh. Rith é seo i gcríochfort agus freagair `y` má iarrann npx an pacáiste a shuiteáil:
+
+```bash
+npx omniroute reset-password
+```
+
+### "Bunachar Sonraí gan aimsiú"
+
+Breathnaíonn an t-ordú san fhillteán sonraí céanna leis an bhfreastalaí agus an app deisce, agus léiríonn an teachtaireacht cé acu ceann. Má thosaíonn tú OmniRoute le `DATA_DIR` saincheaptha , socraigh an `DATA_DIR` céanna sa teirminéal sula ritheann tú an t-ordú. Sa app deisce, an** Focal faire dearmadta?** Léiríonn leathanach an fillteán a úsáideann sé.
+
+### Ní oibríonn an pasfhocal nua
+
+- Mura nglacann do dheais ach le síniú isteach OIDC, ní athraíonn pasfhocal nua é sin. Sínigh isteach le OIDC.
+- Má thaispeánann logáil tosaithe OmniRoute `Driver: sql.js`, stop OmniRoute, rith an t-ordú arís, ansin cuir tús le OmniRoute. Leis an tiománaí seo coimeádann an freastalaí reatha an bunachar sonraí i gcuimhne agus is féidir leis an seanfhocal faire a scríobh ar ais.
+
+---
+
 <a id="gemini-web-and-playwright-chromium"></a>
 
-## Gemini Web agus Playwright Chromium
+## Gemini Gréasáin agus Playwright Cróimiam
 
-Má fhilleann iarratas Gemini Web `503` le teachtaireacht nach bhfuil Playwright Chromium
-suiteáilte, tá an pacáiste npm ann ach tá dénártha an bhrabhsálaí ar iarraidh.
-Coinníonn Playwright íoslódálacha brabhsálaithe scartha d'aon ghnó ó shuiteáil
-an phacáiste npm, mar sin tá coinne leis an bhfreagra seo go dtí go suiteálfar an brabhsálaí.
+Le haghaidh `gemini-web` agus `gweb`, mapálann OmniRoute iarracht réasúnaíochta éifeachtach `xhigh` nó `max` go `high` tar éis an buiséad smaointeoireachta agus na rialacha pálasta a chur i bhfeidhm. Má íslíonn na socruithe sin nó má bhaineann siad an iarracht, beidh tosaíocht fós ag an rogha sin. Is féidir le rialuithe eile nach dtacaítear leo `400 unsupported_control_for_provider` a tháirgeadh go fóill.
 
-I gcás suiteáil dhomhanda npm, suiteáil Chromium ó chomhadlann phacáiste
-OmniRoute ionas go mbaineann taisce an bhrabhsálaí leis an tsuiteáil chéanna Playwright:
+Má sheolann iarratas Gréasáin Gemini ar ais `503` le teachtaireacht nach bhfuil Playwright Chromium suiteáilte, tá an pacáiste npm i láthair ach tá dénártha an bhrabhsálaí in easnamh. Coinníonn Playwright íoslódálacha brabhsálaí d’aon ghnó scartha ó shuiteáil pacáiste npm, mar sin táthar ag súil leis an bhfreagra seo go dtí go mbeidh an brabhsálaí suiteáilte.
+
+Le haghaidh suiteáil npm domhanda, suiteáil Cróimiam ó eolaire an phacáiste OmniRoute ionas go mbaineann an taisce brabhsálaí leis an suiteáil Playwright céanna:
 
 ```bash
 cd "$(npm root -g)/omniroute"
 npx playwright install chromium
 ```
 
-Atosaigh OmniRoute tar éis na suiteála, ansin bain triail eile as an iarratas Gemini Web. Má
-ritheann tú OmniRoute ó íomhá Docker, úsáid an íomhá `-web` (nó an sprioc tógála
-`runner-web`), ina bhfuil Chromium agus a spleáchais cuachta; níl siad san íomhá bhunaidh.
+Atosaigh OmniRoute tar éis an tsuiteáil, ansin bain triail eile as an iarratas Gréasáin Gemini. Má ritheann tú OmniRoute ó íomhá Docker, bain úsáid as an íomhá `-web` (nó an sprioc tógála `runner-web` ), a nascann Cróimiam agus a spleáchais; ní dhéanann an íomhá bonn.
 
 ---
 
@@ -220,14 +288,17 @@ Is codanna stoic iad na comhaid a luann sé de spleáchas foinse oscailte dearbh
 **Cad atá le déanamh:**
 
 1. **Fíoraigh do íoslódáil ar dtús** (rialaíonn amach comhad a bhfuil cur isteach air). Foilsíonn gach scaoileadh `latest.yml`, a chlúdaíonn a réimse `sha512` (base64) an suiteálaí `OmniRoute.Setup.<version>.exe`. In PowerShell, ón bhfillteán ina bhfuil an suiteálaí:
+
    ```powershell
    $b = [System.Security.Cryptography.SHA512]::Create().ComputeHash(
      [System.IO.File]::ReadAllBytes("$PWD\OmniRoute.Setup.<version>.exe"))
    [Convert]::ToBase64String($b)
    ```
+
    Caithfidh an t-aschur a bheith ag teacht le `latest.yml` → `sha512`. Mura ndéanann sé, scrios an comhad agus ath-íoslódáil ó [leathanach eisiúintí GitHub](https://github.com/cheaper-inference/OmniRoute/releases) amháin .
+
 2. **Athchóirigh + eisiamh** — na hítimí ais-rollta ó coraintín a chur ar ais agus cuir eisiamh le haghaidh `%LOCALAPPDATA%\Programs\OmniRoute` (Socruithe Kaspersky → → Bagairtí agus Eisiaimh), ansin athshuiteáil.
-3. **Tuairiscigh an dearfach bréagach** — <https://opentip.kaspersky.com/> Cuireann tuairiscí FP arna gcur isteach ag an úsáideoir dlús leis an liostú ceadaithe i ndáiríre.
+3. **Tuairiscigh an dearfach bréagach** — <https://opentip.kaspersky.com/> Cuireann tuairiscí FP arna gcur isteach ag úsáideoir dlús leis an liostú ceadaithe i ndáiríre.
 
 ---
 
@@ -248,12 +319,14 @@ Is codanna stoic iad na comhaid a luann sé de spleáchas foinse oscailte dearbh
 **Deisigh:**
 
 1. Suiteáil scaoileadh Node.js LTS tacaithe (molta: Node.js 24.x):
+
    ```bash
    nvm install 24
    nvm use 24
    ```
+
 2. Fíoraigh do leagan: ba cheart `node --version` `v24.0.0` nó níos nuaí a thaispeáint ar an líne 24.x LTS
-3. Athshuiteáil OmniRoute: `npm install -g omniroute`
+3. Athshuiteáil OmniRoute: `npm install -g --ignore-scripts --include=optional omniroute`
 4. Atosaigh: `omniroute`
 
 > **Leaganacha slána a dtacaítear leo:** `>=22.22.2 <23` nó `>=24.0.0 <27`. Tá tacaíocht iomlán ag Node.js 24.x LTS (Krypton) agus Node.js 26.
@@ -277,7 +350,7 @@ Is féidir le OmniRoute titim ar ais go dtí na tiománaithe SQLite eile atá ar
 
 <a name="macos-native-module-rebuild"></a>
 
-Is féidir le ceangal ó ailtireacht CPU eile teip le `slice is not valid mach-o file`. Bain úsáid as an ailtireacht Node.js céanna le haghaidh a shuiteáil agus a sheirbheáil. Ar Apple Silicon, seiceáil `process.arch` roimh athshuiteáil.
+Is féidir le ceangal ó ailtireacht CPU eile teip le `slice is not valid mach-o file`. Bain úsáid as an ailtireacht Node.js céanna le suiteáil agus riar. Ar Apple Silicon, seiceáil `process.arch` roimh athshuiteáil.
 
 ```bash
 node -p "process.arch"
@@ -393,36 +466,38 @@ féach [`docs/guides/KIRO_SETUP.md`](./KIRO_SETUP.md).
 
 ---
 
-## Fadhbanna Docker
+## Docker Saincheisteanna
 
-### IPv6 Docker / Athshocrú Ceangail
+### Docker IPv6 / Athshocraigh Ceangal
 
 <a name="docker-ipv6"></a>
 
-**Siomptóim:** Tugann `curl http://localhost:20128/v1/models` an toradh `curl: (56) Recv failure: Connection reset by peer`. Oibríonn an deais agus na críochphointí gan fhíordheimhniú, ach teipeann ar na críochphointí fíordheimhnithe — is cosúil gur fadhb fíordheimhnithe í ach ní hea.
+**Comharthaí:** Filleann `curl http://localhost:20128/v1/models` `curl: (56) Recv failure: Connection reset by peer`. Oibríonn painéal agus críochphointí neamhfhíordheimhnithe, ach teipeann ar chríochphointí fíordheimhnithe — is cosúil gur fadhb an údair é ach níl.
 
-**Cúis:** Foilsíonn `docker run -p 20128:20128` ar `0.0.0.0` (IPv4) agus `::` (IPv6) araon, ach ní éisteann an próiseas laistigh den choimeádán ach ar IPv4. Ar óstaigh ina réitítear `localhost` go `::1` ar dtús, sroicheann an ceangal an port foilsithe IPv6 gan aon éisteoir taobh thiar de → athshocraítear an ceangal.
+**Cúis:** Foilsíonn `docker run -p 20128:20128` ar `0.0.0.0` (IPv4) agus `::` (IPv6) araon, ach éisteann an próiseas taobh istigh den choimeádán ar IPv4 amháin. Ar óstach nuair a shocraíonn `localhost` `::1` ar dtús, tagann an nasc i dtír ar an gcalafort foilsithe IPv6 gan éisteoir ar bith taobh thiar de athshocrú nasc →.
 
-**Réiteach:**
+**Deisigh:**
 
-1. **Diagnóis thapa:** Rith `curl -4 http://localhost:20128/v1/models`. Má oibríonn sé le `-4` ach má theipeann air gan é, tá neamhréir cheangailte IPv6 agat.
-2. **Réiteach buan:** Ceangail le IPv4 go sainráite trí `-p 127.0.0.1:20128:20128` a úsáid i do ordú `docker run`:
+1. **Diagnóiseach tapa:** Rith `curl -4 http://localhost:20128/v1/models`. Má oibríonn sé le `-4` ach má theipeann air sin, tá neamhréir ceangal IPv6 agat.
+2. **Socrú buan:** Ceangail le IPv4 go sainráite trí úsáid a bhaint as `-p 127.0.0.1:20128:20128` i d'ordú `docker run` :
+
    ```bash
    docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 \
      -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
    ```
-   Cuireann sé seo an ceangal IPv4 i bhfeidhm agus seachnaíonn sé freisin an seachfhreastalaí a nochtadh ar chomhéadain uile an óstaigh.
+
+   Cothaíonn sé seo an ceangal IPv4 agus seachnaíonn sé an seachfhreastalaí a nochtadh ar gach comhéadain óstaigh.
 
 ---
 
-### Taispeánann an Uirlis CLI Nach bhfuil Sí Suiteáilte
+### CLI Taispeáin Uirlisí Gan Suiteáil
 
-1. Seiceáil réimsí na timpeallachta rite: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
-2. Don mhód iniompartha: úsáid sprioc na híomhá `runner-cli` (CLIanna cuachta)
-3. Don mhód gléasta óstaigh: socraigh `CLI_EXTRA_PATHS` agus gléas eolaire dénártha an óstaigh mar inléite amháin
-4. Má tá `installed=true` agus `runnable=false`: aimsíodh an comhad dénártha ach theip air sa tseiceáil sláinte
+1. Seiceáil réimsí ama rite: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
+2. Le haghaidh mód iniompartha: bain úsáid as sprioc íomhá `runner-cli` ( CLIs cuachta)
+3. Maidir le modh mount óstach: socraigh `CLI_EXTRA_PATHS` agus mount eolaire araid an óstaigh mar inléite amháin
+4. Má aimsíodh `installed=true` agus `runnable=false`: dénártha ach níor éirigh leis an seiceáil sláinte
 
-### Bailíochtú Tapa na Timpeallachta Rite
+### Bailíochtú Thapa Am Rite
 
 ```bash
 curl -s http://localhost:20128/api/cli-tools/codex-settings | jq '{installed,runnable,commandPath,runtimeMode,reason}'
@@ -499,18 +574,18 @@ Má théann soláthraí isteach sa staid OPEN arís agus arís eile:
 
 ---
 
-## Fadhbanna le Tras-scríobh Fuaime
+## Saincheisteanna Trascríobh Fuaime
 
-### Earráid "Samhail nach dtacaítear léi"
+### Earráid "samhail gan tacaíocht".
 
-- Úsáid aitheantas samhla arb é an chéad mhír de ná soláthraí a bhfuil dintiúir agat dó (`openai/whisper-1`, `openrouter/deepgram/nova-3`). Teastaíonn eochair dhúchasach Deepgram le haghaidh `deepgram/nova-3` gan réimír.
-- Deimhnigh go bhfuil an soláthraí nasctha in **Painéal → Soláthraithe**
+- Úsáid samhail aitheantais a bhfuil a chéad mhír ina soláthraí a bhfuil dintiúir agat dó (`openai/gpt-transcribe`, `openrouter/deepgram/nova-3`), nó ceann a liostaíonn soláthraí nasctha eile freisin.
+- Fíoraigh go bhfuil an soláthraí ceangailte** Soláthraithe → na nIonstraimí**
 
-### Tá an tras-scríobh folamh nó teipeann air
+### Filleann an trascríobh folamh nó teipeann air
 
-- Seiceáil na formáidí fuaime a dtacaítear leo: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
-- Deimhnigh go bhfuil méid an chomhaid laistigh de theorainneacha an tsoláthraí (< 25MB de ghnáth)
-- Seiceáil bailíocht eochair API an tsoláthraí i gcárta an tsoláthraí
+- Seiceáil formáidí fuaime tacaithe: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
+- Fíoraigh go bhfuil méid comhaid laistigh de theorainneacha an tsoláthraí (go hiondúil < 25MB)
+- Seiceáil bailíocht eochrach an tsoláthraí API i gcárta an tsoláthraí
 
 ---
 

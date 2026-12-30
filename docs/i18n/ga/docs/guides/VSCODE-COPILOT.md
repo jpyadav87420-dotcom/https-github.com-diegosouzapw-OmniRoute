@@ -24,7 +24,7 @@ Ní bhunaíonn infhaighteacht oscailte VSX ann féin comhoiriúnacht le gach eag
 
 ## Socrú
 
-1. **Rith OmniRoute** — `npm install -g omniroute && omniroute` (deais ar `http://localhost:20128`).
+1. **Rith OmniRoute** : é a shuiteáil le `npm install -g --ignore-scripts --include=optional omniroute`, ansin rith `omniroute` (deais ar `http://localhost:20128`).
 2. **Suiteáil an síneadh** cuardaigh — "OmniRoute" san amharc Eisínteachtaí.
 3. **Ceangail** — coinnigh an `http://localhost:20128` réamhshocraithe nó socraigh do fhreastalaí URL agus API eochair tríd**OmniRoute: Bainistigh Ceangal** .
 4. **Roghnaigh samhail** — Copilot Comhrá → roghnóir →** Bainistigh Múnlaí…** →**OmniRoute** , ansin cuir tic leis an méid atá uait.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Conas a shuiteáil tú       | An féidir leat leabú a chumasú?                                                                                                   |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Ó fhoinse                  | Socraigh an athróg ar an ordú tógála, mar atá thuas                                                                               |
-| `npm install -g omniroute` | Seoltar beart — réamhthógtha ón bhfoinse sa phacáiste foilsithe ina ionad sin                                                     |
-| íomhá Docker               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — níl an íomhá réamhthógtha ar Docker Hub cumasaithe |
+| Conas a shuiteáil tú  | An féidir leat leabú a chumasú?                                                                                                   |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Ó fhoinse             | Socraigh an athróg ar an ordú tógála, mar atá thuas                                                                               |
+| Suiteáil domhanda npm | Seoltar beart — réamhthógtha ón bhfoinse sa phacáiste foilsithe ina ionad sin                                                     |
+| íomhá Docker          | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — níl an íomhá réamhthógtha ar Docker Hub cumasaithe |
 
 Gan tógáil leabaithe-chumas diúltaíonn an leathanach a fhráma, bhraitheann an síneadh go ó na ceanntásca freagartha agus go dtagann sé ar ais go dtí an brabhsálaí seachtrach — aon bhriseadh, agus deir sé amhlaidh uair amháin. Féach [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) agus eisiúint [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

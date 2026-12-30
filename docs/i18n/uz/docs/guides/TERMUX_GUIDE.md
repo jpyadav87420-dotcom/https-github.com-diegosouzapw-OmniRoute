@@ -20,20 +20,22 @@ pkg install nodejs python build-essential git
 
 Agar mahalliy paketni kompilyatsiya qilish muvaffaqiyatsiz tugasa, yuqoridagi `pkg install` buyrugʻini qayta ishga tushiring va keyin OmniRoute oʻrnatilishini yana bir bor sinab koʻring.
 
-## Oʻrnatish
+## O'rnatish
 
-Eng soʻnggi eʼlon qilingan paketni bevosita ishga tushiring:
+Eng so'nggi nashr etilgan paketni to'g'ridan-to'g'ri ishga tushiring:
 
 ```bash
 npx -y omniroute@latest
 ```
 
-Uni global tarzda ham oʻrnatishingiz mumkin:
+Siz uni global miqyosda ham o'rnatishingiz mumkin:
 
 ```bash
 npm install -g omniroute
 omniroute
 ```
+
+Bu buyruq boshqa qo'llanmalar ishlatadigan `--ignore-scripts` bayrog'ini qoldiradi. Ba'zi paketlarda Android uchun oldindan tuzilgan fayl yo'q va ularning o'rnatish skriptlari uning o'rnini bosadi. `@swc/core`, masalan, WebAssembly tuzilishiga qaytadi.
 
 ## Ishga tushirish
 
@@ -125,65 +127,65 @@ omniroute
 - Xotirasi kam Android qurilmalarida bir vaqtdagi soʻrovlar sonini kamaytirish talab etilishi mumkin.
 - MITM/tizim sertifikati funksiyalari Termux tashqarisida Android darajasidagi ishonchli sertifikatlar ombori bilan ishlashni talab qilishi mumkin.
 
-## Muammolarni bartaraf etish
+## Muammolarni bartaraf qilish; nosozliklarni TUZATISH
 
-### Qoʻllab-quvvatlanmaydigan platforma: android (har bir soʻrov HTTP 500 qaytaradi)
+### Qo'llab-quvvatlanmaydigan platforma: android (har bir so'rov HTTP 500 ni qaytaradi)
 
-**Alomat:** `omniroute` / `omniroute serve` `✔ OmniRoute ishlamoqda!` xabarini chiqaradi, ammo boshqaruv paneli yoki APIʼga yuborilgan har bir soʻrov oddiy `500 Internal Server Error` xatosini qaytaradi. `~/.omniroute/logs/application/app.log` boʻsh qoladi, `APP_LOG_LEVEL=debug` foydali hech narsa chiqarmaydi va javob tanasi JSON tafsilotlarisiz oddiy matndan (`Internal Server Error`) iborat boʻladi.
+**Alomat:** `omniroute` / `omniroute serve` `✔ OmniRoute is running!` chop etadi, lekin har bir boshqaruv paneli yoki API so'rovi yalang'och `500 Internal Server Error` qaytaradi. `~/.omniroute/logs/application/app.log` bo'sh qoladi, `APP_LOG_LEVEL=debug` hech qanday foydali narsalarni chop etmaydi va javob matni JSON tafsilotlarisiz oddiy matndir (`Internal Server Error`).
 
-**Sabab:** Ayrim Termux/Node toʻplamlari `process.platform === "android"` qiymatini qaytaradi. Next.js ichidagi `getCacheDirectory()` bu platformani qoʻllab-quvvatlamaydi: u `~/.cache` (yoki umumiy vaqtinchalik katalog) _avvaldan_ mavjud boʻlishini talab qiladi, aks holda instrumentation hukini yuklashda quyidagi xato yuz beradi:
+**Sabab:** Ba'zi Termux/Node tuzilmalari hisobot `process.platform === "android"`. Next.js `getCacheDirectory()` bu platforma bilan ishlamaydi: u _already_ mavjudligi uchun `~/.cache` (yoki umumiy tmp dir) ni talab qiladi, aks holda asbob kancasini yuklashda u bajarilmaydi:
 
 ```text
 Error: An error occurred while loading instrumentation hook: Unsupported platform: android
 ```
 
-Huk umuman yuklanmagani sababli jurnalga yozish ham boshlanmaydi — shu bois 500 xatosining sababini aniqlash mutlaqo imkonsizdek koʻrinadi. Ushbu tekshiruv Android/Termux muhitida muvaffaqiyatli oʻtishi uchun OmniRoute Next.js ishga tushishidan oldin CLI kirish nuqtasida `~/.cache` katalogini yaratadi (va belgilanmagan boʻlsa, `XDG_CACHE_HOME` qiymatini oʻrnatadi).
+Ilgak hech qachon yuklanmaganligi sababli, logging hech qachon boshlanmaydi — 500 butunlay tashxis qilib bo'lmaydigan ko'rinadi. OmniRoute Next.js boshlanishidan oldin CLI kirish nuqtasida `~/.cache` yaratadi (va o‘rnatilmaganda `XDG_CACHE_HOME` o‘rnatadi), shuning uchun bu tekshiruv Android/Termux. da muvaffaqiyatli bo‘ladi.
 
-**Qoʻllab-quvvatlanadigan yechim (paketni yamoqlamasdan):**
+**Qo'llab-quvvatlanadigan piksellar soni (paketni tuzatish yo'q):**
 
 ```bash
 mkdir -p ~/.cache
 omniroute serve
 ```
 
-OmniRouteʼning joriy toʻplamlarida CLI buni Android/Termux muhitida avtomatik bajaradi — yangidan bajarilgan `npx -y omniroute@latest` / global oʻrnatish qoʻlda bajariladigan bu qadamni talab qilmasligi kerak. Yangilagandan keyin ham xatoni koʻrsangiz, yuqoridagidek `~/.cache` katalogini bir marta yarating va qayta ishga tushiring.
+Joriy OmniRoute tuzilmalarida CLI buni Android/Termux — da avtomatik ravishda bajaradi, yangi `npx -y omniroute@latest` /global o'rnatish qo'lda qadamni talab qilmasligi kerak. Yangilashdan keyin ham xatoni ko'rsangiz, yuqoridagi kabi bir marta `~/.cache` yarating va qayta ishga tushiring.
 
-`process.platform = "linux"` qiymatini majburan belgilash uchun `dist/server.js` faylini **yamoqlamang**. Bunday paket yamogʻi har bir qayta oʻrnatish/yangilashda ustidan yoziladi va kesh katalogi mavjud boʻlgach, bunga ehtiyoj qolmaydi.
+**Bunday qilma** `process.platform = "linux"` majburlash uchun yamoq `dist/server.js`. Bunday paket yamog'i har bir reinstall/upgrade -ga yoziladi va kesh katalogi mavjud bo'lgandan keyin kerak bo'lmaydi.
 
-### better-sqlite3 kompilyatsiya xatolari
+### better-sqlite3 qurish xatolari
 
-Termux kompilyatsiya vositalari toʻplamini oʻrnating:
+Termux qurish asboblar zanjirini o'rnating:
 
 ```bash
 pkg install nodejs python build-essential
 ```
 
-Keyin quyidagini qayta ishga tushiring:
+Keyin takrorlang:
 
 ```bash
 npx -y omniroute@latest
 ```
 
-### Port allaqachon band
+### Port allaqachon ishlatilmoqda
 
-Standart portda qaysi jarayon tinglayotganini tekshiring:
+Standart portda nima tinglayotganini tekshiring:
 
 ```bash
 ss -ltnp | grep 20128
 ```
 
-Eski jarayonni toʻxtating:
+Eski jarayonni to'xtating:
 
 ```bash
 pkill -f omniroute
 ```
 
-### Boshqaruv paneliga boshqa qurilmadan kirib boʻlmayapti
+### Boshqa qurilmadan asboblar paneliga kirish mumkin emas
 
-Ikkala qurilma ham bir xil WiFi tarmogʻiga ulanganini tekshiring, soʻng Termux ichidan sinab koʻring:
+Ikkala qurilma ham bir xil WiFi tarmog'ida ekanligiga ishonch hosil qiling, so'ngra Termux-dan sinab ko'ring:
 
 ```bash
 curl http://localhost:20128
 ```
 
-Agar mahalliy kirish ishlasa-yu, LAN orqali kirish ishlamasa, Android hotspot/WiFi izolyatsiyasini hamda telefondagi har qanday fayervol yoki VPN profilini tekshiring.
+Mahalliy kirish ishlayotgan bo'lsa, lekin LAN kirish imkoni bo'lmasa, Android hotspot/WiFi izolyatsiyasini va telefondagi har qanday xavfsizlik devori yoki VPN profilini tekshiring.

@@ -12,24 +12,25 @@ Biežāk sastopamās OmniRoute problēmas un to risinājumi.
 
 ---
 
-## Īsā uzziņa
+## Ātrā uzziņa
 
-**Vai OmniRoute lietojat pirmoreiz?** Sāciet šeit — šie risinājumi novērš 90% problēmu:
+**Vai esat jauns OmniRoute lietotājs?** Sāciet šeit — tie atrisina 90% problēmu:
 
-| Redzamais paziņojums                        | Ko tas nozīmē                                          | Ko darīt                                                                                                        |
-| ------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| "Nevar izveidot savienojumu"                | OmniRoute nedarbojas                                   | Palaidiet `omniroute` vai `docker restart omniroute`                                                            |
-| "Nederīga API atslēga"                      | Jūsu atslēga ir nepareiza vai tās derīgums ir beidzies | Atkārtoti nokopējiet atslēgu no pakalpojuma sniedzēja tīmekļa vietnes                                           |
-| "Pārsniegts pieprasījumu ierobežojums"      | Jūs sūtāt pārāk daudz pieprasījumu                     | Uzgaidiet 1 minūti vai izmantojiet `model: "auto"`, lai automātiski pārslēgtos uz citu pakalpojuma sniedzēju    |
-| "Pārsniegta kvota"                          | Jūs esat iztērējis savu bezmaksas vai maksas kvotu     | Pievienojiet vairāk pakalpojumu sniedzēju vai izmantojiet bezmaksas pakalpojumu sniedzējus (Kiro, Pollinations) |
-| "Lēnas atbildes"                            | Pakalpojuma sniedzējs ir noslogots vai atrodas tālu    | Izmantojiet `model: "auto/fast"` vai pievienojiet ātrāku pakalpojuma sniedzēju (Groq, Cerebras)                 |
-| "Izmantots nepareizs pakalpojuma sniedzējs" | `auto` izvēlējās citu pakalpojuma sniedzēju            | Tas ir normāli! `auto` izvēlas labāko. Norādiet konkrētu pakalpojuma sniedzēju ar `model: "openai/gpt-4o"`      |
-| "502 Bad Gateway"                           | Pakalpojuma sniedzējs nedarbojas                       | Uzgaidiet un mēģiniet vēlreiz vai izmantojiet `model: "auto"`, lai pārslēgtos uz citu pakalpojuma sniedzēju     |
-| "401 Unauthorized"                          | Jūsu akreditācijas dati ir nepareizi                   | Pārbaudiet savu API atslēgu vai atkārtoti autentificējieties, izmantojot OAuth                                  |
-| "omniroute is not recognized"               | Windows PATH nav iekļauti globālie node moduļi         | Pievienojiet savu npm globālo prefiksu Windows PATH. Noskaidrojiet to ar `npm config get prefix`.               |
-| "429 Too Many Requests"                     | Sasniegts pieprasījumu biežuma ierobežojums            | Uzgaidiet 1 minūti vai pievienojiet vairāk pakalpojumu sniedzēju                                                |
+| Es redzu šo                                 | Ko tas nozīmē                                           | Ko darīt                                                                                                       |
+| ------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| "Nevar izveidot savienojumu"                | OmniRoute nedarbojas                                    | Palaidiet `omniroute` vai `docker restart omniroute`                                                           |
+| "Nederīga API atslēga"                      | Jūsu atslēga ir nepareiza vai beidzies derīguma termiņš | Atkārtoti nokopējiet atslēgu no pakalpojumu sniedzēja vietnes                                                  |
+| "Likmes ierobežojums pārsniegts"            | Jūs sūtāt pārāk daudz pieprasījumu                      | Uzgaidiet 1 minūti vai izmantojiet `model: "auto"` automātiskai atkāpšanās funkcijai                           |
+| "Kvota pārsniegta"                          | Jūs esat izmantojis savu free/paid kvotu                | Savienojiet citus pakalpojumu sniedzējus vai izmantojiet bezmaksas pakalpojumu sniedzējus (Kiro, Pollinations) |
+| "Lēnas atbildes"                            | Pakalpojumu sniedzējs ir aizņemts vai atrodas tālu      | Izmantojiet `model: "auto/fast"` vai pievienojiet ātrāku pakalpojumu sniedzēju (Groq, Cerebras)                |
+| "Izmantots nepareizs pakalpojumu sniedzējs" | `auto` izvēlējās citu pakalpojumu sniedzēju             | Tas ir normāli! `auto` izvēlas labāko. Piespiediet konkrētu pakalpojumu sniedzēju ar `model: "openai/gpt-4o"`  |
+| "502 Bad Gateway"                           | Pakalpojumu sniedzējs nedarbojas                        | Uzgaidiet un mēģiniet vēlreiz vai izmantojiet `model: "auto"`, lai mainītu pakalpojumu sniedzēju               |
+| "401 Nesankcionēts"                         | Jūsu akreditācijas dati ir nepareizi                    | Pārbaudiet savu API atslēgu vai atkārtoti veiciet autentifikāciju, izmantojot OAuth                            |
+| "vispārējais maršruts nav atpazīts"         | Windows PATH trūkst npm globālās mapes                  | Pievienojiet šo mapi mapei PATH. Skatiet [darbības](#windows-omniroute-is-not-recognized).                     |
+| Aizmirsāt informācijas paneļa paroli        | Paroli nevar nolasīt atpakaļ                            | Iestatiet jaunu no termināļa. Skatiet [darbības](#forgot-the-dashboard-password).                              |
+| "429 pārāk daudz pieprasījumu"              | Likme ierobežota                                        | Uzgaidiet 1 minūti vai pievienojiet citus pakalpojumu sniedzējus                                               |
 
-**Joprojām neizdodas?** Skatiet tālāk sniegto [detalizēto problēmu novēršanas aprakstu](#detailed-troubleshooting) vai jautājiet [Discord](https://discord.gg/U47eFqAXCn).
+**Joprojām iestrēdzis?** Skatiet [detalizētu problēmu novēršanu](#detailed-troubleshooting) tālāk vai jautājiet [Discord](https://discord.gg/U47eFqAXCn).
 
 ---
 
@@ -77,26 +78,24 @@ Lai palielinātu ierobežojumu, saglabājiet lielāku vērtību pie `/dashboard/
 
 <a id="npm-install-warnings-eresolve--peer--deprecated"></a>
 
-## `npm install` brīdinājumi (ERESOLVE / vienādranga atkarības / novecojušas pakotnes)
+## npm instalēšanas brīdinājumi (ERESOLVE / peer / novecojis)
 
-Palaižot `npm install -g omniroute`, var tikt parādīts liels skaits brīdinājumu, piemēram, `npm warn ERESOLVE`, paziņojumi par vienādranga atkarībām un `deprecated` ziņojumi. **Tie ir sagaidāmi un nekaitīgi.** Instalēšana ir izdevusies, ja izvadē redzat `added <N> packages`.
+Instalējot OmniRoute ar npm, var tikt parādīta brīdinājumu siena, piemēram, `npm warn ERESOLVE`, vienaudžu atkarības paziņojumi un `deprecated` ziņojumi.** Tie ir paredzami un nekaitīgi.** Jūsu instalēšana bija veiksmīga, ja izvadē redzat `added <N> packages`.
 
-Lai nerādītu vienādranga atkarību atrisināšanas brīdinājumus, izmantojiet OmniRoute atbalstīto instalēšanas formu:
+Lai izslēgtu vienādranga atkarības izšķirtspējas brīdinājumus, instalēšanas komandai pievienojiet `--legacy-peer-deps` :
 
 ```bash
-npm install -g omniroute --legacy-peer-deps
+npm install -g --ignore-scripts --include=optional --legacy-peer-deps omniroute
 ```
 
-`--legacy-peer-deps` nerāda tikai `ERESOLVE` un paziņojumus par vienādranga atkarībām. Paziņojumi par novecojušām pakotnēm joprojām ir redzami, jo tos rada tranzitīvas trešo pušu pakotnes; tie nenozīmē, ka instalēšana neizdevās.
+`--legacy-peer-deps` nomāc tikai `ERESOLVE` un vienaudžu atkarības paziņojumus. Paziņojumi par nolietojumu paliek redzami, jo tie nāk no tranzīta trešo pušu pakotnēm; tie nenorāda, ka instalēšana neizdevās.
 
-Brīdinājumus rada novecojuši vienādranga atkarību diapazoni trešo pušu pakotnēs, kuras OmniRoute nekontrolē:
+Brīdinājumi nāk no novecojušiem vienaudžu atkarības diapazoniem trešo pušu pakotnēs, OmniRoute nekontrolē:
 
-1. **`marked-terminal` pieprasa `marked >=1 <16`, bet atrasts `marked@18`** — praksē darbojas bez problēmām; augšupstraumes vienādranga atkarības diapazons vienkārši ir novecojis.
-2. **`deprecated prebuild-install@7.1.3`** — tranzitīvs vietējo bināro failu lejupielādes palīgrīks. Tas netiek
-   izmantots, lai instalētu fiksētās versijas `wreq-js` transporta sasaisti, un nenozīmē, ka tīmekļa sīkdatņu
-   nodrošinātāja transporta iestatīšana neizdevās.
+1. **`marked-terminal` grib `marked >=1 <16`, atrada `marked@18`** — praksē darbojas labi; augšupējais vienaudžu diapazons ir vienkārši novecojis.
+2. **`deprecated prebuild-install@7.1.3`** — ir pārejas binārās ieneses palīgs. Tas netiek izmantots, lai instalētu piesprausto `wreq-js` transporta saiti, un tas nenorāda, ka tīmekļa sīkfailu nodrošinātāja transporta iestatīšana neizdevās.
 
-**Nekāda darbība nav nepieciešama** — brīdinājumus nevar pilnībā izslēgt, neveidojot augšupstraumes pakotņu atzarus.
+**Nav nepieciešama nekāda darbība** — brīdinājumus nevar pilnībā apklusināt, ja netiek sadalīti augšējie iepakojumi.
 
 ---
 
@@ -144,27 +143,95 @@ Kase pēc noklusējuma bloķē dzīves cikla āķus. `setup:dev` sagatavo pārsk
 
 ---
 
+## Windows: `omniroute` nav atpazīts
+
+Instalēšana ir pabeigta, bet Windows nemeklē mapē, kurā npm ievieto globālās komandas.
+
+1. Parādiet šo mapi:
+
+   ```bash
+   npm config get prefix
+   ```
+
+   Parasti tas ir `C:\Users\<you>\AppData\Roaming\npm`.
+
+2. Atveriet izvēlni Sākt un meklējiet** Rediģējiet sava konta vides mainīgos** . Izvēlieties `Path` →** Rediģēt** →** Jauns** , ielīmējiet mapi un apstipriniet.
+3. Atveriet jaunu termināli. Termināļi, kas jau bija atvērti, saglabā veco `PATH`. Ja izmantojat VS koda termināli, pilnībā aizveriet VS Code un atveriet to vēlreiz.
+4. Pārbaudiet to:
+
+   ```bash
+   omniroute --version
+   ```
+
+Ja tas joprojām nav atrasts, palaidiet `npm list -g omniroute`. Tukšs saraksts nozīmē, ka instalēšana nav pabeigta, tāpēc palaidiet [instalēšanas komandu](#npm-install-scripts-blocked-warning-global-install) vēlreiz.
+
+### PowerShell saka: "Šajā sistēmā ir atspējota skriptu palaišana"
+
+npm un `omniroute` sākas ar skriptu failiem programmā PowerShell, un Windows PowerShell pēc noklusējuma bloķē skriptu failus. Tā vietā palaidiet tās pašas komandas komandu uzvednē: atveriet izvēlni Sākt, ierakstiet `cmd` un nospiediet taustiņu Enter. Jums nav jāmaina drošības politika.
+
+---
+
+## Aizmirsāt informācijas paneļa paroli
+
+OmniRoute savā datu bāzē saglabā tikai paroles jaucējkodu, tāpēc jūs nevarat izlasīt veco paroli. Varat iestatīt jaunu ar vismaz 8 rakstzīmēm. Jūsu pakalpojumu sniedzēji, API atslēgas un piekļuves atslēgas paliek tādas, kādas tās ir. Pēc atiestatīšanas informācijas panelis pieprasa pierakstīties un pieņem jauno paroli, pat ja pierakstīšanās ir izslēgta vai atļautas tikai piekļuves atslēgas.
+
+Ja joprojām zināt paroli un vēlaties to tikai mainīt, izmantojiet** Iestatījumi** →** Drošība** informācijas panelī.
+
+Palaidiet instalēšanas komandu un divreiz ierakstiet jauno paroli. Dažas sekundes vēlāk varat pierakstīties ar to. Parasti OmniRoute nav jārestartē, lai gan komanda to iesaka. Ja pierakstīšanās lapā ir rakstīts "Pārāk daudz neveiksmīgu mēģinājumu", uzgaidiet 15 minūtes vai restartējiet OmniRoute un pēc tam pierakstieties. Ja tā atsakās ievadīt jauno paroli, skatiet [sadaļu Jaunā parole nedarbojas](#the-new-password-does-not-work).
+
+### npm vai avots
+
+Palaidiet šo datorā, kurā ir instalēta OmniRoute :
+
+```bash
+npx omniroute reset-password
+```
+
+### Docker
+
+Kad konteiners darbojas, palaidiet to datorā, kurā tas tiek mitināts. Aizstājiet `omniroute`, ja jūsu konteineram ir cits nosaukums:
+
+```bash
+docker exec -it omniroute node bin/reset-password.mjs
+```
+
+Attēlā ir iekļauta šī komanda no v3.8.57. Ja redzat `Cannot find module`, jūsu attēls ir vecāks: atjauniniet to un pēc tam vēlreiz palaidiet komandu.
+
+### Darbvirsmas lietotne
+
+Lietojumprogramma neinstalē komandu `omniroute`, tāpēc npx to lejupielādē. Tajā pašā datorā ir nepieciešama [atbalstīta Node.js versija](#nodejs-compatibility), un pirmā lejupielāde var ilgt vairākas minūtes. Palaidiet šo terminālī un atbildiet `y` ja npx prasa instalēt pakotni:
+
+```bash
+npx omniroute reset-password
+```
+
+### "Datu bāze nav atrasta"
+
+Komanda izskatās tajā pašā datu mapē, kurā atrodas serveris un darbvirsmas lietotne, un ziņojums parāda, kura. Ja sākat OmniRoute ar pielāgotu `DATA_DIR`, pirms komandas palaišanas terminālī iestatiet to pašu `DATA_DIR`. Darbvirsmas lietotnē** Aizmirsāt paroli?** lapa parāda izmantoto mapi.
+
+### Jaunā parole nedarbojas
+
+- Ja jūsu informācijas panelī tiek pieņemta tikai OIDC pierakstīšanās, jauna parole to nemaina. Pierakstieties ar OIDC.
+- Ja OmniRoute startēšanas žurnālā ir redzams `Driver: sql.js`, apturiet OmniRoute, palaidiet komandu vēlreiz un pēc tam palaidiet OmniRoute. Izmantojot šo draiveri, darbojas serveris saglabā datu bāzi atmiņā un var ierakstīt atpakaļ veco paroli.
+
+---
+
 <a id="gemini-web-and-playwright-chromium"></a>
 
 ## Gemini Web un Playwright Chromium
 
-Ja Gemini Web pieprasījums atgriež `503` ar ziņojumu, ka Playwright Chromium
-nav instalēts, npm pakotne ir pieejama, taču trūkst pārlūkprogrammas binārā faila.
-Playwright apzināti nodala pārlūkprogrammu lejupielādi no npm pakotnes
-instalēšanas, tāpēc šāda atbilde ir sagaidāma, kamēr pārlūkprogramma nav instalēta.
+Attiecībā uz `gemini-web` un `gweb` OmniRoute kartē efektīvu spriešanas mēģinājumu no `xhigh` vai `max` uz `high` pēc domāšanas budžeta un lietderīgās slodzes noteikumu piemērošanas. Ja šie iestatījumi samazina vai atņem pūles, šai izvēlei joprojām ir prioritāte. Citas neatbalstītas vadīklas joprojām var radīt `400 unsupported_control_for_provider`.
 
-Globālas npm instalācijas gadījumā instalējiet Chromium no OmniRoute pakotnes
-direktorija, lai pārlūkprogrammas kešatmiņa piederētu tai pašai Playwright instalācijai:
+Ja Gemini tīmekļa pieprasījums atgriež `503` ar ziņojumu, ka Playwright Chromium nav instalēts, npm pakotne ir pieejama, bet trūkst pārlūkprogrammas binārā faila. Playwright apzināti nošķir pārlūkprogrammas lejupielādes no npm pakotnes instalēšanas, tāpēc šī atbilde ir gaidāma līdz pārlūkprogrammas instalēšanai.
+
+Globālai npm instalēšanai instalējiet Chromium no OmniRoute pakotnes direktorija, lai pārlūkprogrammas kešatmiņa piederētu tai pašai Playwright instalācijai.
 
 ```bash
 cd "$(npm root -g)/omniroute"
 npx playwright install chromium
 ```
 
-Pēc instalēšanas restartējiet OmniRoute un pēc tam atkārtojiet Gemini Web pieprasījumu. Ja
-palaižat OmniRoute no Docker attēla, izmantojiet `-web` attēlu (vai `runner-web`
-būvējuma mērķi), kurā ir iekļauts Chromium un tā atkarības; pamata attēlā to
-nav.
+Pēc instalēšanas restartējiet OmniRoute, pēc tam vēlreiz mēģiniet izpildīt Gemini tīmekļa pieprasījumu. Ja palaižat OmniRoute no Docker attēla, izmantojiet `-web` attēlu (vai `runner-web` būvēšanas mērķi), kas apvieno Chromium un tā atkarības; bāzes attēls nav.
 
 ---
 
@@ -221,12 +288,15 @@ Faili, kurus tas atzīmē, ir deklarēto atvērtā koda atkarību krājumi, kas 
 **Kā rīkoties:**
 
 1. **Vispirms pārbaudiet savu lejupielādi** (izslēdz bojātu failu). Katrā laidienā tiek publicēts `latest.yml`, kura lauks `sha512` (base64) aptver `OmniRoute.Setup.<version>.exe` instalētāju. Programmā PowerShell no mapes, kurā ir instalētājs:
+
    ```powershell
    $b = [System.Security.Cryptography.SHA512]::Create().ComputeHash(
      [System.IO.File]::ReadAllBytes("$PWD\OmniRoute.Setup.<version>.exe"))
    [Convert]::ToBase64String($b)
    ```
+
    Izvadei ir jāatbilst `latest.yml` → `sha512`. Ja tā nav, izdzēsiet failu un atkārtoti lejupielādējiet tikai no [GitHub izlaidumu lapas](https://github.com/cheaper-inference/OmniRoute/releases).
+
 2. **Atjaunot + izslēgt** — atjaunojiet atsauktos vienumus no karantīnas un pievienojiet `%LOCALAPPDATA%\Programs\OmniRoute` izņēmumu (Kaspersky → Settings → Threats and Exclusions), pēc tam instalējiet atkārtoti.
 3. **Ziņojiet par viltus pozitīvu rezultātu** — <https://opentip.kaspersky.com/>. Lietotāju iesniegtie FP pārskati patiesi paātrina iekļaušanu atļauto sarakstā.
 
@@ -238,7 +308,7 @@ Faili, kurus tas atzīmē, ir deklarēto atvērtā koda atkarību krājumi, kas 
 
 ### Pieteikšanās lapa avarē vai parāda kļūdu “Moduļa pašreģistrācija”.
 
-**Iemesls:** Jūs izmantojat Node.js versiju ārpus OmniRoute apstiprinātās drošā izpildlaika līmeņa. Visizplatītākais gadījums ir vecāka 22. vai 24. Node 24 ielāpu līmeņa palaišana, kas ir zemāka par OmniRoute noteikto drošības līmeni.
+**Iemesls:** Jūs izmantojat Node.js versiju ārpus OmniRoute apstiprinātās drošā izpildlaika līmeņa. Visizplatītākais gadījums ir vecāka 22. vai 24. Node 24 ielāpa līmeņa darbība, kas ir zemāka par OmniRoute noteikto drošības līmeni.
 
 **Simptomi:**
 
@@ -249,12 +319,14 @@ Faili, kurus tas atzīmē, ir deklarēto atvērtā koda atkarību krājumi, kas 
 **Labot:**
 
 1. Instalējiet atbalstītu Node.js LTS laidienu (ieteicams: Node.js 24.x):
+
    ```bash
    nvm install 24
    nvm use 24
    ```
+
 2. Pārbaudiet savu versiju: `node --version` ir jāparāda `v24.0.0` vai jaunāka versija 24.x LTS rindā
-3. Pārinstalējiet OmniRoute: `npm install -g omniroute`
+3. Pārinstalējiet OmniRoute: `npm install -g --ignore-scripts --include=optional omniroute`
 4. Restartēt: `omniroute`
 
 > **Atbalstītās drošās versijas:** `>=22.22.2 <23` vai `>=24.0.0 <27`. Node.js 24.x LTS (kriptonauda) un Node.js 26 tiek pilnībā atbalstīti.
@@ -270,7 +342,7 @@ npm install -g --ignore-scripts --include=optional omniroute
 omniroute runtime check
 ```
 
-Ja paredzētā pakotne ir instalēta un tās vietējais vaicājums neizdodas, apturiet serveri un palaidiet `omniroute runtime repair`. Tas palaiž pārskatīto avota būvējumu instalētajā SQLite pakotnē un pārbauda iegūto saistīšanu. Avota versijai ir nepieciešama rakstīšanas piekļuve šai pakotnei, C ++ rīkķēdei un Node.js galvenes. Termux ierīcē pirms remonta pieprasīšanas instalējiet vietējos veidošanas rīkus (`pkg install python clang make`).
+Ja paredzētā pakotne ir instalēta un tās vietējais vaicājums neizdodas, apturiet serveri un palaidiet `omniroute runtime repair`. Tas palaiž pārskatīto avota būvējumu instalētajā SQLite pakotnē un pārbauda iegūto saistīšanu. Avota versijai ir nepieciešama rakstīšanas piekļuve šai pakotnei, C ++ rīkķēde un Node.js galvenes. Termux ierīcē pirms remonta pieprasīšanas instalējiet vietējos veidošanas rīkus (`pkg install python clang make`).
 
 OmniRoute var atgriezties pie citiem pieejamajiem SQLite draiveriem. Atkāpšanās pasūtījumu skatiet sadaļā [SQLite Runtime Resolution](../ops/SQLITE_RUNTIME.md).
 
@@ -400,30 +472,32 @@ skatiet failā [`docs/guides/KIRO_SETUP.md`](./KIRO_SETUP.md).
 
 <a name="docker-ipv6"></a>
 
-**Simptomi:** `curl http://localhost:20128/v1/models` atgriež `curl: (56) Recv failure: Connection reset by peer`. Informācijas panelis un galapunkti, kuriem nav nepieciešama autentifikācija, darbojas, bet autentificētie galapunkti nedarbojas — šķiet, ka tā ir autentifikācijas problēma, taču tā nav.
+**Simptomi:** `curl http://localhost:20128/v1/models` atgriež `curl: (56) Recv failure: Connection reset by peer`. Informācijas panelis un neautentificēti galapunkti darbojas, taču autentificētie galapunkti neizdodas — šķiet, ka ir autentifikācijas problēma, bet tā nav.
 
-**Cēlonis:** `docker run -p 20128:20128` publicē portu gan `0.0.0.0` (IPv4), gan `::` (IPv6), bet process konteinerā klausās tikai IPv4. Resursdatoros, kuros `localhost` vispirms tiek atrisināts kā `::1`, savienojums nonāk publicētajā IPv6 portā, aiz kura nav klausītāja → savienojums tiek atiestatīts.
+**Iemesls:** `docker run -p 20128:20128` publicē gan `0.0.0.0` (IPv4), gan `::` (IPv6), bet process konteinerā klausās tikai IPv4. Uz resursdatoriem, kur `localhost` vispirms tiek atiestatīts uz `::1`, savienojums nonāk IPv6 publicētajā portā, aiz kura nav neviena klausītāja, → savienojums tiek atiestatīts.
 
-**Risinājums:**
+**Labot:**
 
-1. **Ātrā diagnostika:** Palaidiet `curl -4 http://localhost:20128/v1/models`. Ja tas darbojas ar `-4`, bet nedarbojas bez tā, pastāv IPv6 piesaistes neatbilstība.
-2. **Pastāvīgs risinājums:** Veiciet tiešu piesaisti IPv4, savā `docker run` komandā izmantojot `-p 127.0.0.1:20128:20128`:
+1. **Ātrā diagnostika:** Palaidiet `curl -4 http://localhost:20128/v1/models`. Ja tas darbojas ar `-4`, bet neizdodas bez tā, jums ir IPv6 saistīšanas neatbilstība.
+2. **Pastāvīgs labojums:** Saistieties ar IPv4, izmantojot `-p 127.0.0.1:20128:20128` savā `docker run` komandā:
+
    ```bash
    docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 \
      -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
    ```
-   Tas piespiedu kārtā izmanto IPv4 piesaisti un arī novērš starpniekservera pieejamību visās resursdatora saskarnēs.
+
+   Tas liek IPv4 saistīt, kā arī novērš starpniekservera pakļaušanu visās resursdatora saskarnēs.
 
 ---
 
-### CLI rīks tiek rādīts kā neinstalēts
+### CLI rīks parāda, ka nav instalēts
 
-1. Pārbaudiet izpildvides laukus: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
-2. Portatīvajam režīmam: izmantojiet attēla mērķi `runner-cli` (CLI rīki ir iekļauti)
-3. Resursdatora montēšanas režīmam: iestatiet `CLI_EXTRA_PATHS` un montējiet resursdatora bināro failu direktoriju tikai lasīšanas režīmā
-4. Ja `installed=true` un `runnable=false`: binārais fails tika atrasts, bet darbspējas pārbaude neizdevās
+1. Pārbaudiet izpildlaika laukus: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
+2. Pārnēsājamam režīmam: izmantojiet attēla mērķi `runner-cli` (komplektā CLIs)
+3. Saimniekdatora pievienošanas režīmam: iestatiet `CLI_EXTRA_PATHS` un mount host bin direktoriju kā tikai lasāmu
+4. Ja `installed=true` un `runnable=false`: tika atrasts binārs, bet neizdevās veselības pārbaude
 
-### Ātra izpildvides validācija
+### Ātra izpildlaika validācija
 
 ```bash
 curl -s http://localhost:20128/api/cli-tools/codex-settings | jq '{installed,runnable,commandPath,runtimeMode,reason}'
@@ -502,16 +576,16 @@ Ja pakalpojumu sniedzējs atkārtoti pāriet stāvoklī OPEN:
 
 ## Audio transkripcijas problēmas
 
-### Kļūda "Neatbalstīts modelis"
+### Kļūda "Neatbalstīts modelis".
 
-- Izmantojiet modeļa ID, kura pirmais segments ir pakalpojumu sniedzējs, kuram jums ir akreditācijas dati (`openai/whisper-1`, `openrouter/deepgram/nova-3`). Vienkāršam `deepgram/nova-3` ir nepieciešama vietējā Deepgram atslēga.
-- Pārliecinieties, ka pakalpojumu sniedzējs ir savienots sadaļā **Informācijas panelis → Pakalpojumu sniedzēji**
+- Izmantojiet modeļa ID, kura pirmais segments ir nodrošinātājs, kuram jums ir akreditācijas dati (`openai/gpt-transcribe`, `openrouter/deepgram/nova-3`), vai tādu, kuru uzskaita arī cits saistītais pakalpojumu sniedzējs.
+- Pārbaudiet, vai pakalpojumu sniedzējs ir pievienots** Informācijas paneļa → pakalpojumu sniedzēji**
 
-### Transkripcija ir tukša vai neizdodas
+### Transkripcija tiek rādīta tukša vai neizdodas
 
 - Pārbaudiet atbalstītos audio formātus: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
-- Pārliecinieties, ka faila izmērs nepārsniedz pakalpojumu sniedzēja ierobežojumus (parasti < 25MB)
-- Pakalpojumu sniedzēja kartītē pārbaudiet pakalpojumu sniedzēja API atslēgas derīgumu
+- Pārbaudiet, vai faila lielums nepārsniedz nodrošinātāja ierobežojumus (parasti < 25 MB)
+- Pārbaudiet pakalpojumu sniedzēja API atslēgas derīgumu pakalpojumu sniedzēja kartē
 
 ---
 

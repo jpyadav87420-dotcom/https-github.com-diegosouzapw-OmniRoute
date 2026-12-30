@@ -12,24 +12,25 @@ OmniRoute için yaygın sorunlar ve çözümleri.
 
 ---
 
-## Hızlı Başvuru
+## Hızlı Referans
 
-**OmniRoute'u ilk kez mi kullanıyorsunuz?** Buradan başlayın — bunlar sorunların %90'ını çözer:
+**OmniRoute yeni misiniz?** Buradan başlayın — bunlar sorunların %90'ını çözer:
 
-| Şunu görüyorum                | Anlamı                                          | Yapılması gereken                                                                                         |
-| ----------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| "Bağlanılamıyor"              | OmniRoute çalışmıyor                            | `omniroute` veya `docker restart omniroute` komutunu çalıştırın                                           |
-| "Geçersiz API anahtarı"       | Anahtarınız yanlış veya süresi dolmuş           | Anahtarı sağlayıcının web sitesinden yeniden kopyalayın                                                   |
-| "Hız sınırı aşıldı"           | Çok fazla istek gönderiyorsunuz                 | 1 dakika bekleyin veya otomatik geri dönüş için `model: "auto"` kullanın                                  |
-| "Kota aşıldı"                 | Ücretsiz/ücretli kotanızı tükettiniz            | Daha fazla sağlayıcı bağlayın veya ücretsiz sağlayıcıları (Kiro, Pollinations) kullanın                   |
-| "Yavaş yanıtlar"              | Sağlayıcı meşgul veya uzakta                    | `model: "auto/fast"` kullanın ya da daha hızlı bir sağlayıcı (Groq, Cerebras) bağlayın                    |
-| "Yanlış sağlayıcı kullanıldı" | `auto` farklı bir sağlayıcı seçti               | Bu normaldir! `auto` en iyisini seçer. `model: "openai/gpt-4o"` ile belirli bir sağlayıcıyı zorunlu kılın |
-| "502 Bad Gateway"             | Sağlayıcı çalışmıyor                            | Bekleyip yeniden deneyin veya sağlayıcı değiştirmek için `model: "auto"` kullanın                         |
-| "401 Unauthorized"            | Kimlik bilgileriniz yanlış                      | API anahtarınızı kontrol edin veya OAuth ile yeniden kimlik doğrulaması yapın                             |
-| "omniroute tanınmıyor"        | Windows PATH, global node modüllerini içermiyor | npm global önekinizi Windows PATH'e ekleyin. `npm config get prefix` ile bulun.                           |
-| "429 Too Many Requests"       | Hız sınırı uygulandı                            | 1 dakika bekleyin veya daha fazla sağlayıcı bağlayın                                                      |
+| bunu görüyorum                   | Bu ne anlama geliyor?                    | Ne yapalım                                                                                       |
+| -------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| "Bağlantı kurulamıyor"           | OmniRoute çalışmıyor                     | `omniroute` veya `docker restart omniroute` çalıştırın                                           |
+| "Geçersiz API anahtarı"          | Anahtarınız yanlış veya süresi dolmuş    | Anahtarı sağlayıcının web sitesinden yeniden kopyalayın                                          |
+| "Oran limiti aşıldı"             | Çok fazla istek gönderiyorsun            | 1 dakika bekleyin veya otomatik geri dönüş için `model: "auto"` kullanın                         |
+| "Kota aşıldı"                    | free/paid kotanızı kullandınız           | Daha fazla sağlayıcı bağlayın veya ücretsiz sağlayıcıları kullanın (Kiro, Pollinations)          |
+| "Yavaş tepkiler"                 | Sağlayıcı meşgul veya uzakta             | `model: "auto/fast"` kullanın veya daha hızlı bir sağlayıcıya bağlanın (Groq, Cerebras)          |
+| "Yanlış sağlayıcı kullanıldı"    | `auto` farklı bir sağlayıcı seçti        | Bu normal! `auto` en iyisini seçer. Belirli bir sağlayıcıyı `model: "openai/gpt-4o"` ile zorlama |
+| "502 sunucu hatası"              | Sağlayıcı kapalı                         | Bekleyin ve yeniden deneyin veya sağlayıcıları değiştirmek için `model: "auto"` kullanın         |
+| "401 Yetkisiz"                   | Kimlik bilgileriniz yanlış               | API anahtarınızı kontrol edin veya OAuth ile yeniden kimlik doğrulaması yapın                    |
+| "Omniroute tanınmıyor"           | Windows PATH npm'nin genel klasörü eksik | Bu klasörü PATH ekleyin. [Adımlara](#windows-omniroute-is-not-recognized) bakın.                 |
+| Kontrol paneli şifresini unuttum | Şifre tekrar okunamıyor                  | Terminalden yeni bir tane ayarlayın. [Adımlara](#forgot-the-dashboard-password) bakın.           |
+| "429 Çok Fazla İstek"            | Hız sınırlı                              | 1 dakika bekleyin veya daha fazla sağlayıcı bağlayın                                             |
 
-**Hâlâ çözemediniz mi?** Aşağıdaki [ayrıntılı sorun giderme](#ayrıntılı-sorun-giderme) bölümüne bakın veya [Discord](https://discord.gg/U47eFqAXCn) üzerinden yardım isteyin.
+**Hala sıkıştınız mı?** Aşağıdaki [ayrıntılı sorun giderme adımlarına](#detailed-troubleshooting) bakın veya [Discord](https://discord.gg/U47eFqAXCn) sorun.
 
 ---
 
@@ -77,26 +78,24 @@ Limiti yükseltmek için `/dashboard/settings/advanced` daha yüksek bir değer 
 
 <a id="npm-install-warnings-eresolve--peer--deprecated"></a>
 
-## npm install Uyarıları (ERESOLVE / eş bağımlılık / kullanımdan kaldırılmış)
+## npm kurulum Uyarıları (ERESOLVE / eş / kullanımdan kaldırıldı)
 
-`npm install -g omniroute` komutunu çalıştırdığınızda `npm warn ERESOLVE`, eş bağımlılık bildirimleri ve `deprecated` mesajları gibi çok sayıda uyarı görebilirsiniz. **Bunlar beklenen ve zararsız uyarılardır.** Çıktıda `added <N> packages` ifadesini görüyorsanız kurulumunuz başarıyla tamamlanmıştır.
+OmniRoute npm ile yüklediğinizde `npm warn ERESOLVE`, eş bağımlılığı bildirimleri ve `deprecated` mesajları gibi bir uyarı duvarı görebilirsiniz.** Bunlar beklenen ve zararsızdır.** Çıktıda `added <N> packages` görürseniz yüklemeniz başarılı oldu.
 
-Eş bağımlılık çözümleme uyarılarını gizlemek için OmniRoute tarafından desteklenen şu kurulum biçimini kullanın:
+Eş bağımlılığı çözümleme uyarılarını bastırmak için install komutuna `--legacy-peer-deps` ekleyin:
 
 ```bash
-npm install -g omniroute --legacy-peer-deps
+npm install -g --ignore-scripts --include=optional --legacy-peer-deps omniroute
 ```
 
-`--legacy-peer-deps` yalnızca `ERESOLVE` ve eş bağımlılık bildirimlerini gizler. Kullanımdan kaldırma bildirimleri, geçişli üçüncü taraf paketlerden kaynaklandıkları için görünmeye devam eder; bunlar kurulumun başarısız olduğu anlamına gelmez.
+`--legacy-peer-deps` yalnızca `ERESOLVE` ve eş bağımlılığı bildirimlerini bastırır. Kullanımdan kaldırma bildirimleri, geçişli üçüncü taraf paketlerden geldikleri için görünür kalır; kurulumun başarısız olduğunu göstermezler.
 
-Uyarılar, OmniRoute'un denetiminde olmayan üçüncü taraf paketlerdeki güncelliğini yitirmiş eş bağımlılık aralıklarından kaynaklanır:
+Uyarılar, OmniRoute kontrol etmediği üçüncü taraf paketlerdeki eski eş bağımlılık aralıklarından geliyor:
 
-1. **`marked-terminal`, `marked >=1 <16` istiyor ancak `marked@18` bulundu** — pratikte sorunsuz çalışır; üst kaynaklı eş bağımlılık aralığı yalnızca güncelliğini yitirmiştir.
-2. **`deprecated prebuild-install@7.1.3`** — geçişli bir yerel ikili dosya indirme yardımcısıdır. Sabitlenmiş `wreq-js` aktarım bağlamasını yüklemek için
-   kullanılmaz ve web çerezi sağlayıcısının aktarım kurulumunun başarısız olduğu anlamına
-   gelmez.
+1. **`marked-terminal` `marked >=1 <16` istiyor, `marked@18` buldu** — pratikte gayet iyi çalışıyor; yukarı akış akran aralığı sadece bayat.
+2. **`deprecated prebuild-install@7.1.3`** — geçişli bir yerel ikili getirme yardımcısı. Sabitlenmiş `wreq-js` aktarım bağlamasını yüklemek için kullanılmaz ve web çerezi sağlayıcısı aktarım kurulumunun başarısız olduğunu göstermez.
 
-**Herhangi bir işlem gerekmez** — üst kaynaklı paketler çatallanmadan uyarılar tamamen susturulamaz.
+**Hiçbir eyleme gerek yok** — yukarı akış paketleri çatallanmadan uyarılar tamamen susturulamaz.
 
 ---
 
@@ -144,26 +143,95 @@ npm run setup:dev
 
 ---
 
+## Windows: `omniroute` tanınmıyor
+
+Kurulum tamamlandı ancak Windows, npm'nin global komutları koyduğu klasöre bakmıyor.
+
+1. Bu klasörü göster:
+
+   ```bash
+   npm config get prefix
+   ```
+
+   Genellikle `C:\Users\<you>\AppData\Roaming\npm`.
+
+2. Başlat menüsünü açın ve şunu arayın:** Hesabınıza ilişkin ortam değişkenlerini düzenleyin** . `Path` → seçin** Düzenlemek** →** Yeni** , klasörü yapıştırın ve onaylayın.
+3. Yeni bir terminal açın. Zaten açık olan terminaller eski `PATH` koruyor. VS Code terminalini kullanıyorsanız VS Code'u tamamen kapatıp tekrar açın.
+4. Kontrol edin:
+
+   ```bash
+   omniroute --version
+   ```
+
+Hala bulunamazsa `npm list -g omniroute` çalıştırın. Boş bir liste kurulumun tamamlanmadığı anlamına gelir; bu nedenle [kurulum komutunu](#npm-install-scripts-blocked-warning-global-install) tekrar çalıştırın.
+
+### PowerShell "bu sistemde komut dosyalarının çalıştırılması devre dışı bırakıldı" diyor
+
+npm ve `omniroute`, PowerShell içindeki komut dosyaları aracılığıyla başlar ve Windows PowerShell varsayılan olarak komut dosyalarını engeller. Bunun yerine aynı komutları Komut İstemi'nde çalıştırın: Başlat menüsünü açın, `cmd` yazın ve Enter'a basın. Güvenlik politikasını değiştirmenize gerek yoktur.
+
+---
+
+## Kontrol Paneli Şifresini Unuttum
+
+OmniRoute veritabanında şifrenin yalnızca bir karmasını saklar, dolayısıyla eskisini okuyamazsınız. En az 8 karakterden oluşan yeni bir tane ayarlayabilirsiniz. Sağlayıcılarınız, API anahtarlarınız ve geçiş anahtarlarınız oldukları gibi kalır. Sıfırlamanın ardından, oturum açma kapatılmış veya yalnızca geçiş anahtarlarına izin verilmiş olsa bile kontrol paneli oturum açmayı ister ve yeni parolayı kabul eder.
+
+Şifreyi hâlâ biliyorsanız ve yalnızca değiştirmek istiyorsanız şunu kullanın:** Ayarlar** →** Güvenlik** kontrol panelinde.
+
+Kurulumunuz için komutu çalıştırın ve yeni şifreyi iki kez yazın. Birkaç saniye sonra onunla oturum açabilirsiniz. Komut bunu önerse de genellikle OmniRoute yeniden başlatmanız gerekmez. Oturum açma sayfasında "Çok fazla başarısız deneme" yazıyorsa, 15 dakika bekleyin veya OmniRoute yeniden başlatın ve ardından oturum açın. Yeni parolayı reddederse, bkz. [Yeni parola çalışmıyor](#the-new-password-does-not-work).
+
+### npm veya kaynak
+
+Bunu OmniRoute kurulu olduğu bilgisayarda çalıştırın:
+
+```bash
+npx omniroute reset-password
+```
+
+### Docker
+
+Kapsayıcı çalışırken, onu barındıran bilgisayarda bunu çalıştırın. Kapsayıcınızın başka bir adı varsa `omniroute` değiştirin:
+
+```bash
+docker exec -it omniroute node bin/reset-password.mjs
+```
+
+Resim v3.8.57'den itibaren bu komutu içermektedir. `Cannot find module` görürseniz görüntünüz daha eskidir: güncelleyin ve ardından komutu yeniden çalıştırın.
+
+### Masaüstü uygulaması
+
+Uygulama `omniroute` komutunu yüklemediğinden npx onu indirir. Aynı bilgisayarda [desteklenen bir Node.js sürümüne](#nodejs-compatibility) ihtiyacınız vardır ve ilk indirme işlemi birkaç dakika sürebilir. Bunu bir terminalde çalıştırın ve npx paketi kurmak isterse `y` yanıtını verin:
+
+```bash
+npx omniroute reset-password
+```
+
+### "Veritabanı bulunamadı"
+
+Komut, sunucu ve masaüstü uygulamasıyla aynı veri klasörüne bakar ve mesaj hangisinin olduğunu gösterir. OmniRoute özel bir `DATA_DIR` ile başlatırsanız, komutu çalıştırmadan önce terminalde aynı `DATA_DIR` ayarlayın. Masaüstü uygulamasında,** Parolanızı mı unuttunuz?** sayfa kullandığı klasörü gösterir.
+
+### Yeni şifre çalışmıyor
+
+- Kontrol paneliniz yalnızca OIDC oturum açmayı kabul ediyorsa yeni şifre bunu değiştirmez. OIDC ile oturum açın.
+- OmniRoute başlangıç günlüğünde `Driver: sql.js` gösteriliyorsa OmniRoute durdurun, komutu yeniden çalıştırın ve ardından OmniRoute başlatın. Bu sürücü ile çalışan sunucu veritabanını hafızasında tutar ve eski şifreyi geri yazabilir.
+
+---
+
 <a id="gemini-web-and-playwright-chromium"></a>
 
 ## Gemini Web ve Playwright Chromium
 
-Bir Gemini Web isteği, Playwright Chromium'un yüklü olmadığını belirten bir mesajla birlikte `503` döndürürse npm paketi mevcuttur ancak tarayıcı ikili dosyası eksiktir.
-Playwright, tarayıcı indirmelerini kasıtlı olarak npm paketi
-kurulumundan ayrı tutar; bu nedenle tarayıcı yüklenene kadar bu yanıtın alınması beklenen bir durumdur.
+`gemini-web` ve `gweb` için OmniRoute, düşünme bütçesi ve yük kuralları uygulandıktan sonra `xhigh` veya `max` etkili bir akıl yürütme çabasını `high` eşler. Bu ayarlar eforu azaltır veya ortadan kaldırırsa, bu seçim yine de önceliklidir. Desteklenmeyen diğer kontroller yine de `400 unsupported_control_for_provider` üretebilir.
 
-Global bir npm kurulumu için Chromium'u OmniRoute paketinin
-dizininden yükleyin; böylece tarayıcı önbelleği aynı Playwright kurulumuna ait olur:
+Bir Gemini Web isteği, Playwright Chromium'un yüklü olmadığını bildiren bir mesajla `503` döndürürse, npm paketi mevcuttur ancak tarayıcı ikili dosyası eksiktir. Playwright tarayıcı indirmelerini kasıtlı olarak npm paket kurulumundan ayrı tutar, dolayısıyla bu yanıtın tarayıcı yüklenene kadar beklenir.
+
+Genel bir npm kurulumu için, tarayıcı önbelleğinin aynı Playwright kurulumuna ait olması için Chromium'u OmniRoute paketinin dizininden yükleyin:
 
 ```bash
 cd "$(npm root -g)/omniroute"
 npx playwright install chromium
 ```
 
-Kurulumdan sonra OmniRoute'u yeniden başlatın, ardından Gemini Web isteğini tekrar deneyin. OmniRoute'u
-bir Docker imajından çalıştırıyorsanız Chromium'u ve bağımlılıklarını içeren `-web` imajını (veya `runner-web`
-derleme hedefini) kullanın; temel imaj bunları
-içermez.
+Kurulumdan sonra OmniRoute yeniden başlatın ve ardından Gemini Web isteğini yeniden deneyin. OmniRoute bir Docker görüntüsünden çalıştırıyorsanız Chromium'u ve bağımlılıklarını bir araya getiren `-web` görüntüsünü (veya `runner-web` derleme hedefini) kullanın; temel görüntü bunu yapmaz.
 
 ---
 
@@ -215,17 +283,20 @@ Dosya, sıfır yürütülebilir içeriğe sahip atıl bir belgedir. Karantinadan
 - `resources/app/.build/next/node_modules/playwright-<hash>/lib/…/agentParser.js` ve `workerProcessEntry.js` — [Playwright](https://playwright.dev), uygulama içi sağlayıcı oturum açma ve tarayıcı destekli sohbet için kullanılan tarayıcı otomasyon kitaplığı.
 - `resources/app/.build/next/node_modules/@wreq-js/binding-win32-<arch>-msvc-<hash>/wreq-js.win32-<arch>-msvc.node` — web çerezi sağlayıcılarındaki tarayıcı parmak izi HTTP için kullanılan sabitlenmiş `wreq-js` yerel bağlamasıdır (`<arch>`, `x64` veya `arm64`).
 
-**Neden patlıyor:** Windows yükleyicisi** henüz kod imzalı değil** yani imzasız bir NSIS yükleyicisinin itibarı sıfırdır ve davranışsal buluşsal yöntemler maksimum saldırganlıkla çalışır. Paketlenmiş bir yerel DLL ve `%LOCALAPPDATA%\Programs\OmniRoute` altında yazılmış yüzlerce `.js` dosyasıyla ( Next.js bağımsız yapısından karma son eklenmiş paket dizinleri dahil) bir araya getirildiğinde bu, buluşsal yöntemi tetiklemek için yeterlidir. Kod imzalanması planlanıyor; inene kadar yeni çıkanlar bunu tekrarlayabilir.
+**Neden patlıyor:** Windows yükleyicisi** henüz kod imzalı değil** yani imzasız bir NSIS yükleyicisinin itibarı sıfırdır ve davranışsal buluşsal yöntemler maksimum düzeyde saldırganlıkla çalışır. Paketlenmiş bir yerel DLL ve `%LOCALAPPDATA%\Programs\OmniRoute` altında yazılmış yüzlerce `.js` dosyasıyla ( Next.js bağımsız yapısından karma son eklenmiş paket dizinleri dahil) bir araya getirildiğinde bu, buluşsal yöntemi tetiklemek için yeterlidir. Kod imzalanması planlanıyor; inene kadar yeni çıkanlar bunu tekrarlayabilir.
 
 **Ne yapalım:**
 
 1. **Önce indirmenizi doğrulayın** (Kurcalanmış bir dosyayı hariç tutar). Her sürüm, `sha512` alanı (base64) `OmniRoute.Setup.<version>.exe` yükleyicisini kapsayan `latest.yml` yayınlar. PowerShell dosyasında yükleyiciyi içeren klasörden:
+
    ```powershell
    $b = [System.Security.Cryptography.SHA512]::Create().ComputeHash(
      [System.IO.File]::ReadAllBytes("$PWD\OmniRoute.Setup.<version>.exe"))
    [Convert]::ToBase64String($b)
    ```
+
    Çıktı `latest.yml` → `sha512` ile eşleşmelidir. Aksi takdirde dosyayı silin ve yalnızca [GitHub sürümleri sayfasından](https://github.com/cheaper-inference/OmniRoute/releases) yeniden indirin.
+
 2. **+ hariç tutmayı geri yükle** — geri alınan öğeleri karantinadan geri yükleyin ve `%LOCALAPPDATA%\Programs\OmniRoute` için bir hariç tutma ekleyin (Kaspersky → Ayarları → Tehditler ve Dışlamalar), ardından yeniden yükleyin.
 3. **Yanlış pozitifi bildirin** — <https://opentip.kaspersky.com/>. Kullanıcı tarafından gönderilen FP raporları, izin verilenler listesine eklemeyi gerçekten hızlandırır.
 
@@ -248,12 +319,14 @@ Dosya, sıfır yürütülebilir içeriğe sahip atıl bir belgedir. Karantinadan
 **Düzeltmek:**
 
 1. Desteklenen bir Node.js LTS sürümünü yükleyin (önerilen: Node.js 24.x):
+
    ```bash
    nvm install 24
    nvm use 24
    ```
+
 2. Sürümünüzü doğrulayın: `node --version` 24.x LTS satırında `v24.0.0` veya daha yenisini göstermelidir
-3. OmniRoute yeniden yükleyin: `npm install -g omniroute`
+3. OmniRoute yeniden yükleyin: `npm install -g --ignore-scripts --include=optional omniroute`
 4. Yeniden başlat: `omniroute`
 
 > **Desteklenen güvenli sürümler:** `>=22.22.2 <23` veya `>=24.0.0 <27`. Node.js 24.x LTS (Kripton) ve Node.js 26 tamamen desteklenir.
@@ -399,28 +472,30 @@ içe aktarma akışından herhangi biriyle yeniden ekleyin.
 
 <a name="docker-ipv6"></a>
 
-**Belirtiler:** `curl http://localhost:20128/v1/models`, `curl: (56) Recv failure: Connection reset by peer` hatasını döndürür. Kontrol paneli ve kimlik doğrulaması gerektirmeyen uç noktalar çalışır ancak kimlik doğrulamalı uç noktalar başarısız olur — bu bir kimlik doğrulama sorunu gibi görünse de değildir.
+**Belirtiler:** `curl http://localhost:20128/v1/models` `curl: (56) Recv failure: Connection reset by peer` döndürür. Kontrol paneli ve kimliği doğrulanmamış uç noktalar çalışır, ancak kimliği doğrulanmış uç noktalar başarısız olur — bu bir kimlik doğrulama sorunu gibi görünür ancak değildir.
 
-**Neden:** `docker run -p 20128:20128`, hem `0.0.0.0` (IPv4) hem de `::` (IPv6) üzerinde yayın yapar ancak konteyner içindeki süreç yalnızca IPv4 üzerinde dinler. `localhost` adının önce `::1` olarak çözümlendiği ana makinelerde bağlantı, arkasında dinleyici bulunmayan IPv6 yayın portuna ulaşır → bağlantı sıfırlanır.
+**Neden:** `docker run -p 20128:20128` hem `0.0.0.0` (IPv4) hem de `::` (IPv6) üzerinde yayın yapar, ancak kabın içindeki süreç yalnızca IPv4 dinler. `localhost` önce `::1` çözümlendiği ana bilgisayarlarda bağlantı, → bağlantısını sıfırlamanın arkasında hiçbir dinleyici olmadan IPv6 yayınlanan bağlantı noktasına bağlanır.
 
-**Düzeltme:**
+**Düzeltmek:**
 
-1. **Hızlı tanılama:** `curl -4 http://localhost:20128/v1/models` komutunu çalıştırın. `-4` ile çalışıyor ancak bu seçenek olmadan başarısız oluyorsa bir IPv6 bağlama uyuşmazlığınız vardır.
-2. **Kalıcı düzeltme:** `docker run` komutunuzda `-p 127.0.0.1:20128:20128` kullanarak açıkça IPv4'e bağlayın:
+1. **Hızlı teşhis:** `curl -4 http://localhost:20128/v1/models` çalıştırın. `-4` ile çalışıyor ancak onsuz başarısız oluyorsa IPv6 bağlama uyumsuzluğuna sahipsiniz demektir.
+2. **Kalıcı düzeltme:** `docker run` komutunuzda `-p 127.0.0.1:20128:20128` kullanarak açıkça IPv4 bağlanın:
+
    ```bash
    docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 \
      -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
    ```
-   Bu, IPv4 bağlamasını zorunlu kılar ve ayrıca proxy'nin ana makinenin tüm ağ arayüzlerinde açığa çıkmasını önler.
+
+   Bu, IPv4 bağlanmasını zorlar ve ayrıca proxy'nin tüm ana bilgisayar arayüzlerinde açığa çıkmasını önler.
 
 ---
 
-### CLI Aracı Yüklü Değil Olarak Görünüyor
+### CLI Aracının Kurulu Olmadığını Gösteriyor
 
 1. Çalışma zamanı alanlarını kontrol edin: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
-2. Taşınabilir mod için `runner-cli` imaj hedefini kullanın (CLI'lar dâhildir)
-3. Ana makine bağlama modu için `CLI_EXTRA_PATHS` değerini ayarlayın ve ana makinenin bin dizinini salt okunur olarak bağlayın
-4. `installed=true` ve `runnable=false` ise: ikili dosya bulundu ancak sağlık kontrolü başarısız oldu
+2. Taşınabilir mod için: image target `runner-cli` (paketlenmiş CLIs) kullanın
+3. Ana bilgisayar bağlama modu için: `CLI_EXTRA_PATHS` ve ana bilgisayar bin dizinini salt okunur olarak ayarlayın
+4. `installed=true` ve `runnable=false`: ikili dosyası bulundu ancak durum kontrolünde başarısız olduysa
 
 ### Hızlı Çalışma Zamanı Doğrulaması
 
@@ -497,18 +572,18 @@ Bir sağlayıcı tekrar tekrar OPEN durumuna giriyorsa:
 
 ---
 
-## Ses Transkripsiyonu Sorunları
+## Ses Transkripsiyon Sorunları
 
 ### "Desteklenmeyen model" hatası
 
-- İlk bölümü, kimlik bilgilerine sahip olduğunuz bir sağlayıcı olan model kimliğini kullanın (`openai/whisper-1`, `openrouter/deepgram/nova-3`). Yalnızca `deepgram/nova-3` kullanımı, yerel bir Deepgram anahtarı gerektirir.
-- Sağlayıcının **Kontrol Paneli → Sağlayıcılar** bölümünde bağlı olduğunu doğrulayın
+- İlk segmenti, kimlik bilgilerine sahip olduğunuz bir sağlayıcı (`openai/gpt-transcribe`, `openrouter/deepgram/nova-3`) veya başka bir bağlı sağlayıcının da listelediği bir model kimliğini kullanın.
+- Sağlayıcının bağlı olduğunu doğrulayın** Kontrol Paneli → Sağlayıcıları**
 
 ### Transkripsiyon boş dönüyor veya başarısız oluyor
 
-- Desteklenen ses biçimlerini kontrol edin: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
-- Dosya boyutunun sağlayıcı sınırları içinde olduğunu doğrulayın (genellikle < 25MB)
-- Sağlayıcı kartında API anahtarının geçerliliğini kontrol edin
+- Desteklenen ses formatlarını kontrol edin: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
+- Dosya boyutunun sağlayıcı sınırları dahilinde olduğunu doğrulayın (genellikle < 25MB)
+- Sağlayıcı kartındaki sağlayıcı API anahtarının geçerliliğini kontrol edin
 
 ---
 

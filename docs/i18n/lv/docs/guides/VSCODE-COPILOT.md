@@ -24,7 +24,7 @@ Atvērtā VSX pieejamība pati par sevi nenodrošina saderību ar katru redaktor
 
 ## Iestatīšana
 
-1. **Palaist OmniRoute** — `npm install -g omniroute && omniroute` (informācijas panelis uz `http://localhost:20128`).
+1. **Palaist OmniRoute** : instalējiet to ar `npm install -g --ignore-scripts --include=optional omniroute`, pēc tam palaidiet `omniroute` (informācijas panelis uz `http://localhost:20128`).
 2. **Instalējiet paplašinājumu** — paplašinājumu skatā meklējiet "OmniRoute".
 3. **Savienot** — saglabājiet noklusējuma `http://localhost:20128` vai iestatiet servera URL un API atslēgu**OmniRoute: Pārvaldīt savienojumu** .
 4. **Izvēlieties modeli** — Copilot Tērzēšana → modeļu atlasītājs →** Pārvaldīt modeļus…** →**OmniRoute** , pēc tam atzīmējiet to, ko vēlaties.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Kā jūs instalējāt          | Vai varat iespējot iegulšanu?                                                                                                      |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| No avota                   | Iestatiet mainīgo komandai build, kā norādīts iepriekš                                                                             |
-| `npm install -g omniroute` | Publicētajā pakotnē tiek piegādāts iepriekš izveidots — komplekts no avota                                                         |
-| Docker attēls              | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — Docker Hub iepriekš iebūvētais attēls nav iespējots |
+| Kā jūs instalējāt       | Vai varat iespējot iegulšanu?                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| No avota                | Iestatiet mainīgo komandai build, kā norādīts iepriekš                                                                             |
+| npm globālā instalēšana | Publicētajā pakotnē tiek piegādāts iepriekš izveidots — komplekts no avota                                                         |
+| Docker attēls           | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — Docker Hub iepriekš iebūvētais attēls nav iespējots |
 
 Ja nav iespējotas iegulšanas versijas, lapa atsakās tikt ierāmēta, paplašinājums to konstatē no atbildes galvenēm un atgriežas ārējā pārlūkprogrammā. — nekas nesabojājas, un tā vienreiz saka. Skatiet [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) un izdodiet [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

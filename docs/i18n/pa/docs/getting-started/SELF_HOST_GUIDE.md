@@ -6,11 +6,13 @@
 
 > **TL;DR** — ਤਿੰਨ ਕਮਾਂਡਾਂ, ਇੱਕ ਸਥਾਨਕ ਅੰਤਮ ਬਿੰਦੂ, ਜ਼ੀਰੋ ਮਹੀਨਾਵਾਰ ਫੀਸ। ਕੋਈ SaaS ਬਿਲਿੰਗ ਨਹੀਂ, ਕੋਈ ਬਹੁ-ਕਿਰਾਏਦਾਰ ਅਲੱਗ-ਥਲੱਗ ਨਹੀਂ, ਕੋਈ ਹੋਸਟਡ ਪ੍ਰੋਂਪਟ-ਪ੍ਰੋਸੈਸਿੰਗ ਹੌਪ ਨਹੀਂ। ਤੁਹਾਡੇ ਉਤਪ੍ਰੇਰਕ ਤੁਹਾਡੇ ਦੁਆਰਾ ਚੁਣੇ ਗਏ ਪ੍ਰਦਾਤਾ ਨੂੰ ਸਿੱਧੇ ਜਾਂਦੇ ਹਨ।
 
-> **ਵਰਜਨ ਨੋਟ:** ਇਹ ਪ੍ਰਵਾਹ ਤੋਂ ਲਾਗੂ ਹੁੰਦਾ ਹੈ** v3.8.51** 'ਤੇ। ਇਸ ਦੁਆਰਾ ਵਰਤੀਆਂ ਜਾਣ ਵਾਲੀਆਂ ਦੋ ਫਾਈਲਾਂ (`docker-compose.selfhost.yml` ਅਤੇ `.env.selfhost.example`) v3.8.50 ਜਾਂ ਕਿਸੇ ਪੁਰਾਣੇ ਟੈਗ ਵਿੱਚ ਨਹੀਂ ਹਨ। v3.8.50 'ਤੇ, ਇਸ ਦੀ ਬਜਾਏ [Docker ਗਾਈਡ ਵਿੱਚ ਸਿੰਗਲ-ਕੰਟੇਨਰ `docker run` ਪ੍ਰਵਾਹ ਦੀ](../guides/DOCKER_GUIDE.md#quick-run) ਵਰਤੋਂ ਕਰੋ।
+<!-- -->
+
+> **ਵਰਜਨ ਨੋਟ:** ਇਹ ਪ੍ਰਵਾਹ ਤੋਂ ਲਾਗੂ ਹੁੰਦਾ ਹੈ** v3.8.51** 'ਤੇ। ਇਸ ਦੁਆਰਾ ਵਰਤੀਆਂ ਜਾਣ ਵਾਲੀਆਂ ਦੋ ਫਾਈਲਾਂ (`docker-compose.selfhost.yml` ਅਤੇ `.env.selfhost.example`) v3.8.50 ਜਾਂ ਕਿਸੇ ਪੁਰਾਣੇ ਟੈਗ ਵਿੱਚ ਨਹੀਂ ਹਨ। v3.8.50 'ਤੇ, ਇਸ ਦੀ ਬਜਾਏ [Docker ਗਾਈਡ ਵਿੱਚ ਸਿੰਗਲ-ਕੰਟੇਨਰ `docker run` ਫਲੋ ਦੀ](../guides/DOCKER_GUIDE.md#quick-run) ਵਰਤੋਂ ਕਰੋ।
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env      # then edit the 2 lines marked "EDIT ME"
@@ -28,10 +30,10 @@ OmniRoute ਪ੍ਰੋਫਾਈਲਾਂ (`base`, `web`, `cli`, `host`, `cliprox
 
 `docker-compose.selfhost.yml` KISS ਓਵਰਲੇ ਹੈ:** ਇੱਕ ਕਮਾਂਡ, ਪ੍ਰਕਾਸ਼ਿਤ ਚਿੱਤਰ, ਲੂਪਬੈਕ-ਸਿਰਫ਼, Redis ਸ਼ਾਮਲ, ਕੋਈ ਪ੍ਰੋਫਾਈਲ ਵਿਕਲਪ ਨਹੀਂ, ਕੋਈ ਬਿਲਡ ਸਟੈਪ ਨਹੀਂ।** ਜਦੋਂ ਤੁਸੀਂ ਇਸਨੂੰ ਵਧਾਉਂਦੇ ਹੋ, ਤਾਂ ਪੂਰੇ [DOCKER_GUIDE](../guides/DOCKER_GUIDE.md) ਪ੍ਰੋਫਾਈਲਾਂ 'ਤੇ ਗ੍ਰੈਜੂਏਟ ਹੋਵੋ।
 
-| ਦਰਸ਼ਕ                                               | ਇੱਥੇ ਸ਼ੁਰੂ ਕਰੋ | ਤੱਕ ਗ੍ਰੈਜੂਏਟ ਹੈ               |
-| --------------------------------------------------- | -------------- | ----------------------------- |
-| ਸਵੈ-ਹੋਸਟਰ, ਸਿੰਗਲ ਉਪਭੋਗਤਾ                            | ਇਹ ਗਾਈਡ        | —                             |
-| ਪਾਵਰ ਉਪਭੋਗਤਾ, CLI ਟੂਲ / ਵੈਬ-ਕੂਕੀ ਪ੍ਰਦਾਤਾ / ਸਾਈਡਕਾਰਸ | —              | `docker-compose.yml` ਪ੍ਰੋਫਾਈਲ |
+| ਦਰਸ਼ਕ                                           | ਇੱਥੇ ਸ਼ੁਰੂ ਕਰੋ | ਤੱਕ ਗ੍ਰੈਜੂਏਟ ਹੈ                  |
+| ---------------------------------------------- | -------- | --------------------------- |
+| ਸਵੈ-ਹੋਸਟਰ, ਸਿੰਗਲ ਉਪਭੋਗਤਾ                           | ਇਹ ਗਾਈਡ  | —                           |
+| ਪਾਵਰ ਉਪਭੋਗਤਾ, CLI ਟੂਲ / ਵੈਬ-ਕੂਕੀ ਪ੍ਰਦਾਤਾ / ਸਾਈਡਕਾਰਸ | —        | `docker-compose.yml` ਪ੍ਰੋਫਾਈਲ |
 
 ---
 
@@ -47,11 +49,11 @@ OmniRoute ਪ੍ਰੋਫਾਈਲਾਂ (`base`, `web`, `cli`, `host`, `cliprox
 
 ## ਕਦਮ 1 — ਕੌਂਫਿਗਰ ਕਰੋ (1 ਮਿੰਟ)
 
-ਦੋ ਸਵੈ-ਹੋਸਟ ਫਾਈਲਾਂ ਨੂੰ ਇੱਕ ਖਾਲੀ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਡਾਊਨਲੋਡ ਕਰੋ, ਰੀਲੀਜ਼ ਟੈਗ ਨਾਲ ਪਿੰਨ ਕੀਤਾ ਗਿਆ ਹੈ, ਅਤੇ ਟੈਂਪਲੇਟ ਤੋਂ ਆਪਣਾ `.env` ਬਣਾਓ:
+ਦੋ ਸਵੈ-ਹੋਸਟ ਫਾਈਲਾਂ ਨੂੰ ਇੱਕ ਖਾਲੀ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਡਾਉਨਲੋਡ ਕਰੋ ਅਤੇ ਟੈਂਪਲੇਟ ਤੋਂ ਆਪਣਾ `.env` ਬਣਾਓ। `main` ਸ਼ਾਖਾ ਨਵੀਨਤਮ ਰੀਲੀਜ਼ ਰੱਖਦੀ ਹੈ:
 
 ```bash
 mkdir omniroute && cd omniroute
-BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/v3.8.56
+BASE=https://raw.githubusercontent.com/cheaper-inference/OmniRoute/main
 curl -fsSLO "$BASE/docker-compose.selfhost.yml"
 curl -fsSLO "$BASE/.env.selfhost.example"
 cp .env.selfhost.example .env
@@ -59,7 +61,7 @@ cp .env.selfhost.example .env
 
 (v3.8.51 ਜਾਂ ਬਾਅਦ ਦੇ ਗਿਟ ਕਲੋਨ ਤੋਂ ਕੰਮ ਕਰ ਰਹੇ ਹੋ? ਦੋਵੇਂ ਫਾਈਲਾਂ ਰੈਪੋ ਰੂਟ 'ਤੇ ਹਨ; ਸਿਰਫ `cp` ਚਲਾਓ।)
 
-ਕੰਪੋਜ਼ ਫਾਈਲ ਪੜ੍ਹਦੀ ਹੈ**`./.env` `docker-compose.selfhost.yml` ਦੇ ਅੱਗੇ** (`env_file: .env`) ਇਹ ਕਰਦਾ ਹੈ** ਨਹੀਂ** `~/.omniroute/.env` ਪੜ੍ਹੋ: ਉਹ ਫਾਈਲ npm CLI install (`omniroute` ਕਮਾਂਡ, [ਲੋਕਲ ਬਾਈਨਰੀ ਬਿਲਡ](#local-binary-build-optional) ਦੇਖੋ) ਨਾਲ ਸਬੰਧਤ ਹੈ ਅਤੇ Docker ਪ੍ਰਵਾਹ 'ਤੇ ਕੋਈ ਪ੍ਰਭਾਵ ਨਹੀਂ ਹੈ।
+ਕੰਪੋਜ਼ ਫਾਈਲ ਪੜ੍ਹਦੀ ਹੈ** `docker-compose.selfhost.yml` ਦੇ ਅੱਗੇ`./.env`** (`env_file: .env`) ਇਹ ਕਰਦਾ ਹੈ** ਨਹੀਂ** `~/.omniroute/.env` ਪੜ੍ਹੋ: ਉਹ ਫਾਈਲ npm CLI install (`omniroute` ਕਮਾਂਡ, [ਲੋਕਲ ਬਾਈਨਰੀ ਬਿਲਡ](#local-binary-build-optional) ਦੇਖੋ) ਨਾਲ ਸਬੰਧਤ ਹੈ ਅਤੇ Docker ਪ੍ਰਵਾਹ 'ਤੇ ਕੋਈ ਪ੍ਰਭਾਵ ਨਹੀਂ ਹੈ।
 
 ਬਿਲਕੁਲ ਸੋਧੋ** ਦੋ** `.env` ਵਿੱਚ ਲਾਈਨਾਂ:
 
@@ -84,7 +86,7 @@ docker logs omniroute | grep BOOTSTRAP
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-`cheaperinference/omniroute:latest` (ਮਲਟੀ-arch AMD64 + ARM64, ~ 530 MB ਕੰਪਰੈੱਸਡ) ਅਤੇ `redis:8.8.5-alpine` ਨੂੰ ਖਿੱਚਦਾ ਹੈ, ਦੋਵਾਂ ਨੂੰ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ, ਅਤੇ ਐਪ ਦੇ ਬੂਟ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ Redis ਤੰਦਰੁਸਤ ਹੋਣ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ।
+`cheaperinference/omniroute:latest` (ਮਲਟੀ-arch AMD64 + ARM64, ~ 530 MB ਕੰਪਰੈੱਸਡ) ਅਤੇ `redis:8.8.6-alpine` ਨੂੰ ਖਿੱਚਦਾ ਹੈ, ਦੋਵਾਂ ਨੂੰ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ, ਅਤੇ ਐਪ ਦੇ ਬੂਟ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ Redis ਤੰਦਰੁਸਤ ਹੋਣ ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ।
 
 ### ਕਦਮ 3 — ਪੁਸ਼ਟੀ ਕਰੋ (30 ਸਕਿੰਟ)
 
@@ -108,11 +110,11 @@ http://127.0.0.1:20128
 
 ## ਬੰਦਰਗਾਹਾਂ
 
-| ਪੋਰਟ    | ਕੀ                                            | ਪੂਰਵ-ਨਿਰਧਾਰਤ ਬੰਨ੍ਹ |
-| ------- | --------------------------------------------- | ------------------ |
-| `20128` | ਡੈਸ਼ਬੋਰਡ + `/v1` LLM ਪ੍ਰੌਕਸੀ (ਯੂਨੀਫਾਈਡ ਐਂਟਰੀ) | `127.0.0.1`        |
-| `20129` | API ਪੋਰਟ (ਸਰਵਰ-ਟੂ-ਸਰਵਰ)                       | `127.0.0.1`        |
-| `20132` | ਲਾਈਵ WebSocket (ਰੀਅਲਟਾਈਮ ਡੈਸ਼ਬੋਰਡ ਅੱਪਡੇਟ)     | `127.0.0.1`        |
+| ਪੋਰਟ     | ਕੀ                                     | ਪੂਰਵ-ਨਿਰਧਾਰਤ ਬੰਨ੍ਹ |
+| ------- | -------------------------------------- | --------------- |
+| `20128` | ਡੈਸ਼ਬੋਰਡ + `/v1` LLM ਪ੍ਰੌਕਸੀ (ਯੂਨੀਫਾਈਡ ਐਂਟਰੀ) | `127.0.0.1`     |
+| `20129` | API ਪੋਰਟ (ਸਰਵਰ-ਟੂ-ਸਰਵਰ)                  | `127.0.0.1`     |
+| `20132` | ਲਾਈਵ WebSocket (ਰੀਅਲਟਾਈਮ ਡੈਸ਼ਬੋਰਡ ਅੱਪਡੇਟ)   | `127.0.0.1`     |
 
 ਸਾਰੇ ਤਿੰਨ ਨਾਲ ਬੰਨ੍ਹਦੇ ਹਨ** ਸਿਰਫ਼ ਲੂਪਬੈਕ** ਮੂਲ ਰੂਪ ਵਿੱਚ. Redis ਹੈ** ਨਹੀਂ** ਸਾਰੇ — 'ਤੇ ਹੋਸਟ ਨੂੰ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤਾ ਗਿਆ ਹੈ, ਐਪ ਕੰਪੋਜ਼ ਨੈੱਟਵਰਕ 'ਤੇ ਇਸ ਤੱਕ ਪਹੁੰਚਦੀ ਹੈ। ਇਹ ਜਾਣਬੁੱਝ ਕੇ ਹੈ: `0.0.0.0` ਤੇ ਅਣ-ਪ੍ਰਮਾਣਿਤ Redis ਸ਼ਿਪਿੰਗ ਕਰਨਾ ਇੱਕ ਫੁਟਗਨ ਹੈ।
 
@@ -151,7 +153,7 @@ OMNIROUTE_MEMORY_MB=4096
 Docker ਨਾਲੋਂ ਬਾਈਨਰੀ ਨੂੰ ਤਰਜੀਹ ਦਿੰਦੇ ਹੋ? npm ਪੈਕੇਜ ਇੱਕੋ ਕੋਡ ਹੈ:
 
 ```bash
-npm install -g omniroute
+npm install -g --ignore-scripts --include=optional omniroute
 omniroute
 ```
 
@@ -172,7 +174,7 @@ npm run build && npm start
 
 **ਨਾਂ ਕਰੋ** ਫਲਿੱਪ `APP_BIND_HOST=0.0.0.0` ਜਦਕਿ `REQUIRE_API_KEY=false`. ਇਹ ਹਰੇਕ LAN/WAN ਇੰਟਰਫੇਸ 'ਤੇ ਇੱਕ ਓਪਨ `/v1` ਪ੍ਰੌਕਸੀ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰਦਾ ਹੈ — ਨੈੱਟਵਰਕ 'ਤੇ ਕੋਈ ਵੀ ਤੁਹਾਡੇ ਪ੍ਰਦਾਤਾ ਕੋਟੇ ਨੂੰ ਸਾੜ ਸਕਦਾ ਹੈ। ਆਰਡਰ ਸਥਿਰ ਹੈ:
 
-1. `REQUIRE_API_KEY=true` `.env` ਵਿੱਚ ਸੈੱਟ ਕਰੋ।
+1. `.env` ਵਿੱਚ `REQUIRE_API_KEY=true` ਸੈੱਟ ਕਰੋ, ਫਿਰ OmniRoute ਮੁੜ ਚਾਲੂ ਕਰੋ: ਇਹ ਉਸ ਫਾਈਲ ਨੂੰ ਉਦੋਂ ਹੀ ਪੜ੍ਹਦਾ ਹੈ ਜਦੋਂ ਇਹ ਚਾਲੂ ਹੁੰਦਾ ਹੈ। Docker ਕੰਪੋਜ਼ ਦੇ ਨਾਲ, `docker compose -f docker-compose.selfhost.yml up -d` ਦੁਬਾਰਾ ਚਲਾਓ, ਕਿਉਂਕਿ `docker restart` ਪੁਰਾਣਾ ਮੁੱਲ ਰੱਖਦਾ ਹੈ।
 2. ਆਨਬੋਰਡਿੰਗ ਵਿਜ਼ਾਰਡ ਵਿੱਚ ਲੌਗਇਨ ਪਾਸਵਰਡ ਬਣਾਓ (ਉੱਪਰ ਦੇਖੋ) ਅਤੇ ਲੌਗ ਇਨ ਕਰੋ।
 3. _ਸਿਰਫ਼ ਫਿਰ_ `APP_BIND_HOST=0.0.0.0` ਸੈੱਟ ਕਰੋ (ਜਾਂ ਸਾਹਮਣੇ ਇੱਕ ਪ੍ਰਮਾਣਿਕਤਾ ਲਾਗੂ ਕਰਨ ਵਾਲੀ ਰਿਵਰਸ ਪ੍ਰੌਕਸੀ ਰੱਖੋ ਅਤੇ ਲੂਪਬੈਕ ਰੱਖੋ)।
 
@@ -184,15 +186,23 @@ TLS /a ਡੋਮੇਨ ਲਈ, ਸਾਹਮਣੇ Caddy ਜਾਂ Traefik ਚਲ
 
 - **ਡਾਟਾ ਡਾਇਰੈਕਟਰ** : `./data` ( `/app/data` ਨਾਲ ਬੰਨ੍ਹਿਆ ਹੋਇਆ)। ਸਾਰੀਆਂ SQLite DBs, ਮਾਈਗ੍ਰੇਸ਼ਨ, ਆਡਿਟ ਟ੍ਰੇਲ, ਅਤੇ ਇਨਕ੍ਰਿਪਟਡ ਪ੍ਰਦਾਤਾ ਕੁੰਜੀਆਂ ਇੱਥੇ ਰਹਿੰਦੀਆਂ ਹਨ।
 - **ਬੈਕਅੱਪ** : SQLite ਆਟੋ-ਬੈਕਅੱਪ ਮੂਲ ਰੂਪ ਵਿੱਚ ਚਾਲੂ ਹੈ (`DISABLE_SQLITE_AUTO_BACKUP` ਅਣਸੈੱਟ → ਸਮਰਥਿਤ ਹੈ)। ਮੈਨੂਅਲ ਸਨੈਪਸ਼ਾਟ ਲਈ:
+
   ```bash
   ./bin/snapshot-data.sh
   ```
+
   `./bin/restore-data.sh` ਨਾਲ ਰੀਸਟੋਰ ਕਰੋ।
-- **ਡੈਸ਼ਬੋਰਡ ਪਾਸਵਰਡ ਰੀਸੈਟ ਕਰੋ** :
+
+- **ਡੈਸ਼ਬੋਰਡ ਪਾਸਵਰਡ ਰੀਸੈਟ ਕਰੋ** (v3.8.57 ਜਾਂ ਬਾਅਦ ਵਿੱਚ):
+
   ```bash
   docker exec -it omniroute node bin/reset-password.mjs
   ```
+
+  ਕੁਝ ਸਕਿੰਟਾਂ ਬਾਅਦ ਤੁਸੀਂ ਨਵੇਂ ਪਾਸਵਰਡ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰ ਸਕਦੇ ਹੋ। ਪੁਰਾਣੀਆਂ ਤਸਵੀਰਾਂ, npm ਅਤੇ ਡੈਸਕਟਾਪ ਐਪ ਲਈ, [ਡੈਸ਼ਬੋਰਡ ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ](../guides/TROUBLESHOOTING.md#forgot-the-dashboard-password) ਦੇਖੋ।
+
 - **ਨੀਤੀਆਂ ਰੀਸੈਟ ਕਰੋ** (ਫੈਕਟਰੀ ਡਿਫਾਲਟਸ ਲਈ routing/failover/quota ):
+
   ```bash
   docker exec -it omniroute node bin/restore-policies.sh
   ```
@@ -204,7 +214,7 @@ TLS /a ਡੋਮੇਨ ਲਈ, ਸਾਹਮਣੇ Caddy ਜਾਂ Traefik ਚਲ
 <details>
 <summary><code>cp: cannot stat '.env.selfhost.example': No such file or directory</code></summary>
 
-ਸਵੈ-ਹੋਸਟ ਫਾਈਲਾਂ ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਨਹੀਂ ਹਨ। ਉਹਨਾਂ ਨੂੰ ਪਹਿਲਾਂ ਡਾਊਨਲੋਡ ਕਰੋ ( [ਪੜਾਅ 1](#step-1--configure-1-min) ਦੇਖੋ); ਉਹ v3.8.51 ਤੋਂ ਭੇਜਦੇ ਹਨ, ਇਸਲਈ ਟੈਗ-ਪਿੰਨ ਕੀਤੇ URLs v3.8.50 ਜਾਂ ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਦੇ ਲਈ ਮੌਜੂਦ ਨਹੀਂ ਹਨ। v3.8.50 'ਤੇ [`docker run` ਫਲੋ ਦੀ](../guides/DOCKER_GUIDE.md#quick-run) ਵਰਤੋਂ ਕਰੋ।
+ਸਵੈ-ਹੋਸਟ ਫਾਈਲਾਂ ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਨਹੀਂ ਹਨ। ਉਹਨਾਂ ਨੂੰ ਪਹਿਲਾਂ ਡਾਊਨਲੋਡ ਕਰੋ ( [ਪੜਾਅ 1](#step-1--configure-1-min) ਦੇਖੋ)। ਉਹ v3.8.51 ਅਤੇ ਬਾਅਦ ਦੇ ਲਈ ਹਨ। v3.8.50 'ਤੇ [`docker run` ਪ੍ਰਵਾਹ ਦੀ](../guides/DOCKER_GUIDE.md#quick-run) ਵਰਤੋਂ ਕਰੋ।
 </details>
 
 <details>

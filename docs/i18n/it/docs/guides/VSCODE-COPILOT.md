@@ -24,7 +24,7 @@ La disponibilità di Open VSX non stabilisce di per sé la compatibilità con tu
 
 ## Impostare
 
-1. **Corri OmniRoute** — `npm install -g omniroute && omniroute` (cruscotto su `http://localhost:20128`).
+1. **Corri OmniRoute** : installalo con `npm install -g --ignore-scripts --include=optional omniroute`, quindi esegui `omniroute` (dashboard su `http://localhost:20128`).
 2. **Installa l'estensione** — cerca "OmniRoute" nella vista Estensioni.
 3. **Collegare** — mantieni il `http://localhost:20128` predefinito o imposta le chiavi URL e API del tuo server**OmniRoute: Gestisci connessione** .
 4. **Scegli un modello** — Copilot Chat → selettore modello →** Gestisci modelli…** →**OmniRoute** , quindi seleziona ciò che desideri.
@@ -32,7 +32,7 @@ La disponibilità di Open VSX non stabilisce di per sé la compatibilità con tu
 Per le impostazioni di connessione, aprire il file** icona OmniRoute nella barra delle attività** (o esegui `OmniRoute: Manage Connection`) e imposta:
 
 - **Server URL** — la radice del server, ad esempio `http://omniroute.example.com:20128`. Il suffisso `/v1` viene aggiunto dall'estensione; non includerlo.
-- **API** — richiesto quando la politica di autenticazione dell'inferenza del server ne richiede uno. Memorizzato tramite VS Codice SecretStorage, mai in `settings.json`; Sono disponibili tasti specifici dell'area di lavoro. Utilizza una chiave autorizzata per i modelli che desideri esporre.
+- **API** — richiesto quando la politica di autenticazione dell'inferenza del server ne richiede uno. Memorizzato tramite VS Codice SecretStorage, mai in `settings.json`; Sono disponibili chiavi specifiche dell'area di lavoro. Utilizza una chiave autorizzata per i modelli che desideri esporre.
 
 L'estensione fornisce inoltre un indicatore di connessione, aggiornamento del modello, contesto del modello e metadati dei prezzi (combo incluse), ragionamento in streaming con un** Sforzo di pensiero** menu su VS Code 1.120 +, un indicatore del limite giornaliero sulla barra di stato e un pannello di utilizzo (OmniRoute 3.8.50 +), configurazione CLI e una scheda dashboard opzionale. Il modello selezionato e la policy del server determinano le funzionalità che puoi utilizzare.
 
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Come hai installato        | Puoi abilitare l'incorporamento?                                                                                                                         |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dalla fonte                | Imposta la variabile sul comando build, come sopra                                                                                                       |
-| `npm install -g omniroute` | Il pacchetto pubblicato fornisce invece un bundle — build predefinito dal sorgente                                                                       |
-| immagine Docker            | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — l'immagine predefinita su Docker Hub non è abilitata per l'incorporamento |
+| Come hai installato       | Puoi abilitare l'incorporamento?                                                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dalla fonte               | Imposta la variabile sul comando build, come sopra                                                                                                       |
+| installazione globale npm | Il pacchetto pubblicato fornisce invece un bundle — build predefinito dal sorgente                                                                       |
+| immagine Docker           | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — l'immagine predefinita su Docker Hub non è abilitata per l'incorporamento |
 
 Senza una build abilitata per l'incorporamento, la pagina si rifiuta di eseguire il frame, l'estensione rileva che dalle intestazioni di risposta e ricorre al browser esterno — non si rompe nulla, e lo dice una volta. Vedi [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) ed emetti [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

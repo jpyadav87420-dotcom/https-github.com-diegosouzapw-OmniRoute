@@ -24,7 +24,7 @@ Odprta razpoložljivost VSX sama po sebi ne zagotavlja združljivosti z vsakim u
 
 ## Nastavitev
 
-1. **Zaženite OmniRoute** — `npm install -g omniroute && omniroute` (nadzorna plošča na `http://localhost:20128`).
+1. **Zaženite OmniRoute** : namestite ga z `npm install -g --ignore-scripts --include=optional omniroute`, nato zaženite `omniroute` (nadzorna plošča na `http://localhost:20128`).
 2. **Namestite razširitev** — poiščite »OmniRoute« v pogledu razširitev.
 3. **Povežite se** — obdržite privzeti `http://localhost:20128` ali nastavite ključ URL in API vašega strežnika**OmniRoute: Upravljanje povezave** .
 4. **Izberite model** — Copilot Klepet → izbirnik modela →** Upravljanje modelov …** →**OmniRoute** , nato označite, kar želite.
@@ -76,7 +76,7 @@ Vidni katalog sledi konfiguriranim povezavam vašega strežnika, primernim ponud
 
 `omnicopilot.dashboardOpen: "editor"` upodablja nadzorno ploščo OmniRoute v zavihku urejevalnika prek preprostega brskalnika namesto zunanjega brskalnika. Vdelava je** privolite v strežnik** prek `DASHBOARD_ALLOW_EMBED=vscode`, ki streže strani HTML z `frame-ancestors 'self' vscode-webview:` namesto privzetega `frame-ancestors 'none'` + `X-Frame-Options: DENY`. Površina API (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) ohranja stroge glave tako ali drugače.
 
-> **Vdelava zahteva zastavico časa gradnje.** Next.js prevede `headers()` v manifest poti, tako da `next.config.mjs` prebere spremenljivko, medtem ko je sveženj zgrajen (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). Če ga izvozite pred že zgrajen strežnik, se nič ne spremeni — so glave pečene.
+> **Vdelava zahteva oznako časa gradnje.** Next.js prevede `headers()` v manifest poti, tako da `next.config.mjs` prebere spremenljivko, medtem ko je sveženj zgrajen (`next.config.mjs` → `resolveDashboardEmbedMode`, `scripts/build/dashboardEmbed.mjs`). Če ga izvozite pred že zgrajen strežnik, se nič ne spremeni — so glave pečene.
 
 ```bash
 # the variable has to be present on the BUILD command
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Kako ste namestili         | Ali lahko omogočite vdelavo?                                                                                                                    |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Iz vira                    | Nastavite spremenljivko v ukazu build, kot zgoraj                                                                                               |
-| `npm install -g omniroute` | Objavljeni paket namesto tega pošilja vnaprej zgrajen paket — build iz vira                                                                     |
-| slika Docker               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — vnaprej pripravljena slika na Docker Hub ni omogočena za vdelavo |
+| Kako ste namestili      | Ali lahko omogočite vdelavo?                                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Iz vira                 | Nastavite spremenljivko v ukazu build, kot zgoraj                                                                                               |
+| npm globalna namestitev | Objavljeni paket namesto tega pošilja vnaprej zgrajen paket — build iz vira                                                                     |
+| slika Docker            | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — vnaprej pripravljena slika na Docker Hub ni omogočena za vdelavo |
 
 Brez gradnje, ki omogoča vdelavo, stran noče uokviriti, razširitev to zazna iz glav odgovorov in se vrne v zunanji brskalnik — nič se ne pokvari, in to pove enkrat. Glejte [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) in izdajte [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

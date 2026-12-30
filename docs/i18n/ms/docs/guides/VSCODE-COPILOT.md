@@ -24,7 +24,7 @@ Ketersediaan VSX terbuka tidak dengan sendirinya mewujudkan keserasian dengan se
 
 ## Persediaan
 
-1. **Lari OmniRoute** — `npm install -g omniroute && omniroute` (papan pemuka pada `http://localhost:20128`).
+1. **Lari OmniRoute** : pasangkannya dengan `npm install -g --ignore-scripts --include=optional omniroute`, kemudian jalankan `omniroute` (papan pemuka pada `http://localhost:20128`).
 2. **Pasang sambungan** — cari "OmniRoute" dalam paparan Sambungan.
 3. **Sambung** — kekalkan `http://localhost:20128` lalai atau tetapkan kekunci URL dan API pelayan anda**OmniRoute: Urus Sambungan** .
 4. **Pilih model** — Copilot Sembang → pemilih model →** Urus Model…** →**OmniRoute** , kemudian tandakan apa yang anda mahu.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Cara anda memasang         | Bolehkah anda mendayakan pembenaman?                                                                                              |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Dari sumber                | Tetapkan pembolehubah pada arahan bina, seperti di atas                                                                           |
-| `npm install -g omniroute` | Pakej yang diterbitkan menghantar pakej — binaan prabina daripada sumber sebaliknya                                               |
-| gambar Docker              | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — imej prabina pada Docker Hub tidak didayakan benam |
+| Cara anda memasang    | Bolehkah anda mendayakan pembenaman?                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Dari sumber           | Tetapkan pembolehubah pada arahan bina, seperti di atas                                                                           |
+| pemasangan global npm | Pakej yang diterbitkan menghantar pakej — binaan prabina daripada sumber sebaliknya                                               |
+| gambar Docker         | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — imej prabina pada Docker Hub tidak didayakan benam |
 
 Tanpa binaan yang didayakan benam, halaman enggan membingkaikan, sambungan mengesan itu daripada pengepala respons dan kembali ke penyemak imbas luaran — tiada apa-apa yang pecah dan ia berkata begitu sekali. Lihat [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) dan keluarkan [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

@@ -12,24 +12,25 @@ Mga karaniwang problema at solusyon para sa OmniRoute.
 
 ---
 
-## Mabilisang Sanggunian
+## Mabilis na Sanggunian
 
-**Bago sa OmniRoute?** Magsimula rito — nalulutas ng mga ito ang 90% ng mga problema:
+**Bago sa OmniRoute?** Magsimula dito — malulutas nito ang 90% ng mga problema:
 
-| Nakikita ko ito               | Ang ibig sabihin nito                           | Ano ang gagawin                                                                                                                     |
-| ----------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| "Can't connect"               | Hindi tumatakbo ang OmniRoute                   | Patakbuhin ang `omniroute` o `docker restart omniroute`                                                                             |
-| "Invalid API key"             | Mali o nag-expire na ang iyong key              | Kopyahin muli ang key mula sa website ng provider                                                                                   |
-| "Rate limit exceeded"         | Masyadong marami ang ipinapadala mong request   | Maghintay nang 1 minuto, o gamitin ang `model: "auto"` para sa awtomatikong fallback                                                |
-| "Quota exceeded"              | Naubos mo na ang libre/binayarang quota mo      | Magkonekta ng higit pang provider, o gumamit ng mga libreng provider (Kiro, Pollinations)                                           |
-| "Slow responses"              | Abala o malayo ang provider                     | Gamitin ang `model: "auto/fast"` o magkonekta ng mas mabilis na provider (Groq, Cerebras)                                           |
-| "Wrong provider used"         | Pumili ang `auto` ng ibang provider             | Normal lang iyan! Pinipili ng `auto` ang pinakamahusay. Pilitin ang isang partikular na provider gamit ang `model: "openai/gpt-4o"` |
-| "502 Bad Gateway"             | Hindi gumagana ang provider                     | Maghintay at subukang muli, o gamitin ang `model: "auto"` upang lumipat ng provider                                                 |
-| "401 Unauthorized"            | Mali ang iyong mga kredensyal                   | Suriin ang iyong API key o muling mag-authenticate gamit ang OAuth                                                                  |
-| "omniroute is not recognized" | Wala sa Windows PATH ang mga global node module | Idagdag ang iyong npm global prefix sa Windows PATH. Hanapin ito gamit ang `npm config get prefix`.                                 |
-| "429 Too Many Requests"       | Nilimitahan ang rate                            | Maghintay nang 1 minuto, o magkonekta ng higit pang provider                                                                        |
+| Nakikita ko ito                       | Ano ang ibig sabihin nito                                | Ano ang gagawin                                                                                                              |
+| ------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| "Hindi makakonekta"                   | hindi tumatakbo OmniRoute                                | Patakbuhin `omniroute` o `docker restart omniroute`                                                                          |
+| "Di-wastong API key"                  | Mali o nag-expire na ang iyong susi                      | Muling kopyahin ang susi mula sa website ng provider                                                                         |
+| "Lumampas sa limitasyon ng rate"      | Nagpapadala ka ng masyadong maraming kahilingan          | Maghintay ng 1 minuto, o gamitin `model: "auto"` para sa awtomatikong fallback                                               |
+| "Lumampas sa quota"                   | Inubos mo ang iyong free/paid quota                      | Ikonekta ang higit pang mga provider, o gumamit ng mga libreng provider (Kiro, Pollinations)                                 |
+| "Mabagal na tugon"                    | Ang provider ay abala o malayo                           | Gumamit `model: "auto/fast"` o kumonekta sa isang mas mabilis na provider (Groq, Cerebras)                                   |
+| "Maling provider ang ginamit"         | pumili `auto` ng ibang provider                          | Normal lang yan! Pinipili `auto` ang pinakamahusay. Pilitin ang isang partikular na provider na may `model: "openai/gpt-4o"` |
+| "502 Masamang Gateway"                | Naka-down ang provider                                   | Maghintay at subukang muli, o gamitin `model: "auto"` upang lumipat ng mga provider                                          |
+| "401 Hindi Pinahintulutan"            | Mali ang iyong mga kredensyal                            | Suriin ang iyong API key o muling patotohanan gamit ang OAuth                                                                |
+| "hindi nakikilala ang omniroute"      | Windows PATH ay nawawala ang pandaigdigang folder ng npm | Idagdag ang folder na iyon sa PATH. Tingnan [ang mga hakbang](#windows-omniroute-is-not-recognized).                         |
+| Nakalimutan ang password ng dashboard | Hindi mababasa muli ang password                         | Magtakda ng bago mula sa terminal. Tingnan [ang mga hakbang](#forgot-the-dashboard-password).                                |
+| "429 Masyadong Maraming Kahilingan"   | Limitado ang rate                                        | Maghintay ng 1 minuto, o ikonekta ang higit pang mga provider                                                                |
 
-**Hindi pa rin malutas?** Tingnan ang [detalyadong pag-troubleshoot](#detailed-troubleshooting) sa ibaba, o magtanong sa [Discord](https://discord.gg/U47eFqAXCn).
+**suplado pa rin?** Tingnan ang [detalyadong pag-troubleshoot](#detailed-troubleshooting) sa ibaba, o magtanong sa [Discord](https://discord.gg/U47eFqAXCn).
 
 ---
 
@@ -77,26 +78,24 @@ Upang taasan ang limitasyon, mag-save ng mas mataas na halaga sa `/dashboard/set
 
 <a id="npm-install-warnings-eresolve--peer--deprecated"></a>
 
-## Mga Babala sa npm install (ERESOLVE / peer / deprecated)
+## npm install Babala (ERESOLVE / peer / hindi na ginagamit)
 
-Kapag pinatakbo mo ang `npm install -g omniroute`, maaaring makakita ka ng napakaraming babala gaya ng `npm warn ERESOLVE`, mga abiso tungkol sa peer dependency, at mga mensaheng `deprecated`. **Inaasahan ang mga ito at hindi nakapipinsala.** Matagumpay ang iyong pag-install kung makikita mo ang `added <N> packages` sa output.
+Kapag nag-install ka OmniRoute gamit ang npm, maaari kang makakita ng pader ng mga babala tulad ng `npm warn ERESOLVE`, mga abiso sa peer-dependency, at mga `deprecated` na mensahe.** Ang mga ito ay inaasahan at hindi nakakapinsala.** Nagtagumpay ang iyong pag-install kung nakikita mo `added <N> packages` sa output.
 
-Upang hindi ipakita ang mga babala sa paglutas ng peer dependency, gamitin ang sinusuportahang paraan ng pag-install ng OmniRoute:
+Upang sugpuin ang mga babala sa resolusyon ng peer-dependency, magdagdag ng `--legacy-peer-deps` sa utos ng pag-install:
 
 ```bash
-npm install -g omniroute --legacy-peer-deps
+npm install -g --ignore-scripts --include=optional --legacy-peer-deps omniroute
 ```
 
-Ang `--legacy-peer-deps` ay hindi nagpapakita ng `ERESOLVE` at mga abiso tungkol sa peer dependency lamang. Mananatiling nakikita ang mga abiso sa deprecation dahil nagmumula ang mga ito sa mga transitive na third-party package; hindi ipinahihiwatig ng mga ito na nabigo ang pag-install.
+pinipigilan lang ng `--legacy-peer-deps` `ERESOLVE` at peer-dependency notice. Nananatiling nakikita ang mga abiso sa paghinto sa paggamit dahil nagmula ang mga ito sa mga transitive na third-party na pakete; hindi nila ipinapahiwatig na nabigo ang pag-install.
 
-Nagmumula ang mga babala sa mga lipas na saklaw ng peer dependency sa mga third-party package na hindi kontrolado ng OmniRoute:
+Ang mga babala ay nagmumula sa mga lipas na saklaw ng peer-dependency sa mga third-party na package na hindi kinokontrol OmniRoute :
 
-1. **Gusto ng `marked-terminal` ang `marked >=1 <16`, ngunit `marked@18` ang nahanap** — gumagana ito nang maayos sa aktuwal na paggamit; lipas lamang ang upstream na saklaw ng peer dependency.
-2. **`deprecated prebuild-install@7.1.3`** — isang transitive na helper para sa pagkuha ng native binary. Hindi ito
-   ginagamit upang i-install ang naka-pin na `wreq-js` transport binding at hindi nito ipinahihiwatig na nabigo ang
-   pag-set up ng transport para sa web-cookie provider.
+1. **`marked-terminal` gusto `marked >=1 <16`, natagpuan `marked@18`** — gumagana nang maayos sa pagsasanay; ang upstream peer range ay lipas lang.
+2. **`deprecated prebuild-install@7.1.3`** — isang transitive native-binary fetch helper. Hindi ito ginagamit upang i-install ang naka-pin na `wreq-js` transport binding at hindi nagsasaad na nabigo ang pag-setup ng transport provider ng web-cookie.
 
-**Walang kinakailangang gawin** — hindi ganap na maitatago ang mga babala nang hindi nagfo-fork ng mga upstream package.
+**Walang kinakailangang aksyon** — ang mga babala ay hindi maaaring ganap na patahimikin nang hindi kinukuha ang mga upstream na pakete.
 
 ---
 
@@ -144,20 +143,95 @@ Bina-block ng checkout ang mga lifecycle hook bilang default. Inihahanda `setup:
 
 ---
 
+## Windows: `omniroute` ay hindi kinikilala
+
+Natapos ang pag-install, ngunit hindi tumitingin Windows sa folder kung saan inilalagay ng npm ang mga pandaigdigang utos.
+
+1. Ipakita ang folder na iyon:
+
+   ```bash
+   npm config get prefix
+   ```
+
+   Ito ay karaniwang `C:\Users\<you>\AppData\Roaming\npm`.
+
+2. Buksan ang Start menu at hanapin** I-edit ang mga variable ng kapaligiran para sa iyong account** . Piliin `Path` →** I-edit** →** Bago** , i-paste ang folder at kumpirmahin.
+3. Magbukas ng bagong terminal. Ang mga terminal na nakabukas na ay nagpapanatili ng lumang `PATH`. Kung gagamitin mo ang terminal VS Code, ganap na isara VS Code at buksan itong muli.
+4. Suriin ito:
+
+   ```bash
+   omniroute --version
+   ```
+
+Kung hindi pa rin ito matagpuan, patakbuhin `npm list -g omniroute`. Ang isang walang laman na listahan ay nangangahulugan na ang pag-install ay hindi natapos, kaya patakbuhin muli ang [pag-install ng command](#npm-install-scripts-blocked-warning-global-install).
+
+### sabi PowerShell "naka-disable ang mga tumatakbong script sa system na ito"
+
+Nagsisimula ang npm at `omniroute` sa pamamagitan ng mga script file sa PowerShell, at hinaharangan Windows PowerShell ang mga script file bilang default. Patakbuhin ang parehong mga command sa Command Prompt sa halip: buksan ang Start menu, i-type `cmd` at pindutin ang Enter. Hindi mo kailangang baguhin ang patakaran sa seguridad.
+
+---
+
+## Nakalimutan ang Dashboard Password
+
+OmniRoute ay nag-iimbak lamang ng isang hash ng password sa database nito, kaya hindi mo mabasa ang luma. Maaari kang magtakda ng bago na may hindi bababa sa 8 character. Ang iyong mga provider, API key, at passkey ay mananatiling tulad ng mga ito. Pagkatapos ng pag-reset, ang dashboard ay humihiling ng pag-sign in at tinatanggap ang bagong password, kahit na ang pag-sign in ay naka-off o pinapayagan lamang ang mga passkey.
+
+Kung alam mo pa rin ang password at gusto mo lang itong palitan, gamitin** Mga setting** →** Seguridad** sa dashboard.
+
+Patakbuhin ang command para sa iyong pag-install at i-type ang bagong password nang dalawang beses. Makalipas ang ilang segundo maaari kang mag-sign in gamit ito. Karaniwang hindi mo kailangang i-restart OmniRoute, bagama't iminumungkahi ito ng utos. Kung ang pahina sa pag-sign in ay nagsasabing "Masyadong maraming nabigong pagtatangka", maghintay ng 15 minuto o i-restart OmniRoute, pagkatapos ay mag-sign in. Kung tumanggi ito sa bagong password, tingnan [Ang bagong password ay hindi gumagana](#the-new-password-does-not-work).
+
+### npm o pinagmulan
+
+Patakbuhin ito sa computer kung saan naka-install OmniRoute :
+
+```bash
+npx omniroute reset-password
+```
+
+### Docker
+
+Habang tumatakbo ang lalagyan, patakbuhin ito sa computer na nagho-host nito. Palitan `omniroute` kung may ibang pangalan ang iyong container:
+
+```bash
+docker exec -it omniroute node bin/reset-password.mjs
+```
+
+Kasama sa larawan ang command na ito mula sa v3.8.57 sa. Kung nakikita mo `Cannot find module`, mas luma ang iyong larawan: i-update ito, pagkatapos ay patakbuhin muli ang command.
+
+### Desktop app
+
+Hindi ini-install ng app ang `omniroute` command, kaya na-download ito ng npx. Kailangan mo ng [suportadong bersyon Node.js](#nodejs-compatibility) sa parehong computer, at maaaring tumagal ng ilang minuto ang unang pag-download. Patakbuhin ito sa isang terminal at sagutin `y` kung hihilingin ng npx na i-install ang package:
+
+```bash
+npx omniroute reset-password
+```
+
+### "Hindi nahanap ang database"
+
+Ang command ay makikita sa parehong folder ng data bilang ang server at ang desktop app, at ang mensahe ay nagpapakita kung alin. Kung sisimulan mo OmniRoute gamit ang custom `DATA_DIR`, itakda ang parehong `DATA_DIR` sa terminal bago mo patakbuhin ang command. Sa desktop app, ang** Nakalimutan ang password?** Ipinapakita ng pahina ang folder na ginagamit nito.
+
+### Hindi gumagana ang bagong password
+
+- Kung OIDC sign-in lang ang tinatanggap ng iyong dashboard, hindi iyon babaguhin ng bagong password. Mag-sign in gamit ang OIDC.
+- Kung ang OmniRoute startup log ay nagpapakita ng `Driver: sql.js`, itigil OmniRoute, patakbuhin muli ang command, pagkatapos ay simulan OmniRoute. Gamit ang driver na ito, pinapanatili ng tumatakbong server ang database sa memorya at maaaring isulat muli ang lumang password.
+
+---
+
 <a id="gemini-web-and-playwright-chromium"></a>
 
 ## Gemini Web at Playwright Chromium
 
-Kung nagbabalik ang isang kahilingan sa Gemini Web ng `503` na may mensaheng hindi naka-install ang Playwright Chromium, naroon ang npm package ngunit nawawala ang binary ng browser. Sinasadyang ihiwalay ng Playwright ang mga pag-download ng browser mula sa pag-install ng npm package, kaya inaasahan ang tugong ito hanggang sa ma-install ang browser.
+Para sa `gemini-web` at `gweb`, OmniRoute ay nagmamapa ng isang epektibong pagsisikap sa pangangatwiran ng `xhigh` o `max` sa `high` pagkatapos ilapat ang pag-iisip na badyet at mga panuntunan sa payload. Kung ang mga setting na iyon ay nagpapababa o nag-aalis ng pagsisikap, ang pagpipiliang iyon ay mauuna pa rin. Ang iba pang hindi sinusuportahang kontrol ay maaari pa ring gumawa ng `400 unsupported_control_for_provider`.
 
-Para sa pandaigdigang pag-install ng npm, i-install ang Chromium mula sa direktoryo ng OmniRoute package upang mapabilang ang cache ng browser sa parehong pag-install ng Playwright:
+Kung ang isang Gemini Web request ay nagbabalik `503` na may mensahe na Playwright Chromium ay hindi naka-install, ang npm package ay naroroon ngunit ang browser binary ay nawawala. Playwright ay sadyang pinapanatili ang mga pag-download ng browser na hiwalay mula sa pag-install ng npm package, kaya ang tugon na ito ay inaasahan hanggang sa mai-install ang browser.
+
+Para sa isang pandaigdigang pag-install ng npm, i-install ang Chromium mula sa direktoryo ng OmniRoute package upang ang cache ng browser ay kabilang sa parehong pag-install Playwright :
 
 ```bash
 cd "$(npm root -g)/omniroute"
 npx playwright install chromium
 ```
 
-I-restart ang OmniRoute pagkatapos ng pag-install, saka subukang muli ang kahilingan sa Gemini Web. Kung pinapatakbo mo ang OmniRoute mula sa isang Docker image, gamitin ang `-web` image (o ang `runner-web` build target), na may kasamang Chromium at mga dependency nito; wala ng mga ito sa base image.
+I-restart OmniRoute pagkatapos ng pag-install, pagkatapos ay muling subukan ang Gemini Web request. Kung nagpapatakbo ka ng OmniRoute mula sa isang Docker na imahe, gamitin ang `-web` na imahe (o ang `runner-web` build target), na nagsasama ng Chromium at mga dependency nito; ang batayang imahe ay hindi.
 
 ---
 
@@ -209,17 +283,20 @@ Ang mga file na ibina-flag nito ay mga bahagi ng stock ng idineklara, open-sourc
 - `resources/app/.build/next/node_modules/playwright-<hash>/lib/…/agentParser.js` at `workerProcessEntry.js` — [Playwright](https://playwright.dev), ang browser-automation library na ginagamit para sa in-app na pag-login ng provider at browser-backed chat.
 - `resources/app/.build/next/node_modules/@wreq-js/binding-win32-<arch>-msvc-<hash>/wreq-js.win32-<arch>-msvc.node` — ang naka-pin na `wreq-js` native binding na ginagamit para sa browser-fingerprinted HTTP sa mga web-cookie provider (`<arch>` is `x64` o `arm64`).
 
-**Bakit ito sunog:** ang Windows installer ay** hindi pa naka-code-sign** , kaya ang isang unsigned NSIS installer ay walang reputasyon at ang behavioral heuristics ay tumatakbo sa maximum na pagsalakay. Kasama ng naka-bundle na native DLL at daan-daang `.js` file na nakasulat sa ilalim ng `%LOCALAPPDATA%\Programs\OmniRoute` (kabilang ang mga direktoryo ng package na may suffixed na hash mula sa Next.js standalone na build), sapat na iyon upang masira ang heuristic. Ang pagpirma ng code ay pinlano; hanggang sa lumapag ito, maaaring ulitin ito ng mga bagong release.
+**Bakit ito sunog:** ang Windows installer ay** hindi pa code-sign** , kaya ang isang unsigned NSIS installer ay walang reputasyon at ang behavioral heuristics ay tumatakbo sa maximum na pagsalakay. Kasama ng naka-bundle na native DLL at daan-daang `.js` file na nakasulat sa ilalim ng `%LOCALAPPDATA%\Programs\OmniRoute` (kabilang ang mga direktoryo ng package na may suffixed na hash mula sa Next.js standalone na build), sapat na iyon upang masira ang heuristic. Ang pagpirma ng code ay pinlano; hanggang sa lumapag ito, maaaring ulitin ito ng mga bagong release.
 
 **Ano ang gagawin:**
 
-1. **I-verify muna ang iyong pag-download** (nagpapalabas ng isang pinakialaman na file). Ang bawat release ay nagpa-publish ng `latest.yml`, na ang `sha512` field (base64) ay sumasaklaw sa `OmniRoute.Setup.<version>.exe` installer. Sa PowerShell, mula sa folder na naglalaman ng installer:
+1. **I-verify muna ang iyong pag-download** (nagpapalabas ng isang tampered file). Ang bawat release ay nagpa-publish ng `latest.yml`, na ang `sha512` field (base64) ay sumasaklaw sa `OmniRoute.Setup.<version>.exe` installer. Sa PowerShell, mula sa folder na naglalaman ng installer:
+
    ```powershell
    $b = [System.Security.Cryptography.SHA512]::Create().ComputeHash(
      [System.IO.File]::ReadAllBytes("$PWD\OmniRoute.Setup.<version>.exe"))
    [Convert]::ToBase64String($b)
    ```
-   Dapat tumugma ang output `latest.yml` → `sha512`. Kung hindi, tanggalin ang file at muling i-download lamang mula sa [pahina ng mga paglabas GitHub](https://github.com/cheaper-inference/OmniRoute/releases).
+
+   Dapat tumugma ang output `latest.yml` → `sha512`. Kung hindi, tanggalin ang file at muling i-download lamang mula sa [GitHub releases page](https://github.com/cheaper-inference/OmniRoute/releases).
+
 2. **Ibalik + ibukod** i-restore — ang mga rolled-back na item mula sa quarantine at magdagdag ng pagbubukod para sa `%LOCALAPPDATA%\Programs\OmniRoute` (Mga Setting ng Kaspersky → → Mga Banta at Pagbubukod), pagkatapos ay muling i-install.
 3. **Iulat ang maling positibo** — <https://opentip.kaspersky.com/>. Ang mga ulat ng FP na isinumite ng user ay tunay na nagpapabilis ng allowlisting.
 
@@ -242,12 +319,14 @@ Ang mga file na ibina-flag nito ay mga bahagi ng stock ng idineklara, open-sourc
 **Ayusin:**
 
 1. Mag-install ng sinusuportahang Node.js LTS release (inirerekomenda: Node.js 24.x):
+
    ```bash
    nvm install 24
    nvm use 24
    ```
+
 2. I-verify ang iyong bersyon: dapat ipakita `node --version` `v24.0.0` o mas bago sa linyang 24.x LTS
-3. Muling i-install OmniRoute: `npm install -g omniroute`
+3. Muling i-install OmniRoute: `npm install -g --ignore-scripts --include=optional omniroute`
 4. I-restart: `omniroute`
 
 > **Mga sinusuportahang secure na bersyon:** `>=22.22.2 <23` o `>=24.0.0 <27`. Node.js 24.x LTS (Krypton) at Node.js 26 ay ganap na sinusuportahan.
@@ -263,7 +342,7 @@ npm install -g --ignore-scripts --include=optional omniroute
 omniroute runtime check
 ```
 
-Kung na-install ang inaasahang package at nabigo ang native query nito, ihinto ang server at patakbuhin `omniroute runtime repair`. Pinapatakbo nito ang na-review na source build sa loob ng naka-install SQLite package at sinusuri ang resultang binding. Ang isang source build ay nangangailangan ng write access sa package na iyon, isang C ++ toolchain, at Node.js header. Sa Termux, i-install ang mga lokal na tool sa pagbuo (`pkg install python clang make`) bago humiling ng pagkumpuni.
+Kung naka-install ang inaasahang package at nabigo ang native query nito, ihinto ang server at patakbuhin `omniroute runtime repair`. Pinapatakbo nito ang nasuri na source build sa loob ng naka-install SQLite package at sinusuri ang resultang binding. Ang isang source build ay nangangailangan ng write access sa package na iyon, isang C ++ toolchain, at Node.js header. Sa Termux, i-install ang mga lokal na tool sa pagbuo (`pkg install python clang make`) bago humiling ng pagkumpuni.
 
 OmniRoute ay maaaring bumalik sa iba pang magagamit na mga driver SQLite. Tingnan ang [SQLite Runtime Resolution](../ops/SQLITE_RUNTIME.md) para sa fallback order.
 
@@ -387,36 +466,38 @@ tingnan ang [`docs/guides/KIRO_SETUP.md`](./KIRO_SETUP.md).
 
 ---
 
-## Mga Isyu sa Docker
+## Docker Mga Isyu
 
-### Docker IPv6 / Pag-reset ng Koneksyon
+### Docker IPv6 / I-reset ang Koneksyon
 
 <a name="docker-ipv6"></a>
 
-**Mga Sintomas:** Nagbabalik ang `curl http://localhost:20128/v1/models` ng `curl: (56) Recv failure: Connection reset by peer`. Gumagana ang dashboard at mga endpoint na hindi nangangailangan ng authentication, ngunit pumapalya ang mga authenticated endpoint — mukhang problema ito sa authentication ngunit hindi.
+**Sintomas:** ibinabalik ng `curl http://localhost:20128/v1/models` `curl: (56) Recv failure: Connection reset by peer`. Gumagana ang dashboard at hindi na-authenticate na mga endpoint, ngunit nabigo ang mga na-authenticate na endpoint — mukhang isang problema sa pagpapatunay ngunit hindi.
 
-**Sanhi:** Nagpa-publish ang `docker run -p 20128:20128` sa parehong `0.0.0.0` (IPv4) at `::` (IPv6), ngunit sa IPv4 lamang nakikinig ang process sa loob ng container. Sa mga host kung saan unang nagre-resolve ang `localhost` sa `::1`, napupunta ang koneksyon sa naka-publish na IPv6 port na walang listener sa likod nito → nare-reset ang koneksyon.
+**Dahilan:** `docker run -p 20128:20128` ay naglalathala sa parehong `0.0.0.0` (IPv4) at `::` (IPv6), ngunit ang proseso sa loob ng container ay nakikinig lamang sa IPv4. Sa mga host kung saan `localhost` ay nagre-resolve muna sa `::1`, ang koneksyon ay dumarating sa IPv6 na na-publish na port na walang tagapakinig sa likod nito → connection reset.
 
-**Ayos:**
+**Ayusin:**
 
-1. **Mabilisang diagnostic:** Patakbuhin ang `curl -4 http://localhost:20128/v1/models`. Kung gumagana ito gamit ang `-4` ngunit pumapalya kapag wala iyon, mayroon kang IPv6 bind mismatch.
-2. **Permanenteng ayos:** Tahasang mag-bind sa IPv4 sa pamamagitan ng paggamit ng `-p 127.0.0.1:20128:20128` sa iyong `docker run` command:
+1. **Mabilis na diagnostic:** Patakbuhin `curl -4 http://localhost:20128/v1/models`. Kung gumagana ito sa `-4` ngunit nabigo nang wala, mayroon kang IPv6 bind mismatch.
+2. **Permanenteng pag-aayos:** Ibigkis sa IPv4 nang tahasan sa pamamagitan ng paggamit `-p 127.0.0.1:20128:20128` sa iyong `docker run` command:
+
    ```bash
    docker run -d --name omniroute --restart unless-stopped --stop-timeout 40 \
      -p 127.0.0.1:20128:20128 -v omniroute-data:/app/data cheaperinference/omniroute:latest
    ```
-   Pinipilit nito ang IPv4 bind at iniiwasan din nitong ilantad ang proxy sa lahat ng interface ng host.
+
+   Pinipilit nito ang IPv4 bind at iniiwasan din na ilantad ang proxy sa lahat ng interface ng host.
 
 ---
 
-### Ipinapakita ng CLI Tool na Hindi Ito Naka-install
+### CLI Tool Shows Hindi Naka-install
 
-1. Suriin ang mga runtime field: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
-2. Para sa portable mode: gamitin ang image target na `runner-cli` (may kasamang mga CLI)
-3. Para sa host mount mode: itakda ang `CLI_EXTRA_PATHS` at i-mount ang host bin directory bilang read-only
-4. Kung `installed=true` at `runnable=false`: nakita ang binary ngunit pumalya ito sa healthcheck
+1. Suriin ang mga field ng runtime: `curl http://localhost:20128/api/cli-tools/runtime/codex | jq`
+2. Para sa portable mode: gumamit ng image target `runner-cli` (naka-bundle CLIs)
+3. Para sa host mount mode: itakda ang `CLI_EXTRA_PATHS` at mount host bin directory bilang read-only
+4. Kung nakita `installed=true` at `runnable=false`: binary ngunit nabigo ang healthcheck
 
-### Mabilisang Pag-validate ng Runtime
+### Mabilis na Runtime Validation
 
 ```bash
 curl -s http://localhost:20128/api/cli-tools/codex-settings | jq '{installed,runnable,commandPath,runtimeMode,reason}'
@@ -492,18 +573,18 @@ Kung paulit-ulit na napupunta sa OPEN na estado ang isang provider:
 
 ---
 
-## Mga Isyu sa Audio Transcription
+## Mga Isyu sa Transkripsyon ng Audio
 
-### Error na "Unsupported model"
+### Error sa "hindi sinusuportahang modelo."
 
-- Gumamit ng ID ng modelo na ang unang segment ay isang provider na mayroon kang credentials para dito (`openai/whisper-1`, `openrouter/deepgram/nova-3`). Nangangailangan ang `deepgram/nova-3` lamang ng native na Deepgram key.
-- Tiyaking nakakonekta ang provider sa **Dashboard → Providers**
+- Gumamit ng model id na ang unang segment ay isang provider na mayroon kang mga kredensyal para sa (`openai/gpt-transcribe`, `openrouter/deepgram/nova-3`), o isa na nakalista din ng isa pang konektadong provider.
+- I-verify na konektado ang provider** Mga Provider ng Dashboard →**
 
-### Walang laman o nabibigo ang transcription
+### Nagbabalik ang transkripsyon na walang laman o nabigo
 
-- Tingnan ang mga sinusuportahang format ng audio: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
-- Tiyaking pasok ang laki ng file sa mga limitasyon ng provider (karaniwang < 25MB)
-- Tingnan kung valid ang API key ng provider sa provider card
+- Suriin ang mga sinusuportahang format ng audio: `mp3`, `wav`, `m4a`, `flac`, `ogg`, `webm`
+- I-verify na ang laki ng file ay nasa mga limitasyon ng provider (karaniwang < 25MB)
+- Suriin ang validity ng provider API key sa provider card
 
 ---
 

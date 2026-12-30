@@ -24,7 +24,7 @@ Lagre øyeblikksbilde på** 2026-12-02 (13:25 UTC)** , gjeldende utgivelse:** 54
 
 ## Oppsett
 
-1. **Kjør OmniRoute** — `npm install -g omniroute && omniroute` (dashbord på `http://localhost:20128`).
+1. **Kjør OmniRoute** : installer den med `npm install -g --ignore-scripts --include=optional omniroute`, og kjør deretter `omniroute` (dashboard på `http://localhost:20128`).
 2. **Installer utvidelsen** — søk "OmniRoute" i utvidelsesvisningen.
 3. **Koble til** — behold standard `http://localhost:20128` eller sett serveren URL og API nøkkel gjennom**OmniRoute: Administrer tilkobling** .
 4. **Velg en modell** — Copilot Chat → modellvelger →** Administrer modeller...** →**OmniRoute** , og merk av for det du ønsker.
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| Hvordan du installerte     | Kan du aktivere innebygging?                                                                                                           |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Fra kilde                  | Sett variabelen på byggkommandoen, som ovenfor                                                                                         |
-| `npm install -g omniroute` | Den publiserte pakken sender en forhåndsbygget — pakke fra kilden i stedet                                                             |
-| Docker bilde               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — det forhåndsbygde bildet på Docker Hub er ikke innebygd |
+| Hvordan du installerte  | Kan du aktivere innebygging?                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Fra kilde               | Sett variabelen på byggkommandoen, som ovenfor                                                                                         |
+| npm global installasjon | Den publiserte pakken sender en forhåndsbygget — pakke fra kilden i stedet                                                             |
+| Docker bilde            | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — det forhåndsbygde bildet på Docker Hub er ikke innebygd |
 
 Uten en innebygd-aktivert build nekter siden å ramme, utvidelsen oppdager at fra svarhodene og faller tilbake til den eksterne nettleseren — går ingenting i stykker, og den sier det en gang. Se [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) og utsted [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273).
 

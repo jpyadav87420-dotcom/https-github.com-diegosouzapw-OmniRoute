@@ -24,7 +24,7 @@
 
 ## سیٹ اپ
 
-1. **OmniRoute چلائیں۔** — `npm install -g omniroute && omniroute` ( `http://localhost:20128` پر ڈیش بورڈ)۔
+1. **OmniRoute چلائیں۔** : اسے `npm install -g --ignore-scripts --include=optional omniroute` کے ساتھ انسٹال کریں، پھر `omniroute` ( `http://localhost:20128` پر ڈیش بورڈ) چلائیں۔
 2. **ایکسٹینشن انسٹال کریں۔** — ایکسٹینشن ویو میں "OmniRoute" کو تلاش کریں۔
 3. **جڑیں۔** — پہلے سے طے شدہ `http://localhost:20128` رکھیں یا اپنے سرور URL اور API کلید کو ترتیب دیں**OmniRoute: کنکشن کا انتظام کریں۔** .
 4. **ایک ماڈل منتخب کریں۔** — Copilot چیٹ → ماڈل چننے والا →** ماڈلز کا نظم کریں…** →**OmniRoute** ، پھر جو آپ چاہتے ہیں اس پر نشان لگائیں۔
@@ -74,7 +74,7 @@ HTTP 400 — Model '<id>' is an image-generation model and cannot be used on
 
 ## VS کوڈ ٹیب کے اندر ڈیش بورڈ
 
-`omnicopilot.dashboardOpen: "editor"` بیرونی براؤزر کے بجائے سادہ براؤزر کے ذریعے ایڈیٹر ٹیب میں OmniRoute ڈیش بورڈ پیش کرتا ہے۔ سرایت کرنا ہے۔** سرور پر آپٹ ان کریں۔** `DASHBOARD_ALLOW_EMBED=vscode` کے ذریعے، جو HTML صفحات کو پہلے سے طے شدہ `frame-ancestors 'none'` + `X-Frame-Options: DENY` کی بجائے `frame-ancestors 'self' vscode-webview:` کے ساتھ پیش کرتا ہے۔ API سطح (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) سخت ہیڈر کو کسی بھی طرح سے رکھتی ہے۔
+`omnicopilot.dashboardOpen: "editor"` بیرونی براؤزر کی بجائے سادہ براؤزر کے ذریعے OmniRoute ڈیش بورڈ کو ایڈیٹر ٹیب میں پیش کرتا ہے۔ سرایت کرنا ہے۔** سرور پر آپٹ ان کریں۔** `DASHBOARD_ALLOW_EMBED=vscode` کے ذریعے، جو HTML صفحات کو پہلے سے طے شدہ `frame-ancestors 'none'` + `X-Frame-Options: DENY` کی بجائے `frame-ancestors 'self' vscode-webview:` کے ساتھ پیش کرتا ہے۔ API سطح (`/api`, `/v1`, `/v1beta`, `/a2a`, `/healthz`) سخت ہیڈر کو کسی بھی طرح سے رکھتی ہے۔
 
 > **ایمبیڈ کرنے کے لیے بلڈ ٹائم فلیگ کی ضرورت ہوتی ہے۔** Next.js `headers()` روٹ مینی فیسٹ میں مرتب کرتا ہے، لہذا `next.config.mjs` متغیر کو پڑھتا ہے جب کہ بنڈل بنتا ہے (`next.config.mjs` → `resolveDashboardEmbedMode`، `scripts/build/dashboardEmbed.mjs`)۔ اسے پہلے سے بنے ہوئے سرور کے سامنے ایکسپورٹ کرنے سے ہیڈرز کو — کیا جاتا ہے کچھ بھی نہیں بدلتا۔
 
@@ -84,11 +84,11 @@ DASHBOARD_ALLOW_EMBED=vscode npm run build        # or npm run build:release
 npm start
 ```
 
-| آپ نے کیسے انسٹال کیا۔     | کیا آپ ایمبیڈنگ کو فعال کر سکتے ہیں؟                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| ماخذ سے                    | اوپر کی طرح، build کمانڈ پر متغیر سیٹ کریں۔                                                                                               |
-| `npm install -g omniroute` | شائع شدہ پیکج اس کی بجائے ماخذ سے پہلے سے بنایا ہوا بنڈل — بناتا ہے۔                                                                      |
-| Docker تصویر               | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — Docker حب پر پہلے سے تیار کردہ تصویر سرایت کے قابل نہیں ہے |
+| آپ نے کیسے انسٹال کیا۔ | کیا آپ ایمبیڈنگ کو فعال کر سکتے ہیں؟                                                                                                   |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| ماخذ سے                | اوپر کی طرح، build کمانڈ پر متغیر سیٹ کریں۔                                                                                            |
+| npm عالمی انسٹال       | شائع شدہ پیکج اس کی بجائے ماخذ سے پہلے سے بنایا ہوا بنڈل — بناتا ہے۔                                                                   |
+| Docker تصویر           | `docker build --build-arg DASHBOARD_ALLOW_EMBED=vscode -t omniroute:embed .` — Docker ہب پر پہلے سے تیار کردہ تصویر سرایت قابل نہیں ہے |
 
 بغیر ایمبیڈ-انبلڈ بلڈ پیج فریم کرنے سے انکار کر دیتا ہے، ایکسٹینشن کو پتہ چلتا ہے کہ رسپانس ہیڈرز سے اور واپس بیرونی براؤزر — پر آتا ہے کچھ نہیں ٹوٹتا، اور یہ ایک بار کہتا ہے۔ [`ENVIRONMENT.md`](../reference/ENVIRONMENT.md) اور شمارہ [#10273](https://github.com/cheaper-inference/OmniRoute/issues/10273) دیکھیں۔
 

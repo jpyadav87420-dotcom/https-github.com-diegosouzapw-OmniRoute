@@ -35,6 +35,8 @@ npm install -g omniroute
 omniroute
 ```
 
+Ez a parancs elhagyja a többi segéd által használt `--ignore-scripts` jelzőt. Egyes csomagoknak nincs előre beépített fájlja az Android számára, és a telepítési szkriptjeik cserét hoznak létre. `@swc/core` például visszaesik WebAssembly felépítésére.
+
 ## Futtatás
 
 Indítsa el az OmniRoute-ot fej nélküli kiszolgálói módban:
