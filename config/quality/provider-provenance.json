@@ -2377,7 +2377,8 @@
     "deepseek-search",
     "epochal-search",
     "fluence",
-    "atlara"
+    "atlara",
+    "imagineart"
   ],
   "factsByProvider": {
     "nutrient": {
