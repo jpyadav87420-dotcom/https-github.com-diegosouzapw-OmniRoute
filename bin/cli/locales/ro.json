@@ -5,6 +5,7 @@
     "authRequired": "Autentificare necesară. Setați OMNIROUTE_API_KEY sau rulați: omniroute setup",
     "rateLimited": "Limita de cereri depășită. Încercați din nou după {seconds}s.",
     "timeout": "Cererea a expirat după {ms}ms.",
+    "timeoutWrite": "Solicitarea a expirat după {ms} ms. Este posibil ca acțiunea să fi fost deja făcută. Verificați înainte de a rula comanda din nou.",
     "success": "Gata.",
     "yes": "da",
     "no": "nu",
@@ -16,9 +17,28 @@
     "positiveIntegerRequired": "Limita trebuie să fie un număr întreg pozitiv.",
     "starHint": "★ OmniRoute este gratuit. Dacă a ajutat, o stea îi ajută pe alții să o găsească: {url}"
   },
+  "localOnly": {
+    "refused": "omniroute {command} funcționează numai pe această mașină, dar ținta este {server}. Nu s-a schimbat nimic.",
+    "useThere": "  Pentru acel server, rulați: omniroute {alternative}",
+    "runOnThatMachine": "  Pentru acel server, rulați-l pe acea mașină.",
+    "runHere": "  Pentru această mașină, utilizați: --base-url {url}",
+    "actsHere": "omniroute {command} acționează pe această mașină, nu pe {server}.",
+    "needsValue": "--base-url și --context au nevoie de o valoare. Nu s-a schimbat nimic."
+  },
   "setup": {
     "title": "Configurare OmniRoute",
+    "database": "Baza de date: {path}",
+    "askPassword": "Setați acum o parolă de administrator?",
     "passwordPrompt": "Parolă de administrator",
+    "confirmPassword": "Confirmați parola",
+    "passwordMismatch": "Parolele nu se potrivesc.",
+    "passwordTooShort": "Parola trebuie să aibă cel puțin 8 caractere.",
+    "passwordSkipped": "Configurarea parolei a fost omisă. Conectarea la tabloul de bord rămâne dezactivată.",
+    "askProvider": "Adăugați primul dvs. furnizor acum?",
+    "chooseProvider": "Alegeți un furnizor:",
+    "provider": "Furnizor",
+    "providerApiKey": "cheie API pentru {name}",
+    "providerApiKeyRequired": "Este necesară cheia API de la furnizor. Folosiți --api-key sau setați OMNIROUTE_API_KEY.",
     "providerPrompt": "Furnizor implicit (lăsați necompletat pentru a omite)",
     "done": "Configurare finalizată",
     "passwordSet": "Parola de administrator a fost configurată",
@@ -27,8 +47,10 @@
     "testPassed": "Testul furnizorului a reușit",
     "testFailed": "Testul furnizorului a eșuat: {error}",
     "loginEnabled": "Autentificare: activată (parolă actualizată)",
+    "loginUnchanged": "Conectare: activată",
     "loginDisabled": "Autentificare: dezactivată",
     "providerInfo": "Furnizor: {info}",
+    "providerSkipped": "Furnizor: omis",
     "opencode": "Instalați și configurați pachetul @omniroute/opencode-plugin inclus pentru OpenCode"
   },
   "doctor": {
@@ -176,9 +198,16 @@
     },
     "budget": {
       "description": "Gestionează bugetele de costuri",
+      "unknownKey": "Nicio cheie API nu are numele sau ID „{scope}”. Fiecare buget aparține unei chei API.",
+      "ambiguousKey": "Mai multe chei API sunt denumite „{scope}”. Utilizați unul dintre aceste IDs: {ids}",
       "set": {
-        "scope": "Domeniul bugetului (implicit: global)",
-        "period": "Perioada bugetului: daily|weekly|monthly (implicit: monthly)"
+        "key": "Numele sau ID cheii API de limitat",
+        "period": "Perioada bugetului: daily|weekly|monthly (implicit: monthly)",
+        "invalidAmount": "Sumă nevalidă: {amount}. Folosiți un număr peste 0 sau „resetare buget de utilizare <key>” pentru a elimina limitele.",
+        "limitEnded": "Avertisment: limita {period} de ${limit} pe „{name}” nu se mai aplică. A venit din limita zilnică. Pentru a seta din nou, rulați: set de buget de utilizare omniroute {limit} --scope {id} --period {period}"
+      },
+      "reset": {
+        "confirm": "Eliminați fiecare limită de buget pentru „{name}”? Se pierd și pragul de avertizare și timpul de resetare."
       }
     },
     "quota": {
@@ -209,8 +238,7 @@
       "api_key": "Filtrează jurnalele după cheia API"
     },
     "utilization": {
-      "description": "Afișează indicatorii de utilizare a cheii API",
-      "api_key": "Filtrează după cheia API"
+      "description": "Afișează indicatorii de utilizare a cheii API"
     },
     "history": {
       "description": "Afișează istoricul solicitărilor",
@@ -295,7 +323,6 @@
     "confirmRestore": "Suprascrieți datele curente cu copia de rezervă din {ts}?",
     "createDescription": "Creează o copie de rezervă a datelor OmniRoute",
     "nameOpt": "Nume personalizat pentru copia de rezervă",
-    "cloudOpt": "Încarcă copia de rezervă în spațiul de stocare în cloud",
     "encryptOpt": "Criptează copia de rezervă cu AES-256-GCM",
     "keyFileOpt": "Calea către fișierul care conține fraza de acces pentru criptare",
     "excludeOpt": "Exclude fișierul care corespunde modelului (opțiune repetabilă)",
@@ -303,8 +330,7 @@
     "passphrasePrompt": "Fraza de acces pentru criptare:",
     "noPassphrase": "Fraza de acces este obligatorie pentru copia de rezervă criptată.",
     "restoreDecryptFailed": "Backup- {name} nu a putut fi decriptat (frază de acces greșită sau fișier deteriorat); nimic nu s-a schimbat.",
-    "cloudFailed": "Avertisment: încărcarea în cloud a eșuat. Copia de rezervă locală a fost salvată.",
-    "cloudUploaded": "Copia de rezervă a fost încărcată în cloud: {url}",
+    "cloudRefused": "--cloud nu funcționează și acum este refuzat. Nu s-a făcut nimic. Fără el, backup-ul este păstrat pe această mașină.",
     "auto": {
       "title": "Programarea copiilor de rezervă",
       "enableDescription": "Activează copiile de rezervă automate programate",
@@ -357,6 +383,15 @@
     "noProviders": "Nu este configurat niciun furnizor. Adaugă unul cu: omniroute keys add"
   },
   "update": {
+    "description": "Verificați sau aplicați actualizările OmniRoute",
+    "title": "Actualizare OmniRoute",
+    "current": "Versiunea curentă: {version}",
+    "latest": "Ultima versiune: {version}",
+    "currentUnknown": "Nu s-a putut determina versiunea actuală",
+    "latestUnknown": "Nu s-a putut verifica ultima versiune. Este disponibil npm?",
+    "applyHint": "Rulați `omniroute update --apply` pentru a instala automat.",
+    "confirm": "Continuați cu actualizarea la {latest}?",
+    "backupFailed": "Nu s-a putut crea copia de rezervă. Actualizarea a fost anulată.",
     "checking": "Se verifică dacă există actualizări...",
     "upToDate": "Versiunea este deja actualizată ({version}).",
     "available": "Actualizare disponibilă: {current} → {latest}",
@@ -438,38 +473,10 @@
   "policy": {
     "description": "Gestionează politicile de autorizare OmniRoute",
     "list": {
-      "description": "Listează politicile",
-      "kind": "Filtrează după tip (allow|deny|rate-limit|cost-cap)",
-      "scope": "Filtrează după domeniu (global|api-key|provider)"
-    },
-    "get": {
-      "description": "Obține detaliile politicii după ID"
-    },
-    "create": {
-      "description": "Creează o politică dintr-un fișier JSON",
-      "file": "Calea către fișierul JSON al politicii"
-    },
-    "update": {
-      "description": "Actualizează o politică dintr-un fișier JSON",
-      "file": "Calea către fișierul JSON al politicii"
-    },
-    "delete": {
-      "description": "Șterge o politică după ID",
-      "yes": "Omite solicitarea de confirmare"
-    },
-    "evaluate": {
-      "description": "Evaluare simulată a politicii (cod de ieșire 0=permis, 4=respins)",
-      "api_key": "Cheia API de evaluat",
-      "action": "Acțiunea de verificat (de ex., chat, embed, admin)",
-      "resource": "Calea sau identificatorul resursei",
-      "context": "Context suplimentar ca obiect JSON"
+      "description": "Listează politicile"
     },
     "export": {
       "description": "Exportă toate politicile într-un fișier JSON"
-    },
-    "import": {
-      "description": "Importă politicile dintr-un fișier JSON",
-      "overwrite": "Suprascrie politicile existente cu același ID"
     }
   },
   "compression": {
@@ -520,8 +527,15 @@
     "tailOpt": "Numărul de linii de jurnal de afișat",
     "typeRequired": "Tipul tunelului este obligatoriu.",
     "noLogs": "Nu sunt disponibile jurnale.",
-    "notAvailable": "Informațiile despre tunel nu sunt disponibile.",
-    "noTunnels": "Nu există tuneluri active.",
+    "approveFirst": "Tailscale are nevoie de aprobarea ta mai întâi. Deschideți {url} și încercați din nou.",
+    "notOpened": "Tunelul nu s-a deschis.",
+    "stillOpen": "Tunelul este încă deschis.",
+    "tailscaleStopWarning": "Aceasta închide pâlnia OmniRoute. Dacă OmniRoute a pornit Tailscale pe această mașină, și Tailscale se oprește și este posibil să pierdeți accesul de la distanță prin intermediul acestuia. Un Tailscale care rula deja continuă să ruleze.",
+    "openElsewhere": "Un alt program menține portul 443 al acestei mașini deschis la internet.",
+    "closedPort": "Pâlnia este acum dezactivată pentru întregul port 443, inclusiv pentru intrările altor programe.",
+    "daemonNeedsPassword": "Tailscale pe care OmniRoute a pornit încă mai rulează. Pentru a o opri, porniți și opriți canalul din tabloul de bord cu parola sudo completată.",
+    "daemonUnverified": "Tailscale poate încă rula. OmniRoute îl oprește numai atunci când poate confirma că a pornit.",
+    "daemonKeptInUse": "Tailscale încă rulează pentru că prin ea se servește altceva.",
     "infoTitle": "Informații despre tunel: {type}",
     "rotated": "URL-ul tunelului a fost schimbat: {url}",
     "confirmRotate": "Schimbi URL-ul tunelului {type}? (va fi generat un URL nou)"
@@ -583,8 +597,7 @@
       "description": "Listează abilitățile instalate",
       "type": "Filtrează după tip (sandbox|custom|builtin|hybrid|skillssh)",
       "enabled": "Afișează numai abilitățile activate",
-      "disabled": "Afișează numai abilitățile dezactivate",
-      "api_key": "Filtrează după cheia API"
+      "disabled": "Afișează numai abilitățile dezactivate"
     },
     "get": {
       "description": "Obține detalii despre o abilitate după ID"
@@ -1027,16 +1040,13 @@
       "provider": "Numele furnizorului",
       "baseUrl": "URL-ul de bază al nodului",
       "name": "Numele nodului",
-      "weight": "Ponderea pentru echilibrarea încărcării",
-      "region": "Eticheta regiunii",
+      "type": "Care API vorbeste nodul",
+      "apiType": "OpenAI API pe care îl servește nodul (chat, răspunsuri, încorporare, ...)",
       "authHeader": "Antet de autentificare personalizat (key=value)"
     },
     "update": {
       "baseUrl": "Noul URL de bază",
-      "name": "Noul nume",
-      "weight": "Pondere nouă",
-      "region": "Regiune nouă",
-      "enabled": "Activați sau dezactivați (true|false)"
+      "name": "Noul nume"
     },
     "remove": {
       "yes": "Omiteți confirmarea"
@@ -1158,9 +1168,6 @@
     "suggest": {
       "description": "Sugerează cea mai bună combinație pentru o sarcină folosind evaluarea AI",
       "task": "Descrierea sarcinii",
-      "maxCost": "Cost maxim per cerere în USD",
-      "maxLatencyMs": "Latență maximă în milisecunde",
-      "weights": "Ponderi de evaluare JSON, de ex. {\"latency\":0.7,\"cost\":0.3}",
       "top": "Numărul de candidați de top de afișat (implicit: 5)",
       "explain": "Afișează justificarea în stderr",
       "switch": "Activează combinația clasată pe primul loc"
@@ -1292,9 +1299,7 @@
     "filter": "Filtrează după nivel (error,warn,info) — valori separate prin virgulă",
     "lines": "Numărul de linii de preluat",
     "timeout": "Timpul de expirare al conexiunii în ms",
-    "baseUrl": "URL-ul de bază al API-ului OmniRoute",
     "requestId": "Filtrează după ID-ul solicitării",
-    "apiKey": "Filtrează după cheia API",
     "combo": "Filtrează după numele combinației",
     "status": "Filtrează după codul de stare HTTP",
     "durationMin": "Durata minimă a solicitării în ms",
