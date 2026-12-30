@@ -5,6 +5,7 @@
     "authRequired": "Uthibitishaji unahitajika. Weka OMNIROUTE_API_KEY au endesha: omniroute setup",
     "rateLimited": "Kikomo cha maombi kimezidi. Jaribu tena baada ya sekunde {seconds}.",
     "timeout": "Muda wa ombi uliisha baada ya ms {ms}.",
+    "timeoutWrite": "Muda wa ombi umekwisha baada ya {ms} ms. Huenda kitendo tayari kimefanywa. Angalia kabla ya kutekeleza amri tena.",
     "success": "Imekamilika.",
     "yes": "ndiyo",
     "no": "hapana",
@@ -16,9 +17,28 @@
     "positiveIntegerRequired": "Kikomo lazima kiwe nambari kamili chanya.",
     "starHint": "★ OmniRoute ni bure. Ikiwa ilisaidia, nyota husaidia wengine kuipata: {url}"
   },
+  "localOnly": {
+    "refused": "omniroute {command} hufanya kazi kwenye mashine hii pekee, lakini lengo ni {server}. Hakuna kilichobadilishwa.",
+    "useThere": "  Kwa seva hiyo, endesha: omniroute {alternative}",
+    "runOnThatMachine": "  Kwa seva hiyo, iendeshe kwenye mashine hiyo.",
+    "runHere": "  Kwa mashine hii, tumia: --base-url {url}",
+    "actsHere": "omniroute {command} hufanya kazi kwenye mashine hii, sio kwenye {server}.",
+    "needsValue": "--base-url na --context zinahitaji thamani. Hakuna kilichobadilishwa."
+  },
   "setup": {
     "title": "Usanidi wa OmniRoute",
+    "database": "Hifadhidata: {path}",
+    "askPassword": "Ungependa kuweka nenosiri la msimamizi sasa?",
     "passwordPrompt": "Nenosiri la msimamizi",
+    "confirmPassword": "Thibitisha nenosiri",
+    "passwordMismatch": "Manenosiri hayalingani.",
+    "passwordTooShort": "Nenosiri lazima liwe na angalau vibambo 8.",
+    "passwordSkipped": "Usanidi wa nenosiri umerukwa. Kuingia kwenye dashibodi bado kumezimwa.",
+    "askProvider": "Ungependa kuongeza mtoa huduma wako wa kwanza sasa?",
+    "chooseProvider": "Chagua mtoaji:",
+    "provider": "Mtoa huduma",
+    "providerApiKey": "ufunguo wa API kwa {name}",
+    "providerApiKeyRequired": "Ufunguo API wa mtoaji unahitajika. Tumia --api-key au weka OMNIROUTE_API_KEY.",
     "providerPrompt": "Mtoa huduma chaguo-msingi (acha wazi ili kuruka)",
     "done": "Usanidi umekamilika",
     "passwordSet": "Nenosiri la msimamizi limesanidiwa",
@@ -27,8 +47,10 @@
     "testPassed": "Jaribio la mtoa huduma limefaulu",
     "testFailed": "Jaribio la mtoa huduma limeshindwa: {error}",
     "loginEnabled": "Kuingia: kumewashwa (nenosiri limesasishwa)",
+    "loginUnchanged": "Kuingia: kumewezeshwa",
     "loginDisabled": "Kuingia: kumezimwa",
     "providerInfo": "Mtoa huduma: {info}",
+    "providerSkipped": "Mtoa huduma: aliruka",
     "opencode": "Sakinisha na usanidi @omniroute/opencode-plugin iliyojumuishwa kwa OpenCode"
   },
   "doctor": {
@@ -176,9 +198,16 @@
     },
     "budget": {
       "description": "Dhibiti bajeti za gharama",
+      "unknownKey": "Hakuna kitufe cha API kilicho na jina au ID \"{scope}\". Kila bajeti ni ya ufunguo mmoja API.",
+      "ambiguousKey": "Vifunguo kadhaa vya API vinaitwa \"{scope}\". Tumia mojawapo ya hizi IDs: {ids}",
       "set": {
-        "scope": "Upeo wa bajeti (chaguo-msingi: global)",
-        "period": "Kipindi cha bajeti: daily|weekly|monthly (chaguo-msingi: monthly)"
+        "key": "Jina au ID ya kitufe cha API kuweka kikomo",
+        "period": "Kipindi cha bajeti: daily|weekly|monthly (chaguo-msingi: monthly)",
+        "invalidAmount": "Kiasi kisicho sahihi: {amount}. Tumia nambari iliyo juu ya 0, au \"kuweka upya bajeti ya matumizi <key>\" ili kuondoa vikomo.",
+        "limitEnded": "Onyo: kikomo cha {period} cha ${limit} kwenye \"{name}\" hakitumiki tena. Ilitoka kwa kikomo cha kila siku. Ili kuiweka tena, endesha: bajeti ya matumizi ya omniroute seti {limit} --scope {id} --period {period}"
+      },
+      "reset": {
+        "confirm": "Ungependa kuondoa kila kikomo cha bajeti cha \"{name}\"? Kiwango chake cha onyo na muda wa kuweka upya hupotea pia."
       }
     },
     "quota": {
@@ -209,8 +238,7 @@
       "api_key": "Chuja kumbukumbu kwa ufunguo wa API"
     },
     "utilization": {
-      "description": "Onyesha vipimo vya matumizi ya ufunguo wa API",
-      "api_key": "Chuja kwa ufunguo wa API"
+      "description": "Onyesha vipimo vya matumizi ya ufunguo wa API"
     },
     "history": {
       "description": "Onyesha historia ya maombi",
@@ -295,7 +323,6 @@
     "confirmRestore": "Ungependa kubatilisha data ya sasa kwa nakala rudufu ya {ts}?",
     "createDescription": "Unda nakala rudufu ya data ya OmniRoute",
     "nameOpt": "Jina maalum la nakala rudufu",
-    "cloudOpt": "Pakia nakala rudufu kwenye hifadhi ya wingu",
     "encryptOpt": "Simba nakala rudufu kwa AES-256-GCM",
     "keyFileOpt": "Njia ya faili iliyo na kaulisiri ya usimbaji fiche",
     "excludeOpt": "Ondoa faili inayolingana na ruwaza (inaweza kurudiwa)",
@@ -303,8 +330,7 @@
     "passphrasePrompt": "Kaulisiri ya usimbaji fiche:",
     "noPassphrase": "Kaulisiri inahitajika kwa nakala rudufu iliyosimbwa kwa njia fiche.",
     "restoreDecryptFailed": "Hifadhi rudufu {name} haikuweza kusimbwa (kauli ya siri isiyo sahihi au faili iliyoharibika); hakuna kilichobadilika.",
-    "cloudFailed": "Onyo: upakiaji kwenye wingu umeshindikana. Nakala rudufu ya ndani imehifadhiwa.",
-    "cloudUploaded": "Nakala rudufu ya wingu imepakiwa: {url}",
+    "cloudRefused": "--cloud haifanyi kazi na sasa imekataliwa. Hakuna kilichofanyika. Bila hivyo, chelezo huwekwa kwenye mashine hii.",
     "auto": {
       "title": "Ratiba ya Nakala Rudufu",
       "enableDescription": "Washa nakala rudufu za kiotomatiki zilizoratibiwa",
@@ -357,6 +383,15 @@
     "noProviders": "Hakuna watoa huduma waliosanidiwa. Ongeza mmoja kwa: omniroute keys add"
   },
   "update": {
+    "description": "Angalia au utumie masasisho OmniRoute",
+    "title": "OmniRoute Mwisho",
+    "current": "Toleo la sasa: {version}",
+    "latest": "Toleo la hivi punde: {version}",
+    "currentUnknown": "Haikuweza kubainisha toleo la sasa",
+    "latestUnknown": "Haikuweza kuangalia toleo jipya zaidi. Je, npm inapatikana?",
+    "applyHint": "Endesha `omniroute update --apply` ili kusakinisha kiotomatiki.",
+    "confirm": "Ungependa kuendelea kusasisha {latest}?",
+    "backupFailed": "Haikuweza kuunda nakala rudufu. Sasisho lilighairiwa.",
     "checking": "Inatafuta masasisho...",
     "upToDate": "Tayari imesasishwa ({version}).",
     "available": "Sasisho linapatikana: {current} → {latest}",
@@ -438,38 +473,10 @@
   "policy": {
     "description": "Dhibiti sera za uidhinishaji za OmniRoute",
     "list": {
-      "description": "Orodhesha sera",
-      "kind": "Chuja kwa aina (allow|deny|rate-limit|cost-cap)",
-      "scope": "Chuja kwa upeo (global|api-key|provider)"
-    },
-    "get": {
-      "description": "Pata maelezo ya sera kwa kitambulisho"
-    },
-    "create": {
-      "description": "Unda sera kutoka kwenye faili ya JSON",
-      "file": "Njia ya faili ya JSON ya sera"
-    },
-    "update": {
-      "description": "Sasisha sera kutoka kwenye faili ya JSON",
-      "file": "Njia ya faili ya JSON ya sera"
-    },
-    "delete": {
-      "description": "Futa sera kwa kitambulisho",
-      "yes": "Ruka kidokezo cha uthibitishaji"
-    },
-    "evaluate": {
-      "description": "Tathmini sera kwa majaribio (exit 0=allowed, 4=denied)",
-      "api_key": "Ufunguo wa API wa kutathmini",
-      "action": "Kitendo cha kukagua (mf. chat, embed, admin)",
-      "resource": "Njia au kitambulisho cha rasilimali",
-      "context": "Muktadha wa ziada kama kipengee cha JSON"
+      "description": "Orodhesha sera"
     },
     "export": {
       "description": "Hamisha sera zote kwenye faili ya JSON"
-    },
-    "import": {
-      "description": "Leta sera kutoka kwenye faili ya JSON",
-      "overwrite": "Andika juu ya sera zilizopo zenye ID sawa"
     }
   },
   "compression": {
@@ -520,8 +527,15 @@
     "tailOpt": "Idadi ya mistari ya kumbukumbu ya kuonyesha",
     "typeRequired": "Aina ya kichuguu inahitajika.",
     "noLogs": "Hakuna kumbukumbu zinazopatikana.",
-    "notAvailable": "Taarifa za kichuguu hazipatikani.",
-    "noTunnels": "Hakuna vichuguu vinavyotumika.",
+    "approveFirst": "Tailscale inahitaji idhini yako kwanza. Fungua {url} na ujaribu tena.",
+    "notOpened": "Mtaro haukufunguka.",
+    "stillOpen": "Njia bado iko wazi.",
+    "tailscaleStopWarning": "Hii inafunga OmniRoute Funnel. Ikiwa OmniRoute ilianza Tailscale kwenye mashine hii, Tailcale itasimama pia, na unaweza kupoteza ufikiaji wa mbali kupitia hiyo. Tailscale ambayo tayari ilikuwa inakimbia inaendelea kukimbia.",
+    "openElsewhere": "Mpango mwingine huweka bandari 443 ya mashine hii wazi kwa mtandao.",
+    "closedPort": "Funnel sasa imezimwa kwa bandari nzima 443, ikijumuisha maingizo ya programu zingine.",
+    "daemonNeedsPassword": "Tailscale ambayo OmniRoute ilianza bado inaendelea. Ili kuisimamisha, anza na usimamishe Funeli kwenye dashibodi huku nenosiri la sudo likijazwa.",
+    "daemonUnverified": "Tailscale bado inaweza kufanya kazi. OmniRoute huisimamisha pale tu inapoweza kuthibitisha kwamba iliianzisha.",
+    "daemonKeptInUse": "Tailscale bado inaendelea kwa sababu kitu kingine kinatolewa kupitia hiyo.",
     "infoTitle": "Taarifa za kichuguu: {type}",
     "rotated": "URL ya kichuguu imebadilishwa: {url}",
     "confirmRotate": "Badilisha URL ya kichuguu cha aina ya {type}? (URL mpya itazalishwa)"
@@ -583,8 +597,7 @@
       "description": "Orodhesha ujuzi uliosakinishwa",
       "type": "Chuja kwa aina (sandbox|custom|builtin|hybrid|skillssh)",
       "enabled": "Onyesha ujuzi uliowezeshwa pekee",
-      "disabled": "Onyesha ujuzi uliozimwa pekee",
-      "api_key": "Chuja kwa ufunguo wa API"
+      "disabled": "Onyesha ujuzi uliozimwa pekee"
     },
     "get": {
       "description": "Pata maelezo ya ujuzi kwa kitambulisho"
@@ -1027,16 +1040,13 @@
       "provider": "Jina la mtoa huduma",
       "baseUrl": "URL msingi ya nodi",
       "name": "Jina la nodi",
-      "weight": "Uzito wa usawazishaji wa mzigo",
-      "region": "Lebo ya eneo",
+      "type": "Ambayo API nodi inazungumza",
+      "apiType": "OpenAI API ambayo nodi hutumikia (soga, majibu, upachikaji, ...)",
       "authHeader": "Kijajuu maalum cha uthibitishaji (key=value)"
     },
     "update": {
       "baseUrl": "URL mpya ya msingi",
-      "name": "Jina jipya",
-      "weight": "Uzito mpya",
-      "region": "Eneo jipya",
-      "enabled": "Washa au zima (true|false)"
+      "name": "Jina jipya"
     },
     "remove": {
       "yes": "Ruka uthibitishaji"
@@ -1158,9 +1168,6 @@
     "suggest": {
       "description": "Pendekeza mseto bora kwa kazi kwa kutumia ukadiriaji wa AI",
       "task": "Maelezo ya kazi",
-      "maxCost": "Gharama ya juu zaidi kwa kila ombi katika USD",
-      "maxLatencyMs": "Muda wa juu zaidi wa kusubiri katika milisekunde",
-      "weights": "Uzani wa ukadiriaji wa JSON, k.m. {\"latency\":0.7,\"cost\":0.3}",
       "top": "Idadi ya wagombea bora wa kuonyesha (chaguo-msingi: 5)",
       "explain": "Chapisha sababu kwenye stderr",
       "switch": "Washa mseto ulioorodheshwa wa kwanza"
@@ -1292,9 +1299,7 @@
     "filter": "Chuja kwa kiwango (error,warn,info) — vilivyotenganishwa kwa koma",
     "lines": "Idadi ya mistari ya kuleta",
     "timeout": "Muda wa kuisha kwa muunganisho kwa ms",
-    "baseUrl": "URL msingi ya API ya OmniRoute",
     "requestId": "Chuja kwa kitambulisho cha ombi",
-    "apiKey": "Chuja kwa ufunguo wa API",
     "combo": "Chuja kwa jina la mchanganyiko",
     "status": "Chuja kwa msimbo wa hali ya HTTP",
     "durationMin": "Muda wa chini wa ombi kwa ms",

@@ -5,6 +5,7 @@
     "authRequired": "Godkendelse kræves. Sæt OMNIROUTE_API_KEY eller kør: omniroute setup",
     "rateLimited": "Anmodningsgrænse overskredet. Prøv igen om {seconds}s.",
     "timeout": "Anmodningen timed ud efter {ms}ms.",
+    "timeoutWrite": "Anmodningen fik timeout efter {ms} ms. Handlingen kan allerede være udført. Tjek før du kører kommandoen igen.",
     "success": "Færdig.",
     "yes": "ja",
     "no": "nej",
@@ -16,9 +17,28 @@
     "positiveIntegerRequired": "Grænse skal være et positivt heltal.",
     "starHint": "★ OmniRoute er gratis. Hvis det hjalp, hjælper en stjerne andre med at finde den: {url}"
   },
+  "localOnly": {
+    "refused": "omniroute {command} virker kun på denne maskine, men målet er {server}. Intet blev ændret.",
+    "useThere": "  For den server skal du køre: omniroute {alternative}",
+    "runOnThatMachine": "  For den server skal du køre den på den maskine.",
+    "runHere": "  Til denne maskine skal du bruge: --base-url {url}",
+    "actsHere": "omniroute {command} virker på denne maskine, ikke på {server}.",
+    "needsValue": "--base-url og --context har brug for en værdi. Intet blev ændret."
+  },
   "setup": {
     "title": "Opsætning af OmniRoute",
+    "database": "Database: {path}",
+    "askPassword": "Indstil en administratoradgangskode nu?",
     "passwordPrompt": "Administratoradgangskode",
+    "confirmPassword": "Bekræft adgangskode",
+    "passwordMismatch": "Adgangskoder stemmer ikke overens.",
+    "passwordTooShort": "Adgangskoden skal være på mindst 8 tegn.",
+    "passwordSkipped": "Adgangskodeopsætning sprunget over. Dashboard-login forbliver deaktiveret.",
+    "askProvider": "Tilføj din første udbyder nu?",
+    "chooseProvider": "Vælg en udbyder:",
+    "provider": "Udbyder",
+    "providerApiKey": "API nøgle til {name}",
+    "providerApiKeyRequired": "Udbyder API nøgle er påkrævet. Brug --api-key eller sæt OMNIROUTE_API_KEY.",
     "providerPrompt": "Standardudbyder (lad feltet være tomt for at springe over)",
     "done": "Opsætning fuldført",
     "passwordSet": "Administratoradgangskode konfigureret",
@@ -27,8 +47,10 @@
     "testPassed": "Udbydertest bestået",
     "testFailed": "Udbydertest mislykkedes: {error}",
     "loginEnabled": "Login: aktiveret (adgangskode opdateret)",
+    "loginUnchanged": "Login: aktiveret",
     "loginDisabled": "Login: deaktiveret",
     "providerInfo": "Udbyder: {info}",
+    "providerSkipped": "Udbyder: sprunget over",
     "opencode": "Installer og konfigurer det medfølgende @omniroute/opencode-plugin til OpenCode"
   },
   "doctor": {
@@ -176,9 +198,16 @@
     },
     "budget": {
       "description": "Administrer omkostningsbudgetter",
+      "unknownKey": "Ingen API nøgle har navnet eller ID \"{scope}\". Hvert budget hører til én API nøgle.",
+      "ambiguousKey": "Flere API -nøgler hedder \"{scope}\". Brug en af disse IDs: {ids}",
       "set": {
-        "scope": "Budgetomfang (standard: globalt)",
-        "period": "Budgetperiode: daily|weekly|monthly (standard: monthly)"
+        "key": "Navn eller ID på API -tasten for at begrænse",
+        "period": "Budgetperiode: daily|weekly|monthly (standard: monthly)",
+        "invalidAmount": "Ugyldigt beløb: {amount}. Brug et tal over 0, eller \"brugsbudget nulstil <key>\" for at fjerne grænserne.",
+        "limitEnded": "Advarsel: {period} grænsen på ${limit} på \"{name}\" gælder ikke længere. Det kom fra den daglige grænse. For at indstille det igen, kør: omniroute brugsbudget sæt {limit} --scope {id} --period {period}"
+      },
+      "reset": {
+        "confirm": "Vil du fjerne enhver budgetgrænse for \"{name}\"? Dens advarselstærskel og nulstillingstid er også tabt."
       }
     },
     "quota": {
@@ -209,8 +238,7 @@
       "api_key": "Filtrer logfiler efter API-nøgle"
     },
     "utilization": {
-      "description": "Vis målinger for brug af API-nøgler",
-      "api_key": "Filtrer efter API-nøgle"
+      "description": "Vis målinger for brug af API-nøgler"
     },
     "history": {
       "description": "Vis anmodningshistorik",
@@ -295,7 +323,6 @@
     "confirmRestore": "Overskriv aktuelle data med sikkerhedskopien fra {ts}?",
     "createDescription": "Opret en sikkerhedskopi af OmniRoute-data",
     "nameOpt": "Brugerdefineret navn på sikkerhedskopi",
-    "cloudOpt": "Upload sikkerhedskopi til cloudlager",
     "encryptOpt": "Kryptér sikkerhedskopi med AES-256-GCM",
     "keyFileOpt": "Sti til filen, der indeholder krypteringsadgangskoden",
     "excludeOpt": "Udelad filer, der matcher mønsteret (kan gentages)",
@@ -303,8 +330,7 @@
     "passphrasePrompt": "Krypteringsadgangskode:",
     "noPassphrase": "Der kræves en adgangskode til en krypteret sikkerhedskopi.",
     "restoreDecryptFailed": "Backup {name} kunne ikke dekrypteres (forkert adgangssætning eller beskadiget fil); intet blev ændret.",
-    "cloudFailed": "Advarsel: Upload til cloudlager mislykkedes. Den lokale sikkerhedskopi blev gemt.",
-    "cloudUploaded": "Sikkerhedskopi uploadet til cloudlager: {url}",
+    "cloudRefused": "--cloud virker ikke og er nu afvist. Der blev ikke gjort noget. Uden den opbevares sikkerhedskopien på denne maskine.",
     "auto": {
       "title": "Tidsplan for sikkerhedskopiering",
       "enableDescription": "Aktivér planlagte automatiske sikkerhedskopieringer",
@@ -357,6 +383,15 @@
     "noProviders": "Ingen udbydere er konfigureret. Tilføj en med: omniroute keys add"
   },
   "update": {
+    "description": "Se efter eller anvend OmniRoute opdateringer",
+    "title": "OmniRoute opdatering",
+    "current": "Nuværende version: {version}",
+    "latest": "Seneste version: {version}",
+    "currentUnknown": "Den aktuelle version kunne ikke bestemmes",
+    "latestUnknown": "Kunne ikke kontrollere seneste version. Er npm tilgængelig?",
+    "applyHint": "Kør `omniroute update --apply` for at installere automatisk.",
+    "confirm": "Fortsæt med at opdatere til {latest}?",
+    "backupFailed": "Sikkerhedskopien kunne ikke oprettes. Opdateringen blev annulleret.",
     "checking": "Søger efter opdateringer...",
     "upToDate": "Allerede opdateret ({version}).",
     "available": "Opdatering tilgængelig: {current} → {latest}",
@@ -438,38 +473,10 @@
   "policy": {
     "description": "Administrer OmniRoute-godkendelsespolitikker",
     "list": {
-      "description": "Vis politikker",
-      "kind": "Filtrer efter type (allow|deny|rate-limit|cost-cap)",
-      "scope": "Filtrer efter omfang (global|api-key|provider)"
-    },
-    "get": {
-      "description": "Hent politikdetaljer efter ID"
-    },
-    "create": {
-      "description": "Opret en politik fra en JSON-fil",
-      "file": "Sti til JSON-politikfil"
-    },
-    "update": {
-      "description": "Opdater en politik fra en JSON-fil",
-      "file": "Sti til JSON-politikfil"
-    },
-    "delete": {
-      "description": "Slet en politik efter ID",
-      "yes": "Spring bekræftelsesprompt over"
-    },
-    "evaluate": {
-      "description": "Prøvekør politikevaluering (exit 0=allowed, 4=denied)",
-      "api_key": "API-nøgle, der skal evalueres",
-      "action": "Handling, der skal kontrolleres (f.eks. chat, embed, admin)",
-      "resource": "Ressourcesti eller identifikator",
-      "context": "Yderligere kontekst som JSON-objekt"
+      "description": "Vis politikker"
     },
     "export": {
       "description": "Eksportér alle politikker til en JSON-fil"
-    },
-    "import": {
-      "description": "Importér politikker fra en JSON-fil",
-      "overwrite": "Overskriv eksisterende politikker med samme ID"
     }
   },
   "compression": {
@@ -520,8 +527,15 @@
     "tailOpt": "Antal loglinjer, der skal vises",
     "typeRequired": "Tunneltype er påkrævet.",
     "noLogs": "Ingen logfiler tilgængelige.",
-    "notAvailable": "Tunneloplysninger er ikke tilgængelige.",
-    "noTunnels": "Ingen aktive tunneler.",
+    "approveFirst": "Tailscale har brug for din godkendelse først. Åbn {url} og prøv igen.",
+    "notOpened": "Tunnelen åbnede ikke.",
+    "stillOpen": "Tunnelen er stadig åben.",
+    "tailscaleStopWarning": "Dette lukker OmniRoute tragten. Hvis OmniRoute startede Tailscale på denne maskine, stopper Tailscale også, og du kan miste fjernadgang gennem den. En Tailscale, der allerede kørte, bliver ved med at køre.",
+    "openElsewhere": "Et andet program holder port 443 på denne maskine åben til internettet.",
+    "closedPort": "Tragten er nu slukket for hele port 443, inklusive indtastninger af andre programmer.",
+    "daemonNeedsPassword": "Tailscale, som OmniRoute startede, kører stadig. For at stoppe det skal du starte og stoppe tragten i dashboardet med sudo-adgangskoden udfyldt.",
+    "daemonUnverified": "Tailscale kører muligvis stadig. OmniRoute stopper det kun, når det kan bekræfte, at det startede det.",
+    "daemonKeptInUse": "Tailscale kører stadig, fordi der serveres noget andet gennem den.",
     "infoTitle": "Tunneloplysninger: {type}",
     "rotated": "Tunnel-URL ændret: {url}",
     "confirmRotate": "Skift URL for tunnel {type}? (en ny URL bliver genereret)"
@@ -583,8 +597,7 @@
       "description": "Vis installerede færdigheder",
       "type": "Filtrer efter type (sandbox|custom|builtin|hybrid|skillssh)",
       "enabled": "Vis kun aktiverede færdigheder",
-      "disabled": "Vis kun deaktiverede færdigheder",
-      "api_key": "Filtrer efter API-nøgle"
+      "disabled": "Vis kun deaktiverede færdigheder"
     },
     "get": {
       "description": "Hent oplysninger om en færdighed efter id"
@@ -1027,16 +1040,13 @@
       "provider": "Udbydernavn",
       "baseUrl": "Basis-URL for noden",
       "name": "Nodenavn",
-      "weight": "Vægtning for belastningsfordeling",
-      "region": "Områdetag",
+      "type": "Hvilken API noden taler",
+      "apiType": "OpenAI API, som noden betjener (chat, svar, indlejringer, ...)",
       "authHeader": "Tilpasset godkendelsesheader (key=value)"
     },
     "update": {
       "baseUrl": "Ny basis-URL",
-      "name": "Nyt navn",
-      "weight": "Ny vægt",
-      "region": "Ny region",
-      "enabled": "Aktivér eller deaktiver (true|false)"
+      "name": "Nyt navn"
     },
     "remove": {
       "yes": "Spring bekræftelse over"
@@ -1158,9 +1168,6 @@
     "suggest": {
       "description": "Foreslå den bedste kombination til en opgave ved hjælp af AI-scoring",
       "task": "Opgavebeskrivelse",
-      "maxCost": "Maksimal pris pr. anmodning i USD",
-      "maxLatencyMs": "Maksimal latenstid i millisekunder",
-      "weights": "JSON-vægtning til scoring, f.eks. {\"latency\":0.7,\"cost\":0.3}",
       "top": "Antal topkandidater, der skal vises (standard: 5)",
       "explain": "Udskriv begrundelse til stderr",
       "switch": "Aktivér den højest rangerede kombination"
@@ -1292,9 +1299,7 @@
     "filter": "Filtrér efter niveau (error,warn,info) — kommasepareret",
     "lines": "Antal linjer, der skal hentes",
     "timeout": "Timeout for forbindelse i ms",
-    "baseUrl": "Basis-URL til OmniRoute API",
     "requestId": "Filtrér efter anmodnings-id",
-    "apiKey": "Filtrér efter API-nøgle",
     "combo": "Filtrér efter kombinationsnavn",
     "status": "Filtrér efter HTTP-statuskode",
     "durationMin": "Mindste varighed for anmodning i ms",

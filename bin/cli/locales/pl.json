@@ -5,6 +5,7 @@
     "authRequired": "Wymagane uwierzytelnienie. Ustaw OMNIROUTE_API_KEY lub uruchom: omniroute setup",
     "rateLimited": "Przekroczono limit żądań. Spróbuj ponownie za {seconds}s.",
     "timeout": "Żądanie przekroczyło czas po {ms}ms.",
+    "timeoutWrite": "Upłynął limit czasu żądania po {ms} ms. Być może czynność została już wykonana. Sprawdź przed ponownym uruchomieniem polecenia.",
     "success": "Gotowe.",
     "yes": "tak",
     "no": "nie",
@@ -16,9 +17,28 @@
     "positiveIntegerRequired": "Limit musi być dodatnią liczbą całkowitą.",
     "starHint": "★ OmniRoute jest bezpłatne. Jeśli pomogło, gwiazda pomaga innym ją znaleźć: {url}"
   },
+  "localOnly": {
+    "refused": "omniroute {command} działa tylko na tym komputerze, ale celem jest {server}. Nic nie zostało zmienione.",
+    "useThere": "  Dla tego serwera uruchom: omniroute {alternative}",
+    "runOnThatMachine": "  W przypadku tego serwera uruchom go na tym komputerze.",
+    "runHere": "  W przypadku tej maszyny użyj: --base-url {url}",
+    "actsHere": "omniroute {command} działa na tym komputerze, a nie na {server}.",
+    "needsValue": "--base-url i --context potrzebują wartości. Nic nie zostało zmienione."
+  },
   "setup": {
     "title": "Konfiguracja OmniRoute",
+    "database": "Baza danych: {path}",
+    "askPassword": "Ustawić teraz hasło administratora?",
     "passwordPrompt": "Hasło administratora",
+    "confirmPassword": "Potwierdź hasło",
+    "passwordMismatch": "Hasła nie pasują.",
+    "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków.",
+    "passwordSkipped": "Konfiguracja hasła została pominięta. Logowanie do panelu kontrolnego pozostaje wyłączone.",
+    "askProvider": "Dodać teraz swojego pierwszego dostawcę?",
+    "chooseProvider": "Wybierz dostawcę:",
+    "provider": "Dostawca",
+    "providerApiKey": "klucz API do {name}",
+    "providerApiKeyRequired": "Wymagany jest klucz API dostawcy. Użyj --api-key lub ustaw OMNIROUTE_API_KEY.",
     "providerPrompt": "Domyślny dostawca (pozostaw puste, aby pominąć)",
     "done": "Konfiguracja zakończona",
     "passwordSet": "Hasło administratora zostało skonfigurowane",
@@ -27,8 +47,10 @@
     "testPassed": "Test dostawcy zakończony pomyślnie",
     "testFailed": "Test dostawcy nie powiódł się: {error}",
     "loginEnabled": "Logowanie: włączone (hasło zaktualizowane)",
+    "loginUnchanged": "Logowanie: włączone",
     "loginDisabled": "Logowanie: wyłączone",
     "providerInfo": "Dostawca: {info}",
+    "providerSkipped": "Dostawca: pominięty",
     "opencode": "Zainstaluj i skonfiguruj dołączoną wtyczkę @omniroute/opencode-plugin dla OpenCode"
   },
   "doctor": {
@@ -176,9 +198,16 @@
     },
     "budget": {
       "description": "Zarządzaj budżetami kosztów",
+      "unknownKey": "Żaden klucz API nie ma nazwy ani ID „{scope}”. Każdy budżet należy do jednego klucza API.",
+      "ambiguousKey": "Kilka kluczy API nosi nazwę „{scope}”. Użyj jednego z tych IDs: {ids}",
       "set": {
-        "scope": "Zakres budżetu (domyślnie: globalny)",
-        "period": "Okres budżetowy: daily|weekly|monthly (domyślnie: monthly)"
+        "key": "Nazwa lub ID klucza API do ograniczenia",
+        "period": "Okres budżetowy: daily|weekly|monthly (domyślnie: monthly)",
+        "invalidAmount": "Nieprawidłowa kwota: {amount}. Użyj liczby powyżej 0 lub „resetu budżetu użytkowania <key>”, aby usunąć limity.",
+        "limitEnded": "Ostrzeżenie: limit {period} wynoszący ${limit} na „{name}” już nie obowiązuje. Pochodziło z dziennego limitu. Aby ustawić to ponownie, uruchom: omniroute use budżet set {limit} --scope {id} --period {period}"
+      },
+      "reset": {
+        "confirm": "Usunąć każdy limit budżetu „{name}”? Utracony zostanie także próg ostrzegawczy i czas resetowania."
       }
     },
     "quota": {
@@ -209,8 +238,7 @@
       "api_key": "Filtruj dzienniki według klucza API"
     },
     "utilization": {
-      "description": "Pokaż wskaźniki wykorzystania kluczy API",
-      "api_key": "Filtruj według klucza API"
+      "description": "Pokaż wskaźniki wykorzystania kluczy API"
     },
     "history": {
       "description": "Pokaż historię żądań",
@@ -295,7 +323,6 @@
     "confirmRestore": "Zastąpić bieżące dane kopią zapasową z {ts}?",
     "createDescription": "Utwórz kopię zapasową danych OmniRoute",
     "nameOpt": "Niestandardowa nazwa kopii zapasowej",
-    "cloudOpt": "Prześlij kopię zapasową do magazynu w chmurze",
     "encryptOpt": "Zaszyfruj kopię zapasową za pomocą AES-256-GCM",
     "keyFileOpt": "Ścieżka do pliku zawierającego hasło szyfrowania",
     "excludeOpt": "Wyklucz plik pasujący do wzorca (opcja powtarzalna)",
@@ -303,8 +330,7 @@
     "passphrasePrompt": "Hasło szyfrowania:",
     "noPassphrase": "Hasło jest wymagane w przypadku zaszyfrowanej kopii zapasowej.",
     "restoreDecryptFailed": "Nie można odszyfrować kopii zapasowej {name} (złe hasło lub uszkodzony plik); nic nie zostało zmienione.",
-    "cloudFailed": "Ostrzeżenie: przesyłanie do chmury nie powiodło się. Lokalna kopia zapasowa została zapisana.",
-    "cloudUploaded": "Kopia zapasowa przesłana do chmury: {url}",
+    "cloudRefused": "--cloud nie działa i jest teraz odrzucana. Nic nie zostało zrobione. Bez tego kopia zapasowa będzie przechowywana na tym komputerze.",
     "auto": {
       "title": "Harmonogram kopii zapasowych",
       "enableDescription": "Włącz zaplanowane automatyczne tworzenie kopii zapasowych",
@@ -357,6 +383,15 @@
     "noProviders": "Nie skonfigurowano żadnych dostawców. Dodaj dostawcę za pomocą: omniroute keys add"
   },
   "update": {
+    "description": "Sprawdź lub zastosuj aktualizacje OmniRoute",
+    "title": "OmniRoute Aktualizacja",
+    "current": "Aktualna wersja: {version}",
+    "latest": "Najnowsza wersja: {version}",
+    "currentUnknown": "Nie można określić aktualnej wersji",
+    "latestUnknown": "Nie można sprawdzić najnowszej wersji. Czy npm jest dostępny?",
+    "applyHint": "Uruchom `omniroute update --apply`, aby zainstalować automatycznie.",
+    "confirm": "Kontynuować aktualizację {latest}?",
+    "backupFailed": "Nie można utworzyć kopii zapasowej. Aktualizacja została anulowana.",
     "checking": "Sprawdzanie dostępności aktualizacji...",
     "upToDate": "Używasz już najnowszej wersji ({version}).",
     "available": "Dostępna aktualizacja: {current} → {latest}",
@@ -438,38 +473,10 @@
   "policy": {
     "description": "Zarządzaj zasadami autoryzacji OmniRoute",
     "list": {
-      "description": "Wyświetl zasady",
-      "kind": "Filtruj według rodzaju (allow|deny|rate-limit|cost-cap)",
-      "scope": "Filtruj według zakresu (global|api-key|provider)"
-    },
-    "get": {
-      "description": "Pobierz szczegóły zasady według identyfikatora"
-    },
-    "create": {
-      "description": "Utwórz zasadę z pliku JSON",
-      "file": "Ścieżka do pliku JSON zasady"
-    },
-    "update": {
-      "description": "Zaktualizuj zasadę z pliku JSON",
-      "file": "Ścieżka do pliku JSON zasady"
-    },
-    "delete": {
-      "description": "Usuń zasadę według identyfikatora",
-      "yes": "Pomiń monit o potwierdzenie"
-    },
-    "evaluate": {
-      "description": "Próbna ocena zasady (kod wyjścia 0=dozwolone, 4=odrzucone)",
-      "api_key": "Klucz API do oceny",
-      "action": "Akcja do sprawdzenia (np. chat, embed, admin)",
-      "resource": "Ścieżka lub identyfikator zasobu",
-      "context": "Dodatkowy kontekst jako obiekt JSON"
+      "description": "Wyświetl zasady"
     },
     "export": {
       "description": "Wyeksportuj wszystkie zasady do pliku JSON"
-    },
-    "import": {
-      "description": "Zaimportuj zasady z pliku JSON",
-      "overwrite": "Zastąp istniejące zasady o tym samym identyfikatorze"
     }
   },
   "compression": {
@@ -520,8 +527,15 @@
     "tailOpt": "Liczba wyświetlanych wierszy dziennika",
     "typeRequired": "Typ tunelu jest wymagany.",
     "noLogs": "Brak dostępnych dzienników.",
-    "notAvailable": "Informacje o tunelu są niedostępne.",
-    "noTunnels": "Brak aktywnych tuneli.",
+    "approveFirst": "Tailscale potrzebuje najpierw Twojej zgody. Otwórz {url} i spróbuj ponownie.",
+    "notOpened": "Tunel się nie otworzył.",
+    "stillOpen": "Tunel jest nadal otwarty.",
+    "tailscaleStopWarning": "To zamyka lejek OmniRoute. Jeśli OmniRoute uruchomił Tailscale na tym komputerze, Tailscale również się zatrzyma i możesz stracić przez niego zdalny dostęp. Tailscale, który już działał, nadal działa.",
+    "openElsewhere": "Inny program utrzymuje port 443 tej maszyny otwarty dla Internetu.",
+    "closedPort": "Lejek jest teraz wyłączony dla całego portu 443, łącznie z wpisami innych programów.",
+    "daemonNeedsPassword": "Tailscale, którą uruchomił OmniRoute, nadal działa. Aby to zatrzymać, uruchom i zatrzymaj Lejek na pulpicie nawigacyjnym z wprowadzonym hasłem Sudo.",
+    "daemonUnverified": "Tailscale może nadal działać. OmniRoute zatrzymuje go tylko wtedy, gdy może potwierdzić, że go uruchomił.",
+    "daemonKeptInUse": "Tailscale nadal działa, ponieważ podawane jest przez niego coś innego.",
     "infoTitle": "Informacje o tunelu: {type}",
     "rotated": "Zmieniono adres URL tunelu: {url}",
     "confirmRotate": "Zmienić adres URL tunelu {type}? (zostanie wygenerowany nowy adres URL)"
@@ -583,8 +597,7 @@
       "description": "Wyświetl zainstalowane umiejętności",
       "type": "Filtruj według typu (sandbox|custom|builtin|hybrid|skillssh)",
       "enabled": "Pokaż tylko włączone umiejętności",
-      "disabled": "Pokaż tylko wyłączone umiejętności",
-      "api_key": "Filtruj według klucza API"
+      "disabled": "Pokaż tylko wyłączone umiejętności"
     },
     "get": {
       "description": "Pobierz szczegóły umiejętności według identyfikatora"
@@ -1027,16 +1040,13 @@
       "provider": "Nazwa dostawcy",
       "baseUrl": "Bazowy adres URL węzła",
       "name": "Nazwa węzła",
-      "weight": "Waga równoważenia obciążenia",
-      "region": "Znacznik regionu",
+      "type": "Który API mówi węzeł",
+      "apiType": "OpenAI API, który obsługuje węzeł (czat, odpowiedzi, osadzanie, ...)",
       "authHeader": "Niestandardowy nagłówek uwierzytelniania (key=value)"
     },
     "update": {
       "baseUrl": "Nowy bazowy adres URL",
-      "name": "Nowa nazwa",
-      "weight": "Nowa waga",
-      "region": "Nowy region",
-      "enabled": "Włącz lub wyłącz (true|false)"
+      "name": "Nowa nazwa"
     },
     "remove": {
       "yes": "Pomiń potwierdzenie"
@@ -1158,9 +1168,6 @@
     "suggest": {
       "description": "Zaproponuj najlepszą kombinację do zadania, korzystając z oceny AI",
       "task": "Opis zadania",
-      "maxCost": "Maksymalny koszt żądania w USD",
-      "maxLatencyMs": "Maksymalne opóźnienie w milisekundach",
-      "weights": "Wagi oceny w formacie JSON, np. {\"latency\":0.7,\"cost\":0.3}",
       "top": "Liczba najlepszych kandydatów do wyświetlenia (domyślnie: 5)",
       "explain": "Wyświetl uzasadnienie na standardowym wyjściu błędów",
       "switch": "Aktywuj najwyżej ocenioną kombinację"
@@ -1292,9 +1299,7 @@
     "filter": "Filtruj według poziomu (error,warn,info) — wartości rozdzielone przecinkami",
     "lines": "Liczba wierszy do pobrania",
     "timeout": "Limit czasu połączenia w ms",
-    "baseUrl": "Bazowy adres URL API OmniRoute",
     "requestId": "Filtruj według identyfikatora żądania",
-    "apiKey": "Filtruj według klucza API",
     "combo": "Filtruj według nazwy kombinacji",
     "status": "Filtruj według kodu stanu HTTP",
     "durationMin": "Minimalny czas trwania żądania w ms",
