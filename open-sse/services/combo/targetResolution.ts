@@ -115,6 +115,7 @@ import type {
 import type { ComboFamilyBudget } from "./familyRecoveryBudget.ts";
 import { chargeComboCallBudget } from "./comboCallBudget.ts";
 import type { NativeTurnPin } from "./nativeCodexTurnPin.ts";
+import { isCredentialProtectionFailure } from "../../utils/credentialProtectionTypes.ts";
 
 export interface ResolveComboTargetPipelineDeps {
   candidateToken?: number;
@@ -468,6 +469,7 @@ async function dispatchSmartPipeline(
     // PipelineResult here instead of leaking the raw object.
     return pipelineRaw instanceof Response ? pipelineRaw : buildPipelineResponse(pipelineRaw, body);
   } catch (pipelineErr) {
+    if (isCredentialProtectionFailure(pipelineErr)) throw pipelineErr;
     logPipelineFallthrough(pipelineErr, log);
     return null;
   }
